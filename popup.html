@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>General // system24</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="top">
+    <div class="title">
+      <div>
+        <h1>General <span class="tag">// system24</span></h1>
+        <small id="version"></small>
+      </div>
+      <label class="master-toggle" title="Enable or pause General // system24 everywhere">
+        <span>Active</span>
+        <input id="enabled" type="checkbox">
+      </label>
+    </div>
+  </header>
+
+  <section class="site-strip" id="siteStrip">
+    <div class="site-head">
+      <span id="siteHost" class="site-host">Detecting tab...</span>
+      <span id="siteBadge" class="badge">[...]</span>
+    </div>
+    <p id="siteNote" class="site-note"></p>
+    <div id="siteQuickControls" class="site-quick">
+      <label class="row tight">
+        <span>Enable theme on this site</span>
+        <input id="siteEnabled" type="checkbox">
+      </label>
+      <label class="row custom-switch" id="siteCustomRow">
+        <span class="custom-switch-text">
+          <strong>Custom theme for this site</strong>
+          <small id="siteCustomHint">Unchecked = uses General Websites theme</small>
+        </span>
+        <input id="siteCustom" type="checkbox">
+      </label>
+    </div>
+  </section>
+
+  <nav class="section-tabs" role="tablist" aria-label="Settings scope">
+    <button id="tabGeneral" type="button" class="section-tab" role="tab" aria-selected="true" aria-controls="panelGeneral">
+      <span class="tab-title">General Websites</span>
+      <span class="tab-sub">Uncustomized sites</span>
+    </button>
+    <button id="tabSite" type="button" class="section-tab" role="tab" aria-selected="false" aria-controls="panelSite">
+      <span class="tab-title">
+        <span id="tabSiteDot" class="tab-dot" hidden></span>
+        <span>This Site</span>
+      </span>
+      <span id="tabSiteSub" class="tab-sub">Current tab</span>
+    </button>
+  </nav>
+
+  <!-- SECTION 1: General Websites (default theme for all uncustomized sites) -->
+  <section id="panelGeneral" class="main-panel" role="tabpanel" aria-labelledby="tabGeneral">
+    <div class="panel-banner">
+      <strong>General Websites</strong>
+      <p>Applies to every website that does not have "Custom theme for this site" checked.</p>
+    </div>
+
+    <label class="row">
+      <span>Auto-vary accent per uncustomized site</span>
+      <input id="autoVaryAccent" type="checkbox">
+    </label>
+
+    <div id="generalEditorMount"></div>
+
+    <details class="panel-group">
+      <summary>Built-in themes &amp; site memory (<span id="rulesCount">0</span>)</summary>
+      <div class="group-body">
+        <label class="row"><span>Built-in Discord, Gmail, Keep, Spotify, YTMusic</span><input id="useBundledThemes" type="checkbox"></label>
+        <label class="row"><span>Built-in top-site polish</span><input id="siteProfiles" type="checkbox"></label>
+        <label class="row"><span>Yield to standalone sibling themes</span><input id="autoYield" type="checkbox"></label>
+        <div class="banner-actions">
+          <button id="openNewTabSettings" type="button" class="btn-accent btn-mini">New Tab settings</button>
+          <button id="syncNewTabAccent" type="button" class="btn-ghost btn-mini">Sync New Tab accent</button>
+        </div>
+        <ul id="rulesList" class="rules-list"></ul>
+        <button id="clearAllRules" type="button" class="btn-ghost btn-mini" hidden>Clear all remembered sites</button>
+      </div>
+    </details>
+  </section>
+
+  <!-- SECTION 2: This Site (specific theme for the active domain) -->
+  <section id="panelSite" class="main-panel" role="tabpanel" aria-labelledby="tabSite" hidden>
+    <div id="siteRestrictedBanner" class="panel-banner muted" hidden>
+      <strong id="siteRestrictedTitle">Browser page</strong>
+      <p id="siteRestrictedText">Browser internal pages, extension pages, and web stores cannot be themed. Switch to General Websites to edit your default theme.</p>
+      <div id="siteNewTabActions" class="banner-actions" hidden>
+        <button id="siteOpenNewTabBtn" type="button" class="btn-accent btn-mini">Open New Tab settings</button>
+        <button id="siteSyncNewTabBtn" type="button" class="btn-ghost btn-mini">Sync accent from General</button>
+      </div>
+    </div>
+
+    <!-- Shown when visiting Discord, Gmail, Keep, Spotify, or YT Music -->
+    <div id="bundledAppCard" class="panel-group bundled-card" hidden>
+      <div class="bundled-head">
+        <strong id="bundledAppTitle">Built-in Dedicated Theme</strong>
+        <select id="siteEngine" aria-label="Theme engine for this app">
+          <option value="bundled">Dedicated theme</option>
+          <option value="universal">Universal engine</option>
+        </select>
+      </div>
+      <div class="group-body" id="bundledAppBody">
+        <div data-app-opts="discord" hidden>
+          <label class="row"><span>Top horizontal server bar</span><input id="app-discord-horizontal" type="checkbox"></label>
+          <label class="row"><span>Panel labels</span><input id="app-discord-labels" type="checkbox"></label>
+          <label class="row"><span>Accent button glow</span><input id="app-discord-glow" type="checkbox"></label>
+        </div>
+        <div data-app-opts="gmail" hidden>
+          <label class="row"><span>Dark email bodies</span><input id="app-gmail-darkMail" type="checkbox"></label>
+        </div>
+        <div data-app-opts="keep" hidden>
+          <label class="row"><span>Title-only notes (hover to reveal)</span><input id="app-keep-titles" type="checkbox"></label>
+        </div>
+        <div data-app-opts="spotify" hidden>
+          <label class="row"><span>Transparent fill around song thumbnails</span><input id="app-spotify-transparentCards" type="checkbox"></label>
+          <label class="row"><span>Transparent profile &amp; page headers</span><input id="app-spotify-transparentHeaders" type="checkbox"></label>
+          <label class="row"><span>Artist &amp; playlist banner photos</span><input id="app-spotify-bannerPhotos" type="checkbox"></label>
+          <label class="row"><span>Song &amp; card lines</span><input id="app-spotify-cardBorders" type="checkbox"></label>
+          <label class="row"><span>Section / shelf lines</span><input id="app-spotify-sectionBorders" type="checkbox"></label>
+          <label class="row"><span>Main panel frame lines</span><input id="app-spotify-panelBorders" type="checkbox"></label>
+          <label class="row"><span>Panel labels ([Main], [Nav]...)</span><input id="app-spotify-panelLabels" type="checkbox"></label>
+          <label class="row"><span>Accent border on hover</span><input id="app-spotify-borderHover" type="checkbox"></label>
+          <label class="row"><span>Accent text glow</span><input id="app-spotify-glow" type="checkbox"></label>
+        </div>
+        <div data-app-opts="ytmusic" hidden>
+          <label class="row"><span>Shelf legends</span><input id="app-ytmusic-shelfLegends" type="checkbox"></label>
+          <label class="row"><span>Accent glow</span><input id="app-ytmusic-glow" type="checkbox"></label>
+          <label class="row"><span>Fill window in media view</span><input id="app-ytmusic-mediaFill" type="checkbox"></label>
+          <label class="row">
+            <span>Media controls hide delay (s)</span>
+            <input id="app-ytmusic-mediaHideDelay" class="num-input" type="number" min="1" max="6" step="1">
+          </label>
+          <button id="app-ytmusic-toggleMedia" type="button" class="btn-accent btn-mini">Toggle Media-Only View</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="siteInheritedBanner" class="panel-banner muted" hidden>
+      <strong>Using General Websites theme</strong>
+      <p id="siteInheritedText">Check "Custom theme for this site" above to give this domain its own colors, font, HUD, and surface settings.</p>
+      <div class="banner-actions">
+        <button id="siteEnableCustomBtn" type="button" class="btn-accent btn-mini">Use custom theme for this site</button>
+        <button id="siteGoGeneralBtn" type="button" class="btn-ghost btn-mini">Edit General Websites</button>
+      </div>
+    </div>
+
+    <div id="siteActiveBanner" class="panel-banner active" hidden>
+      <strong id="siteActiveTitle">Custom site theme</strong>
+      <p>Saved and remembered for this domain. Changes below only affect this site.</p>
+      <div class="banner-actions">
+        <button id="siteCopyGeneral" type="button" class="btn-ghost btn-mini">Copy from General</button>
+        <button id="siteForget" type="button" class="btn-ghost btn-mini">Forget site theme</button>
+      </div>
+    </div>
+
+    <div id="siteEditorMount"></div>
+  </section>
+
+  <!-- Reusable full theme controls template cloned into both General and This Site sections -->
+  <template id="themeEditorTpl">
+    <div class="editor-root">
+      <div class="accent-block">
+        <div class="row tight">
+          <label data-field-label="accent">Accent color</label>
+          <span class="color-group">
+            <select data-field="accent">
+              <option value="cyan">Cyan</option>
+              <option value="red">Red</option>
+              <option value="green">Green</option>
+              <option value="purple">Purple</option>
+              <option value="amber">Amber</option>
+              <option value="custom">Custom</option>
+            </select>
+            <input data-field-color="accent" type="color" title="Pick custom accent color" aria-label="Pick custom accent color">
+          </span>
+        </div>
+        <div class="swatch-bar">
+          <button type="button" class="swatch" data-swatch="cyan" title="Cyan" aria-label="Cyan"></button>
+          <button type="button" class="swatch" data-swatch="red" title="Red" aria-label="Red"></button>
+          <button type="button" class="swatch" data-swatch="green" title="Green" aria-label="Green"></button>
+          <button type="button" class="swatch" data-swatch="purple" title="Purple" aria-label="Purple"></button>
+          <button type="button" class="swatch" data-swatch="amber" title="Amber" aria-label="Amber"></button>
+        </div>
+      </div>
+
+      <label class="row">
+        <span>Style</span>
+        <select data-field="style">
+          <option value="hud">HUD · shadowgrey000</option>
+          <option value="classic">Classic · system24</option>
+        </select>
+      </label>
+
+      <label class="row" data-universal-only="true">
+        <span>Engine mode</span>
+        <select data-field="mode">
+          <option value="smart">Smart system24</option>
+          <option value="overlay">Overlay only</option>
+          <option value="filter">Filter fallback</option>
+        </select>
+      </label>
+
+      <div class="slider-row" data-hud-only="true">
+        <div class="slider-head">
+          <label data-field-label="transparency">Panel transparency</label>
+          <span class="num-wrap">
+            <input data-field-num="transparency" class="num-input" type="number" min="0" max="100" step="1" aria-label="Panel transparency exact percent">
+            <span class="unit">%</span>
+          </span>
+        </div>
+        <input data-field="transparency" type="range" min="0" max="100" step="1">
+      </div>
+
+      <label class="row">
+        <span>Save resources (calm mode)</span>
+        <input data-field="saveResources" type="checkbox">
+      </label>
+
+      <details class="panel-group" data-hud-only="true" open>
+        <summary>HUD lights &amp; cursor</summary>
+        <div class="group-body">
+          <label class="row"><span>Moving grid &amp; beams</span><input data-field="motion" type="checkbox"></label>
+          <label class="row"><span>Keep moving unfocused</span><input data-field="unfocused" type="checkbox"></label>
+
+          <div class="row">
+            <label data-field-label="lightColor">Light color</label>
+            <span class="color-group">
+              <select data-field="lightColor">
+                <option value="">Follow accent</option>
+                <option value="cyan">Cyan</option>
+                <option value="red">Red</option>
+                <option value="green">Green</option>
+                <option value="purple">Purple</option>
+                <option value="amber">Amber</option>
+                <option value="custom">Custom</option>
+              </select>
+              <input data-field-color="lightColor" type="color" title="Pick custom light color" aria-label="Pick custom light color">
+            </span>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label data-field-label="lightBrightness">Light brightness</label>
+              <span class="num-wrap">
+                <input data-field-num="lightBrightness" class="num-input" type="number" min="0" max="150" step="1" aria-label="Light brightness exact percent">
+                <span class="unit">%</span>
+              </span>
+            </div>
+            <input data-field="lightBrightness" type="range" min="0" max="150" step="1">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label data-field-label="lightSpeed">Light speed</label>
+              <span class="num-wrap">
+                <input data-field-num="lightSpeed" class="num-input" type="number" min="5" max="400" step="1" aria-label="Light speed exact percent">
+                <span class="unit">%</span>
+              </span>
+            </div>
+            <input data-field="lightSpeed" type="range" min="5" max="400" step="1">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label data-field-label="gridIntensity">Grid &amp; scanlines</label>
+              <span class="num-wrap">
+                <input data-field-num="gridIntensity" class="num-input" type="number" min="0" max="100" step="1" aria-label="Grid intensity exact percent">
+                <span class="unit">%</span>
+              </span>
+            </div>
+            <input data-field="gridIntensity" type="range" min="0" max="100" step="1">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label data-field-label="panelGlow">Panel glow</label>
+              <span class="num-wrap">
+                <input data-field-num="panelGlow" class="num-input" type="number" min="0" max="100" step="1" aria-label="Panel glow exact percent">
+                <span class="unit">%</span>
+              </span>
+            </div>
+            <input data-field="panelGlow" type="range" min="0" max="100" step="1">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label data-field-label="beamCount">Light beams</label>
+              <span class="num-wrap">
+                <input data-field-num="beamCount" class="num-input" type="number" min="0" max="24" step="1" aria-label="Light beam count">
+              </span>
+            </div>
+            <input data-field="beamCount" type="range" min="0" max="24" step="1">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label data-field-label="particleCount">Particles</label>
+              <span class="num-wrap">
+                <input data-field-num="particleCount" class="num-input" type="number" min="0" max="80" step="1" aria-label="Particle count">
+              </span>
+            </div>
+            <input data-field="particleCount" type="range" min="0" max="80" step="1">
+          </div>
+
+          <label class="row"><span>Accent cursor &amp; trail</span><input data-field="cursor" type="checkbox"></label>
+          <label class="row"><span>Square click ripples</span><input data-field="clickRipple" type="checkbox"></label>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label data-field-label="trailLength">Cursor trail length</label>
+              <span class="num-wrap">
+                <input data-field-num="trailLength" class="num-input" type="number" min="0" max="45" step="1" aria-label="Cursor trail length">
+              </span>
+            </div>
+            <input data-field="trailLength" type="range" min="0" max="45" step="1">
+          </div>
+        </div>
+      </details>
+
+      <details class="panel-group" open>
+        <summary>Fonts, glow, media &amp; geometry</summary>
+        <div class="group-body">
+          <label class="row"><span>Override website font</span><input data-field="monospace" type="checkbox"></label>
+
+          <label class="row">
+            <span>Font family</span>
+            <select data-field="fontPreset">
+              <option value="system24">System24 Mono</option>
+              <option value="jetbrains">JetBrains Mono</option>
+              <option value="fira">Fira Code</option>
+              <option value="cascadia">Cascadia Mono</option>
+              <option value="consolas">Consolas</option>
+              <option value="ibm">IBM Plex Mono</option>
+              <option value="ubuntu">Ubuntu Mono</option>
+              <option value="courier">Courier New</option>
+              <option value="sans">System Sans</option>
+              <option value="serif">Georgia Serif</option>
+              <option value="custom">Custom font...</option>
+            </select>
+          </label>
+
+          <div class="custom-font-wrap" data-custom-font-wrap="true" hidden>
+            <label data-field-label="customFont">Custom font name</label>
+            <input data-field="customFont" class="text-input" type="text" maxlength="80" placeholder="e.g. Hack, Iosevka, Inter">
+          </div>
+
+          <label class="row"><span>Link glow on hover (no underline)</span><input data-field="linkGlow" type="checkbox"></label>
+          <label class="row"><span>Glow around videos &amp; photos</span><input data-field="mediaGlow" type="checkbox"></label>
+
+          <div class="slider-row" data-media-glow-wrap="true">
+            <div class="slider-head">
+              <label data-field-label="mediaGlowStrength">Video &amp; photo glow strength</label>
+              <span class="num-wrap">
+                <input data-field-num="mediaGlowStrength" class="num-input" type="number" min="10" max="150" step="1" aria-label="Media glow strength exact percent">
+                <span class="unit">%</span>
+              </span>
+            </div>
+            <input data-field="mediaGlowStrength" type="range" min="10" max="150" step="1">
+          </div>
+
+          <label class="row"><span>Borders around videos &amp; photos</span><input data-field="mediaBorder" type="checkbox"></label>
+          <label class="row"><span>Text glow on hover</span><input data-field="textGlow" type="checkbox"></label>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label data-field-label="surfaceTone">Darkness (OLED → Charcoal)</label>
+              <span class="num-wrap">
+                <input data-field-num="surfaceTone" class="num-input" type="number" min="0" max="100" step="1" aria-label="Surface darkness tone">
+                <span class="unit">%</span>
+              </span>
+            </div>
+            <input data-field="surfaceTone" type="range" min="0" max="100" step="1">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label data-field-label="mediaBrightness">Image &amp; video brightness</label>
+              <span class="num-wrap">
+                <input data-field-num="mediaBrightness" class="num-input" type="number" min="50" max="100" step="1" aria-label="Media brightness percent">
+                <span class="unit">%</span>
+              </span>
+            </div>
+            <input data-field="mediaBrightness" type="range" min="50" max="100" step="1">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label data-field-label="fontScale">Text size scale</label>
+              <span class="num-wrap">
+                <input data-field-num="fontScale" class="num-input" type="number" min="80" max="130" step="1" aria-label="Text size scale percent">
+                <span class="unit">%</span>
+              </span>
+            </div>
+            <input data-field="fontScale" type="range" min="80" max="130" step="1">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label data-field-label="borderWidth">Border thickness</label>
+              <span class="num-wrap">
+                <input data-field-num="borderWidth" class="num-input" type="number" min="0" max="4" step="1" aria-label="Border thickness in pixels">
+                <span class="unit">px</span>
+              </span>
+            </div>
+            <input data-field="borderWidth" type="range" min="0" max="4" step="1">
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-head">
+              <label data-field-label="borderRadius">Corner radius</label>
+              <span class="num-wrap">
+                <input data-field-num="borderRadius" class="num-input" type="number" min="0" max="16" step="1" aria-label="Corner radius in pixels">
+                <span class="unit">px</span>
+              </span>
+            </div>
+            <input data-field="borderRadius" type="range" min="0" max="16" step="1">
+          </div>
+
+          <label class="row"><span>Override corner radius</span><input data-field="square" type="checkbox"></label>
+          <label class="row"><span>Panel corner brackets</span><input data-field="brackets" type="checkbox"></label>
+        </div>
+      </details>
+    </div>
+  </template>
+
+  <div class="footer-actions">
+    <button id="diagnose" type="button">Diagnostics</button>
+    <button id="resetAll" type="button" class="btn-ghost">Reset all</button>
+  </div>
+
+  <pre id="diagOut" class="diag-out" hidden></pre>
+  <p id="status" role="status" aria-live="polite"></p>
+
+  <script src="settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

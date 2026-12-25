@@ -1,0 +1,228 @@
+/* Unified CSS bridge connecting General // system24 controls (custom hex accents,
+   custom fonts, panel transparency, link hover glow without underline, and video/photo
+   glow) into all five bundled dedicated themes (Discord, Gmail, Keep, Spotify, YT Music). */
+
+/* === Custom #rrggbb accent support for Gmail, Keep, Spotify, YT Music (Discord already supports custom) === */
+html[data-w24-bundled="gmail"][data-g24][data-g24-accent="custom"] {
+  --g24-accent: var(--w24-custom, #79c7d6);
+  --g24-accent-soft: color-mix(in srgb, var(--g24-accent) 18%, #0c0c0c);
+  --g24-wallpaper: url("chrome-extension://__MSG_@@extension_id__/hud/amber.webp");
+}
+html[data-w24-bundled="gmail"][data-g24][data-g24-accent="custom"] [data-g24-backdrop] {
+  background:
+    linear-gradient(var(--w24-grid-fade, transparent) 0 0),
+    radial-gradient(circle at center, rgb(12 12 12 / .08), rgb(12 12 12 / .56)),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / .015) 0 1px, transparent 1px 3px),
+    linear-gradient(var(--g24-accent) 0 0),
+    var(--g24-wallpaper) center / cover,
+    var(--w24-bg, #0c0c0c);
+  background-blend-mode: normal, normal, normal, hue, normal;
+}
+html[data-w24-bundled="gmail"][data-g24][data-w24-bundled-style="classic"] {
+  --g24-panel-alpha: 100%;
+}
+
+html[data-w24-bundled="keep"][data-k24][data-k24-accent="custom"] {
+  --k24-accent: var(--w24-custom, #79c7d6);
+  --k24-accent-soft: color-mix(in srgb, var(--k24-accent) 18%, #0c0c0c);
+  --k24-wallpaper: url("chrome-extension://__MSG_@@extension_id__/hud/amber.webp");
+}
+html[data-w24-bundled="keep"][data-k24][data-k24-style="hud"][data-k24-accent="custom"] [data-k24-backdrop] {
+  background:
+    linear-gradient(var(--w24-grid-fade, transparent) 0 0),
+    radial-gradient(circle at center, rgb(12 12 12 / .08), rgb(12 12 12 / .56)),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / .015) 0 1px, transparent 1px 3px),
+    linear-gradient(var(--k24-accent) 0 0),
+    var(--k24-wallpaper) center / cover,
+    var(--w24-bg, #0c0c0c);
+  background-blend-mode: normal, normal, normal, hue, normal;
+}
+html[data-w24-bundled="keep"][data-k24][data-k24-style="hud"] body :is([data-k24-card], [data-k24-editor]) {
+  --fill: rgb(var(--w24-bg-rgb, 12 12 12) / var(--w24-panel-alpha, 84%));
+}
+
+html[data-w24-bundled="spotify"][data-s24][data-s24-accent="custom"] {
+  --s24-accent: var(--w24-custom, #50c878);
+  --s24-accent-bg: color-mix(in srgb, var(--s24-accent) 18%, #0c0c0c);
+  --s24-wallpaper: url("chrome-extension://__MSG_@@extension_id__/hud/amber.webp");
+}
+html[data-w24-bundled="spotify"][data-s24][data-s24-style="hud"][data-s24-accent="custom"] [data-s24-backdrop] {
+  background:
+    linear-gradient(var(--w24-grid-fade, transparent) 0 0),
+    radial-gradient(circle at center, rgb(12 12 12 / .08), rgb(12 12 12 / .56)),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / .015) 0 1px, transparent 1px 3px),
+    linear-gradient(var(--s24-accent) 0 0),
+    var(--s24-wallpaper) center / cover,
+    var(--w24-bg, #0c0c0c);
+  background-blend-mode: normal, normal, normal, hue, normal;
+}
+html[data-w24-bundled="spotify"][data-s24][data-s24-style="hud"] {
+  --s24-panel: rgb(var(--w24-bg-rgb, 12 12 12) / var(--w24-panel-alpha, 84%));
+}
+
+html[data-w24-bundled="discord"][data-d24][data-d24-style="hud"] {
+  --d24-panel: rgb(var(--w24-bg-rgb, 12 12 12) / var(--w24-panel-alpha, 84%));
+}
+
+html[data-w24-bundled="ytmusic"][data-m24][data-m24-accent="custom"] {
+  --m24-accent: var(--w24-custom, #ff4545);
+  --m24-accent-bg: color-mix(in srgb, var(--m24-accent) 18%, #0c0c0c);
+}
+
+/* === Panel settings: wallpaper strength, corner brackets, and panel glow ===
+   Each theme's own stylesheet uses these where it draws its wallpaper and panels. */
+html[data-w24-bundled] { --w24-grid-fade: rgb(var(--w24-bg-rgb, 12 12 12) / calc(1 - var(--w24-grid-opacity, 1))); }
+html[data-w24-bundled]:not([data-w24-brackets]) { --w24-mark-color: transparent; }
+html[data-w24-bundled][data-w24-bundled-style="hud"] {
+  --w24-app-glow: 0 0 calc(32px * var(--w24-panel-glow-num, 20) / 20) color-mix(in srgb, var(--w24-bundled-accent) calc(var(--w24-panel-glow-num, 20) * .35%), transparent);
+}
+
+/* === Darkness, once it is moved off its default === */
+html[data-w24-bundled="discord"][data-w24-tone] {
+  --bg-4: var(--w24-bg);
+  --bg-3: var(--w24-panel);
+  --bg-2: var(--w24-raised);
+  --bg-1: color-mix(in srgb, var(--w24-raised) 95%, #fff);
+}
+html[data-w24-bundled="gmail"][data-w24-tone] {
+  --g24-bg: var(--w24-bg);
+  --g24-panel: var(--w24-panel);
+  --g24-raised: var(--w24-raised);
+}
+html[data-w24-bundled="keep"][data-w24-tone] {
+  --k24-bg: var(--w24-bg);
+  --k24-panel: var(--w24-panel);
+  --k24-panel-raised: var(--w24-raised);
+  --k24-panel-hover: var(--w24-raised);
+}
+html[data-w24-bundled="ytmusic"][data-w24-tone] {
+  --m24-bg: var(--w24-bg);
+  --m24-panel: var(--w24-panel);
+  --m24-raised: var(--w24-raised);
+  --m24-hover: color-mix(in srgb, var(--w24-raised) 96%, #fff);
+}
+
+/* === Custom font stack propagation across all 5 dedicated apps === */
+html[data-w24-bundled][data-w24-mono] {
+  --g24-font: var(--w24-font);
+  --k24-font: var(--w24-font);
+  --s24-font: var(--w24-font);
+  --m24-font: var(--w24-font);
+}
+html[data-w24-bundled="discord"][data-d24][data-w24-mono] body {
+  --font: var(--w24-font) !important;
+  --code-font: var(--w24-font) !important;
+  font-family: var(--w24-font) !important;
+}
+
+/* "Override website font" off: each site's own typeface. */
+html[data-w24-bundled]:not([data-w24-mono]) {
+  --g24-font: "Google Sans", Roboto, Arial, sans-serif;
+  --k24-font: "Google Sans", Roboto, Arial, sans-serif;
+  --s24-font: SpotifyMixUI, CircularSp, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --m24-font: Roboto, "Noto Sans", Arial, sans-serif;
+}
+html[data-w24-bundled="discord"][data-d24]:not([data-w24-mono]) body {
+  --font: "gg sans", "Noto Sans", "Helvetica Neue", Helvetica, Arial, sans-serif !important;
+  --code-font: "gg mono", Consolas, monospace !important;
+}
+
+/* === Text size inside Keep notes and navigation (the other themes scale their own sizes) === */
+html[data-w24-bundled="keep"][data-w24-font-scaled] body :is([data-k24-card], [data-k24-editor]) .IZ65Hb-YPqjbf,
+html[data-w24-bundled="keep"][data-w24-font-scaled] body [data-k24-nav] > * { zoom: var(--w24-font-scale-num, 1); }
+
+/* === Shared accent variable for link & media glow inside bundled apps === */
+html[data-w24-bundled="discord"][data-d24] { --w24-bundled-accent: var(--d24-accent, var(--accent-2, #b388ff)); }
+html[data-w24-bundled="gmail"][data-g24] { --w24-bundled-accent: var(--g24-accent, #79c7d6); }
+html[data-w24-bundled="keep"][data-k24] { --w24-bundled-accent: var(--k24-accent, #79c7d6); }
+html[data-w24-bundled="spotify"][data-s24] { --w24-bundled-accent: var(--s24-accent, #50c878); }
+html[data-w24-bundled="ytmusic"][data-m24] { --w24-bundled-accent: var(--m24-accent, #ff4545); }
+
+/* === Link hover glow (removes underline) across all 5 bundled apps === */
+html[data-w24-bundled][data-w24-link-glow] body :is(a, [role="link"]):hover,
+html[data-w24-bundled][data-w24-link-glow] body :is(a, [role="link"]):hover * {
+  text-decoration: none !important;
+  text-decoration-line: none !important;
+}
+html[data-w24-bundled][data-w24-link-glow] body :is(a, [role="link"]):hover {
+  text-shadow:
+    0 0 8px color-mix(in srgb, var(--w24-bundled-accent, #79c7d6) 85%, transparent),
+    0 0 18px color-mix(in srgb, var(--w24-bundled-accent, #79c7d6) 45%, transparent) !important;
+}
+
+/* === Video & photo glow across all 5 bundled apps === */
+html[data-w24-bundled][data-w24-media-glow] body :is(
+  video,
+  [data-testid="card-image"],
+  ytmusic-player #song-image img,
+  yt-img-shadow img,
+  ytmusic-two-row-item-renderer a.image-wrapper,
+  ytmusic-responsive-list-item-renderer ytmusic-thumbnail-renderer,
+  [class*="imageWrapper_"] img,
+  [class*="originalLink_"] img,
+  [data-k24-card] img,
+  .a3s img
+) {
+  box-shadow:
+    0 0 var(--w24-media-glow-px, 14px) color-mix(in srgb, var(--w24-bundled-accent, #79c7d6) var(--w24-media-glow-a, 48%), transparent),
+    0 0 var(--w24-media-glow-px2, 28px) color-mix(in srgb, var(--w24-bundled-accent, #79c7d6) var(--w24-media-glow-b, 24%), transparent) !important;
+  transition: box-shadow 160ms ease;
+}
+html[data-w24-bundled][data-w24-media-glow] body :is(
+  video,
+  [data-testid="card-image"],
+  ytmusic-player #song-image img,
+  yt-img-shadow img,
+  ytmusic-two-row-item-renderer a.image-wrapper,
+  ytmusic-responsive-list-item-renderer ytmusic-thumbnail-renderer,
+  [class*="imageWrapper_"] img,
+  [class*="originalLink_"] img,
+  [data-k24-card] img,
+  .a3s img
+):hover {
+  box-shadow:
+    0 0 calc(var(--w24-media-glow-px, 14px) * 1.35) color-mix(in srgb, var(--w24-bundled-accent, #79c7d6) var(--w24-media-glow-ha, 74%), transparent),
+    0 0 calc(var(--w24-media-glow-px2, 28px) * 1.35) color-mix(in srgb, var(--w24-bundled-accent, #79c7d6) var(--w24-media-glow-hb, 38%), transparent) !important;
+}
+
+/* === Video & photo borders across all 5 bundled apps, drawn inside the edge so clipping parents
+   cannot cut them off. Left out of mail being copied or written, like the brightness below. === */
+html[data-w24-bundled][data-w24-media-border]:not([data-g24-copying]) body :is(
+  video,
+  [data-testid="card-image"],
+  ytmusic-player #song-image img,
+  yt-img-shadow img,
+  [class*="imageWrapper_"] img,
+  [class*="originalLink_"] img,
+  [data-k24-card] img,
+  .a3s img
+):not(:where(.editable *)) {
+  outline: max(1px, var(--w24-border-width, 1px)) solid color-mix(in srgb, var(--w24-bundled-accent, #79c7d6) 65%, transparent) !important;
+  outline-offset: calc(-1 * max(1px, var(--w24-border-width, 1px))) !important;
+}
+html[data-w24-bundled][data-w24-media-border]:not([data-g24-copying]) body :is(
+  video,
+  [data-testid="card-image"],
+  ytmusic-player #song-image img,
+  yt-img-shadow img,
+  [class*="imageWrapper_"] img,
+  [class*="originalLink_"] img,
+  [data-k24-card] img,
+  .a3s img
+):not(:where(.editable *)):hover { outline-color: var(--w24-bundled-accent, #79c7d6) !important; }
+
+/* === Text glow on hover. Discord and Spotify glow through their own rules; YT Music's own rule lights only the box. === */
+html:is([data-w24-bundled="gmail"], [data-w24-bundled="keep"], [data-w24-bundled="ytmusic"])[data-w24-text-glow] body :is(a, button, tr.zA, [role="tab"], [role="button"], [role="link"], [data-k24-nav], h1, h2, h3):not(:where(.a3s *, .editable *)):hover {
+  text-shadow: 0 0 10px color-mix(in srgb, var(--w24-bundled-accent) 60%, transparent) !important;
+}
+
+/* === Image & video brightness. Left out while Gmail copies a message or edits one,
+   because Chrome writes matching styles into copied HTML. === */
+html[data-w24-bundled][data-w24-media-dim]:not([data-g24-copying]) body :is(img, video):not(:where(.editable *)) {
+  filter: brightness(var(--w24-media-brightness, 1));
+  transition: filter 120ms ease;
+}
+html[data-w24-bundled][data-w24-media-dim]:not([data-g24-copying]) body :is(img, video):not(:where(.editable *)):hover { filter: none; }
+/* Pictures in a recolored email already carry a filter, so theirs is dimmed from inside it. */
+html[data-w24-bundled="gmail"][data-w24-media-dim] body .a3s :is(img, video, canvas) { --g24-media-dim: var(--w24-media-brightness, 1); }
+html[data-w24-bundled="gmail"][data-w24-media-dim] body .a3s :is(img, video, canvas):hover { --g24-media-dim: 1; }
