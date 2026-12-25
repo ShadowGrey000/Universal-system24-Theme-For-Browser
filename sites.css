@@ -1,0 +1,249 @@
+/* General // system24 — Optional built-in polish profiles for heavy daily sites.
+   Gated by html[data-w24][data-w24-mode="smart"][data-w24-site="..."] so users can turn
+   Site Profiles off in the popup anytime. */
+
+/* === GitHub === */
+html[data-w24][data-w24-mode="smart"][data-w24-site="github"],
+html[data-w24][data-w24-mode="smart"][data-w24-site="github"] body {
+  --bgColor-default: var(--w24-bg) !important;
+  --bgColor-muted: var(--w24-panel) !important;
+  --bgColor-inset: var(--w24-bg) !important;
+  --bgColor-emphasis: var(--w24-raised) !important;
+  --bgColor-accent-muted: var(--w24-accent-soft) !important;
+  --bgColor-accent-emphasis: var(--w24-accent) !important;
+  --fgColor-default: var(--w24-text) !important;
+  --fgColor-muted: var(--w24-dim) !important;
+  --fgColor-accent: var(--w24-accent) !important;
+  --fgColor-onEmphasis: #0c0c0c !important;
+  --borderColor-default: var(--w24-line) !important;
+  --borderColor-muted: #242424 !important;
+  --borderColor-accent-emphasis: var(--w24-accent) !important;
+  --color-canvas-default: var(--w24-bg) !important;
+  --color-canvas-subtle: var(--w24-panel) !important;
+  --color-canvas-inset: var(--w24-bg) !important;
+  --color-fg-default: var(--w24-text) !important;
+  --color-fg-muted: var(--w24-dim) !important;
+  --color-border-default: var(--w24-line) !important;
+  --color-accent-fg: var(--w24-accent) !important;
+  --color-accent-emphasis: var(--w24-accent) !important;
+  --color-accent-subtle: var(--w24-accent-soft) !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="github"] body :is(.AppHeader, header.Header) {
+  background-color: rgb(var(--w24-bg-rgb, 12 12 12) / .92) !important;
+  border-bottom: var(--w24-border-width, 1px) solid var(--w24-line) !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="github"] body :is(.Box, .markdown-body, .Layout-main) {
+  background-color: var(--w24-surface) !important;
+  border-color: var(--w24-line) !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="github"] body .UnderlineNav-item[aria-current="page"] {
+  background-color: var(--w24-accent-soft) !important;
+  color: var(--w24-accent) !important;
+  border-bottom-color: var(--w24-accent) !important;
+}
+
+/* === Google Search & AI Overview === */
+html[data-w24][data-w24-mode="smart"][data-w24-site="google"],
+html[data-w24][data-w24-mode="smart"][data-w24-site="google"] body {
+  --xhUGwc: var(--w24-bg) !important;
+  --gS5jXb: var(--w24-line) !important;
+  --m3c5: var(--w24-surface) !important;
+  --m3c6: var(--w24-surface) !important;
+  --m3c7: var(--w24-raised-surface) !important;
+  --m3c15: var(--w24-accent) !important;
+  --m3c17: var(--w24-line) !important;
+  --m3c20: var(--w24-surface) !important;
+  --m3c22: var(--w24-raised-surface) !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-style="hud"][data-w24-site="google"] body :is(#main, #cnt, #rcnt, #rhs, #botstuff, .k1zIA, .rSk4se, #hplogo) {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="google"] body :is(.lnXdpd, #hplogo, #hplogo img, img[src*="/logos/"]),
+html[data-w24][data-w24-mode="smart"][data-w24-site="google"] body .k1zIA :is(a, picture, img) {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="google"] body :is(#searchform, .sfbg, #appbar, .minidiv) {
+  background-color: rgb(var(--w24-bg-rgb, 12 12 12) / .92) !important;
+  border-color: var(--w24-line) !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="google"] body .RNNXgb {
+  background-color: var(--w24-bg) !important;
+  border: var(--w24-border-width, 1px) solid var(--w24-line) !important;
+  box-shadow: none !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="google"] body .RNNXgb:is(:hover, :focus-within) {
+  border-color: var(--w24-accent) !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="google"] body #center_col {
+  background-color: var(--w24-surface) !important;
+  padding-inline: 16px;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="google"] body #search a h3 {
+  color: var(--w24-accent) !important;
+}
+
+/* === YouTube === */
+html[data-w24][data-w24-mode="smart"][data-w24-site="youtube"],
+html[data-w24][data-w24-mode="smart"][data-w24-site="youtube"] body {
+  --yt-spec-base-background: var(--w24-bg) !important;
+  --yt-spec-raised-background: var(--w24-panel) !important;
+  --yt-spec-menu-background: var(--w24-panel) !important;
+  --yt-spec-general-background-a: var(--w24-bg) !important;
+  --yt-spec-general-background-b: var(--w24-panel) !important;
+  --yt-spec-general-background-c: var(--w24-raised) !important;
+  --yt-spec-text-primary: var(--w24-bright) !important;
+  --yt-spec-text-secondary: var(--w24-dim) !important;
+  --yt-spec-call-to-action: var(--w24-accent) !important;
+  --yt-spec-outline: var(--w24-line) !important;
+  --yt-spec-10-percent-layer: var(--w24-line) !important;
+  --yt-spec-badge-chip-background: var(--w24-panel) !important;
+  --yt-spec-badge-chip-background-hover: var(--w24-accent-soft) !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-style="hud"][data-w24-site="youtube"] body :is(ytd-app, #page-manager, ytd-browse, ytd-watch-flexy) {
+  background-color: transparent !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="youtube"] body #masthead-container {
+  background-color: rgb(var(--w24-bg-rgb, 12 12 12) / .92) !important;
+  border-bottom: var(--w24-border-width, 1px) solid var(--w24-line) !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="youtube"] body #guide-content {
+  background-color: rgb(var(--w24-bg-rgb, 12 12 12) / .88) !important;
+  border-right: var(--w24-border-width, 1px) solid var(--w24-line) !important;
+}
+
+/* The player boxes are empty space around the picture, so they stay clear instead of getting a
+   panel fill. */
+html[data-w24][data-w24-mode="smart"][data-w24-site="youtube"] body ytd-watch-flexy:not([fullscreen]) :is(#full-bleed-container, #player-full-bleed-container, #player-container, #player, ytd-player, #movie_player, .html5-video-container),
+html[data-w24][data-w24-mode="smart"][data-w24-site="youtube"] body ytd-shorts :is(#shorts-container, #short-video-container, #player-container, ytd-player, #shorts-player, .html5-video-container) {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+/* The player crops its own video, so the glow sits on the box around it. Theater view needs none of
+   this: the picture has room beside it there. */
+html[data-w24][data-w24-media-glow][data-w24-site="youtube"] body :is(ytd-watch-flexy:not([theater]):not([fullscreen]) #ytd-player, ytd-shorts #player-container) {
+  box-shadow:
+    0 0 var(--w24-media-glow-px, 14px) color-mix(in srgb, var(--w24-accent) var(--w24-media-glow-a, 48%), transparent),
+    0 0 var(--w24-media-glow-px2, 28px) color-mix(in srgb, var(--w24-accent) var(--w24-media-glow-b, 24%), transparent) !important;
+}
+/* YouTube focuses the player by itself on load, which would draw a focus line around the video. */
+html[data-w24][data-w24-site="youtube"] body :is(#movie_player, #shorts-player):focus-visible { outline: none !important; }
+/* In fullscreen the bars beside the picture are plain black. */
+html[data-w24][data-w24-mode="smart"][data-w24-site="youtube"] body ytd-watch-flexy[fullscreen] :is(#full-bleed-container, #player-full-bleed-container, #player-container, #player, ytd-player, #movie_player, .html5-video-container) {
+  background: #000 !important;
+  box-shadow: none !important;
+}
+/* YouTube's ambient light is an opaque blurred copy of the video: a dark box over the HUD grid. */
+html[data-w24][data-w24-mode="smart"][data-w24-style="hud"][data-w24-site="youtube"] body :is(#cinematics, #cinematics-container, #cinematics-full-bleed-container, #cinematic-container, #shorts-cinematic-container, #cinematic-shorts-scrim) {
+  display: none !important;
+}
+
+/* === Wikipedia === */
+html[data-w24][data-w24-mode="smart"][data-w24-site="wikipedia"],
+html[data-w24][data-w24-mode="smart"][data-w24-site="wikipedia"] body {
+  --background-color-base: var(--w24-bg) !important;
+  --background-color-neutral: var(--w24-panel) !important;
+  --background-color-neutral-subtle: var(--w24-panel) !important;
+  --background-color-interactive: var(--w24-raised) !important;
+  --background-color-interactive-subtle: var(--w24-panel) !important;
+  --background-color-progressive-subtle: var(--w24-accent-soft) !important;
+  --color-base: var(--w24-text) !important;
+  --color-emphasized: var(--w24-bright) !important;
+  --color-subtle: var(--w24-dim) !important;
+  --color-progressive: var(--w24-accent) !important;
+  --border-color-base: var(--w24-line) !important;
+  --border-color-subtle: var(--w24-line) !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="wikipedia"] body :is(.mw-page-container, .vector-header-container) {
+  background-color: transparent !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="wikipedia"] body :is(.infobox, .wikitable, .toc, .navbox, .thumbinner, .mw-body-content .ambox) {
+  background-color: var(--w24-panel) !important;
+  color: var(--w24-text) !important;
+  border-color: var(--w24-line) !important;
+}
+
+/* === Reddit === */
+html[data-w24][data-w24-mode="smart"][data-w24-site="reddit"],
+html[data-w24][data-w24-mode="smart"][data-w24-site="reddit"] body {
+  --color-neutral-background: var(--w24-bg) !important;
+  --color-neutral-background-weak: var(--w24-panel) !important;
+  --color-neutral-background-medium: var(--w24-raised) !important;
+  --color-neutral-background-strong: var(--w24-panel) !important;
+  --color-neutral-background-hover: var(--w24-raised) !important;
+  --color-neutral-content: var(--w24-text) !important;
+  --color-neutral-content-strong: var(--w24-bright) !important;
+  --color-neutral-content-weak: var(--w24-dim) !important;
+  --color-neutral-border: var(--w24-line) !important;
+  --color-neutral-border-weak: #242424 !important;
+  --color-tone-1: var(--w24-bright) !important;
+  --color-tone-2: var(--w24-dim) !important;
+  --color-tone-6: var(--w24-line) !important;
+  --color-tone-7: var(--w24-bg) !important;
+  --color-primary: var(--w24-accent) !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="reddit"] body :is(shreddit-post, .thing) {
+  background-color: var(--w24-surface) !important;
+  border: 1px solid var(--w24-line) !important;
+}
+
+/* === Stack Overflow / Stack Exchange === */
+html[data-w24][data-w24-mode="smart"][data-w24-site="stack"],
+html[data-w24][data-w24-mode="smart"][data-w24-site="stack"] body {
+  --theme-body-background-color: var(--w24-bg) !important;
+  --theme-content-background-color: var(--w24-surface) !important;
+  --white: var(--w24-panel) !important;
+  --black-025: var(--w24-panel) !important;
+  --black-050: var(--w24-raised) !important;
+  --black-075: var(--w24-raised) !important;
+  --black-100: var(--w24-line) !important;
+  --black-200: var(--w24-line) !important;
+  --black-600: var(--w24-dim) !important;
+  --black-800: var(--w24-text) !important;
+  --fc-dark: var(--w24-bright) !important;
+  --fc-medium: var(--w24-text) !important;
+  --fc-light: var(--w24-dim) !important;
+  --theme-link-color: var(--w24-accent) !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="stack"] body .s-tag {
+  background-color: var(--w24-accent-soft) !important;
+  color: var(--w24-accent) !important;
+  border: 1px solid var(--w24-line) !important;
+}
+
+/* === MDN Web Docs === */
+html[data-w24][data-w24-mode="smart"][data-w24-site="mdn"],
+html[data-w24][data-w24-mode="smart"][data-w24-site="mdn"] body {
+  --background-primary: var(--w24-bg) !important;
+  --background-secondary: var(--w24-panel) !important;
+  --background-tertiary: var(--w24-raised) !important;
+  --text-primary: var(--w24-text) !important;
+  --text-secondary: var(--w24-dim) !important;
+  --text-link: var(--w24-accent) !important;
+  --border-primary: var(--w24-line) !important;
+  --border-secondary: #242424 !important;
+}
+
+/* === Hacker News === */
+html[data-w24][data-w24-mode="smart"][data-w24-site="hn"] body #hnmain {
+  background-color: var(--w24-surface) !important;
+  border: 1px solid var(--w24-line) !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="hn"] body #hnmain > tbody > tr:first-child > td {
+  background-color: var(--w24-accent-soft) !important;
+  border-bottom: 1px solid var(--w24-accent) !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="hn"] body .pagetop,
+html[data-w24][data-w24-mode="smart"][data-w24-site="hn"] body .pagetop a {
+  color: var(--w24-accent) !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="hn"] body .titleline > a {
+  color: var(--w24-bright) !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="hn"] body .titleline > a:visited {
+  color: var(--w24-dim) !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="hn"] body :is(.subtext, .subline, .sitebit, .rank, .age a) {
+  color: var(--w24-dim) !important;
+}

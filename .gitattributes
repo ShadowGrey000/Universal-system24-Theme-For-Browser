@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.woff2 binary
+
+# Left out of the release ZIP, which holds only what the browser needs plus the license and notes.
+.gitattributes export-ignore
+.gitignore export-ignore
+.github export-ignore
+docs export-ignore
+install.ps1 export-ignore
+install.sh export-ignore
+test-install.sh export-ignore
+verify.mjs export-ignore

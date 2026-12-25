@@ -1,0 +1,207 @@
+/* Keep // system24 — square, quiet TUI surfaces with muted cyan accents. */
+html[data-k24] {
+  color-scheme: dark !important;
+  --k24-bg: #121212;
+  --k24-panel: #191919;
+  --k24-panel-raised: #202020;
+  --k24-panel-hover: #292929;
+  --k24-line: #303030;
+  --k24-line-strong: #3e4b4e;
+  --k24-text: #d1cdd3;
+  --k24-text-dim: #8b858e;
+  --k24-text-faint: #625d66;
+  --k24-accent: #63e8fa;
+  --k24-accent-soft: #17343a;
+  --k24-default-tint: rgba(24,66,72,.22);
+  --k24-font: "Cascadia Mono", "IBM Plex Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+html[data-k24], html[data-k24] body { background-color: var(--k24-bg) !important; color: var(--k24-text) !important; }
+html[data-k24] body {
+  font-family: var(--k24-font) !important;
+  background-image:
+    linear-gradient(rgba(99,232,250,.018) 1px, transparent 1px),
+    linear-gradient(90deg,rgba(99,232,250,.018) 1px,transparent 1px) !important;
+  background-size: 32px 32px !important;
+  background-attachment: fixed !important;
+}
+html[data-k24] :is(#yDmH0d, #yDmH0d > .maH4cd, [role="main"]) { background-color: transparent !important; color: var(--k24-text) !important; }
+html[data-k24] body, html[data-k24] body * { scrollbar-color: #3c6268 #171717 !important; }
+html[data-k24] :is(#gb, header, [role="banner"]) {
+  color: var(--k24-text) !important;
+  background: var(--k24-panel) !important;
+  border-bottom: var(--w24-border-width, 1px) solid var(--k24-line) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Remove Keep's opaque card interiors so the consistently dark note shell shows. */
+html[data-k24] body :is([data-k24-card],[data-k24-editor]) div:not([role="button"]):not([role="checkbox"]):not([role="menu"]):not([role="menuitem"]):not([role="toolbar"]) {
+  background-color: transparent !important;
+}
+html[data-k24] body [data-k24-card], html[data-k24] body [data-k24-editor] {
+  isolation: isolate !important;
+  color: var(--k24-text) !important;
+  background: linear-gradient(135deg,var(--k24-note-tint,rgba(24,66,72,.20)),color-mix(in srgb, var(--k24-panel) 98%, transparent) 70%) !important;
+  border: var(--w24-border-width, 1px) solid var(--k24-line-strong) !important;
+  border-left: 2px solid rgba(99,232,250,.78) !important;
+  background-clip: padding-box !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: border-color .12s ease, background-color .12s ease !important;
+}
+html[data-k24] body [data-k24-card]:hover {
+  border-color: var(--k24-accent) !important;
+  box-shadow: none !important;
+}
+html[data-k24] body [data-k24-editor] {
+  background: linear-gradient(135deg,var(--k24-note-tint,rgba(24,66,72,.22)),color-mix(in srgb, color-mix(in srgb, var(--k24-panel) 43%, var(--k24-panel-raised)) 99%, transparent) 72%) !important;
+  border-color: var(--k24-accent) !important;
+  box-shadow: 0 12px 36px rgba(0,0,0,.52) !important;
+}
+html[data-k24] body :is([data-k24-card],[data-k24-editor])::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background-image: var(--k24-note-art,none);
+  background-size: cover;
+  background-position: center;
+  opacity: .12;
+}
+html[data-k24] body :is([data-k24-card],[data-k24-editor]) [contenteditable] {
+  color: var(--k24-text) !important;
+  caret-color: var(--k24-accent) !important;
+  font-family: var(--k24-font) !important;
+}
+html[data-k24] body :is([data-k24-card],[data-k24-editor]) a { color: #8debf5 !important; }
+html[data-k24] body [data-k24-wallpaper] { background-image: none !important; }
+
+/* Keep's matching inner frame and native pseudo art must not double-paint. */
+html[data-k24] body [data-k24-inner-frame] {
+  border-color: transparent !important;
+  border-radius: inherit !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background-clip: padding-box !important;
+}
+html[data-k24] body [data-k24-card] > .IZ65Hb-TBnied.IZ65Hb-TBnied,
+html[data-k24] body [data-k24-editor] > .IZ65Hb-TBnied.IZ65Hb-TBnied {
+  background: transparent !important;
+  border-color: transparent !important;
+  border-radius: inherit !important;
+  box-shadow: none !important;
+}
+html[data-k24] body [data-k24-card] > .IZ65Hb-TBnied.IZ65Hb-TBnied::before,
+html[data-k24] body [data-k24-card] > .IZ65Hb-TBnied.IZ65Hb-TBnied::after,
+html[data-k24] body [data-k24-editor] > .IZ65Hb-TBnied.IZ65Hb-TBnied::before,
+html[data-k24] body [data-k24-editor] > .IZ65Hb-TBnied.IZ65Hb-TBnied::after,
+html[data-k24] body [data-k24-card]::after,
+html[data-k24] body [data-k24-editor]::after {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html[data-k24] body [data-k24-card] [data-k24-card],
+html[data-k24] body [data-k24-editor] [data-k24-editor] {
+  border-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-radius: inherit !important;
+  background: transparent !important;
+}
+
+/* Main navigation, search, side rail, toolbar, and neutral gray surfaces. */
+html[data-k24] body [data-k24-surface="canvas"] { background-color: transparent !important; }
+html[data-k24] body [data-k24-surface="rail"] {
+  background-color: color-mix(in srgb, var(--k24-bg) 57%, var(--k24-panel)) !important;
+  border-inline-end: var(--w24-border-width, 1px) solid var(--k24-line) !important;
+}
+html[data-k24] body [data-k24-surface="panel"],
+html[data-k24] body [role="search"], html[data-k24] body [role="toolbar"],
+html[data-k24] body [role="navigation"], html[data-k24] body nav {
+  background-color: var(--k24-panel) !important;
+  color: var(--k24-text) !important;
+  border-color: var(--k24-line) !important;
+  box-shadow: none !important;
+}
+html[data-k24] body [data-k24-nav] {
+  margin-block: 3px !important;
+  padding-inline: 10px !important;
+  color: var(--k24-text-dim) !important;
+  background: transparent !important;
+  border: var(--w24-border-width, 1px) solid transparent !important;
+  box-shadow: none !important;
+}
+html[data-k24] body [data-k24-nav]:hover,
+html[data-k24] body [data-k24-nav][aria-selected="true"] {
+  color: var(--k24-text) !important;
+  background: var(--k24-panel-hover) !important;
+  border-color: var(--k24-line-strong) !important;
+  box-shadow: inset 2px 0 var(--k24-accent) !important;
+}
+html[data-k24] body [data-k24-nav] [data-k24-surface] { background-color: transparent !important; }
+
+html[data-k24] body input:not([type="checkbox"]), html[data-k24] body textarea,
+html[data-k24] body [role="search"] input, html[data-k24] body [contenteditable="true"] {
+  color: var(--k24-text) !important;
+  caret-color: var(--k24-accent) !important;
+  background-color: var(--k24-panel) !important;
+  border-color: var(--k24-line) !important;
+  font-family: var(--k24-font) !important;
+}
+html[data-k24] body input::placeholder, html[data-k24] body textarea::placeholder { color: var(--k24-text-faint) !important; }
+html[data-k24] body button, html[data-k24] body [role="button"], html[data-k24] body [role="tab"],
+html[data-k24] body [role="menuitem"], html[data-k24] body [role="option"] {
+  color: var(--k24-text-dim) !important;
+  font-family: var(--k24-font) !important;
+  box-shadow: none !important;
+}
+html[data-k24] body button:hover, html[data-k24] body [role="button"]:hover,
+html[data-k24] body [role="tab"]:hover, html[data-k24] body [role="menuitem"]:hover,
+html[data-k24] body [role="option"]:hover {
+  color: var(--k24-text) !important;
+  background-color: var(--k24-panel-hover) !important;
+}
+html[data-k24] body [aria-selected="true"], html[data-k24] body [aria-current="page"] {
+  color: var(--k24-accent) !important;
+}
+
+/* Menus, lists, tooltips, and modal surfaces use the same sharp frame. */
+html[data-k24] body :is([role="dialog"],[aria-modal="true"], [role="menu"], [role="listbox"], [role="tooltip"]) {
+  color: var(--k24-text) !important;
+  background: var(--k24-panel) !important;
+  border: var(--w24-border-width, 1px) solid var(--k24-line-strong) !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,.5) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-k24] body :is([role="dialog"],[aria-modal="true"]):not([data-k24-editor]) div:not([role="button"]):not([role="checkbox"]):not([role="menu"]):not([role="menuitem"]) {
+  background-color: transparent !important;
+}
+html[data-k24] body :is([role="menuitem"],[role="option"]):hover,
+html[data-k24] body :is([role="menuitem"],[role="option"]):focus-visible {
+  background-color: var(--k24-panel-hover) !important;
+}
+html[data-k24] body :is([data-k24-card],[data-k24-editor]) [role="toolbar"] { background: transparent !important; }
+html[data-k24] body ::selection { background: var(--k24-accent); color: #17121a; }
+html[data-k24] body :focus-visible { outline: 2px solid var(--k24-accent) !important; outline-offset: 1px !important; }
+html[data-k24] body hr, html[data-k24] body [role="separator"] { border-color: var(--k24-line) !important; background-color: var(--k24-line) !important; }
+
+/* Override high-specificity page styles across the whole document. */
+html[data-k24][data-w24-square] body *:not(#k24-square-reset-a):not(#k24-square-reset-b):not(#k24-square-reset-c),
+html[data-k24][data-w24-square] body *:not(#k24-square-reset-a):not(#k24-square-reset-b):not(#k24-square-reset-c)::before,
+html[data-k24][data-w24-square] body *:not(#k24-square-reset-a):not(#k24-square-reset-b):not(#k24-square-reset-c)::after {
+  border-radius: var(--w24-radius, 0px) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-k24] body *, html[data-k24] body *::before, html[data-k24] body *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}

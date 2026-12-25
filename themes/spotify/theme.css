@@ -1,0 +1,700 @@
+/* Spotify // system24. Every rule is gated for an immediate, clean off switch.
+   Covers all Spotify Web pages (Home, Artist profile, User profile, Album, Playlist,
+   Liked Songs, Track, Search, Browse/Genre, Shows/Podcasts, Episodes, Queue, Lyrics,
+   Collection, Preferences, What's New, Right Sidebar, and Modals).
+   Avoid :has() here: it makes Spotify restyle the whole page on every hover. */
+html[data-s24] {
+  --s24-accent: #1ed760;
+  --s24-bg: var(--w24-bg, #111111);
+  --s24-raised: var(--w24-raised, #202020);
+  --s24-border: #505050;
+  --s24-text: #dddddd;
+  --s24-muted: #a6a6a6;
+  --s24-font: var(--w24-font, "DM Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace);
+  --s24-font-size: 13px;
+  --s24-spacing: 16px;
+  color-scheme: dark;
+  background: var(--s24-bg) !important;
+}
+html[data-s24][data-s24-accent="cyan"] { --s24-accent: #56dce8; }
+html[data-s24][data-s24-accent="red"] { --s24-accent: #f7768e; }
+html[data-s24][data-s24-accent="purple"] { --s24-accent: #b388ff; }
+html[data-s24][data-s24-accent="amber"] { --s24-accent: #ffab40; }
+html[data-s24] body, html[data-s24] #main, html[data-s24] [data-testid="root"] {
+  background: var(--s24-bg) !important;
+  color: var(--s24-text) !important;
+}
+
+/* Encore & Lyrics variables cascade through every Spotify page component. */
+html[data-s24] body, html[data-s24] body * {
+  --background-base: var(--s24-bg);
+  --background-highlight: #262626;
+  --background-press: #303030;
+  --background-elevated-base: #191919;
+  --background-elevated-highlight: #292929;
+  --background-elevated-press: #333333;
+  --background-tinted-base: #202020;
+  --background-tinted-highlight: #303030;
+  --background-tinted-press: #383838;
+  --text-base: var(--s24-text);
+  --text-subdued: var(--s24-muted);
+  --text-bright-accent: var(--s24-accent);
+  --essential-bright-accent: var(--s24-accent);
+  --essential-subdued: #606060;
+  --decorative-subdued: #424242;
+  --encore-body-font-stack: var(--s24-font);
+  --encore-title-font-stack: var(--s24-font);
+  --lyrics-color-background: transparent;
+  --lyrics-color-inactive: var(--s24-muted);
+  --lyrics-color-active: var(--s24-accent);
+  --lyrics-color-passed: var(--s24-text);
+  --lyrics-color-messaging: var(--s24-muted);
+}
+
+html[data-s24] :is(button, input, select, textarea, [data-encore-id="text"], [class*="encore-text"], h1, h2, h3, h4, a, p, pre) {
+  font-family: var(--s24-font) !important;
+}
+html[data-s24] :is([class*="encore-text-body"], [class*="encore-text-marginal"], input, button) { font-size: var(--s24-font-size) !important; }
+html[data-s24] :is(h2, h3, [data-testid="rich-title-row-shelf-header"] [data-encore-id="listRowTitle"]) {
+  font-size: var(--s24-font-size) !important;
+  font-weight: 600 !important;
+  line-height: 1.6 !important;
+}
+
+/* Keep native grid areas and virtualized library geometry intact. */
+html[data-s24] [data-s24-layout] {
+  padding: var(--s24-spacing) !important;
+  gap: var(--s24-spacing) !important;
+  background: var(--s24-bg) !important;
+}
+html[data-s24] :is(#global-nav-bar, #Desktop_LeftSidebar_Id, #main-view, [data-testid="now-playing-bar"], .Root__right-sidebar, .Root__main-view, .Root__nav-bar, .Root__now-playing-bar) {
+  background-color: var(--s24-bg) !important;
+  outline: 1px solid var(--s24-border);
+  outline-offset: -1px;
+}
+html[data-s24] :is(#global-nav-bar, #Desktop_LeftSidebar_Id, #main-view) { position: relative; }
+html[data-s24] :is(#global-nav-bar, #Desktop_LeftSidebar_Id, #main-view)::before,
+html[data-s24] [data-s24-frame]::before {
+  position: absolute;
+  top: 0;
+  left: 6px;
+  padding: 0 4px;
+  background: var(--s24-bg);
+  color: #858585;
+  font: 11px/12px var(--s24-font);
+  z-index: 31;
+  pointer-events: none;
+}
+html[data-s24] #global-nav-bar::before { content: "Nav"; }
+html[data-s24] #Desktop_LeftSidebar_Id::before { content: "Library"; }
+html[data-s24] #main-view::before { content: "Main"; color: var(--s24-accent); }
+html[data-s24] [data-s24-frame]::before { content: attr(data-s24-frame); }
+html[data-s24] [data-s24-frame="Sidebar"] { position: relative; outline: 1px solid var(--s24-border); outline-offset: -1px; background-color: var(--s24-bg) !important; }
+html[data-s24] [data-s24-collapsed] { background-color: transparent !important; outline: none !important; }
+html[data-s24] [data-s24-collapsed]::before,
+html[data-s24] [data-s24-collapsed]::after { content: none !important; display: none !important; }
+html[data-s24] #main-view { outline-color: var(--s24-accent); }
+html[data-s24] #global-nav-bar { padding-inline: 16px !important; min-height: 56px; }
+html[data-s24] :is(.YourLibraryX, #Desktop_LeftSidebar_Id > nav) { background-color: var(--s24-bg) !important; }
+
+/* All Spotify page containers inside #main-view stay transparent so panel surface & HUD shine through. */
+html[data-s24] #main-view .main-view-container,
+html[data-s24] #main-view .main-view-container__scroll-node,
+html[data-s24] #main-view :is(
+  [data-testid="home-page"],
+  [data-testid="playlist-page"],
+  [data-testid="album-page"],
+  [data-testid="artist-page"],
+  [data-testid="user-profile-page"],
+  [data-testid="profile-page"],
+  [data-testid="track-page"],
+  [data-testid="show-page"],
+  [data-testid="episode-page"],
+  [data-testid="audiobook-page"],
+  [data-testid="search-page"],
+  [data-testid="browse-page"],
+  [data-testid="category-page"],
+  [data-testid="genre-page"],
+  [data-testid="queue-page"],
+  [data-testid="settings-page"],
+  [data-testid="collection-tracks-page"],
+  [data-testid="content-feed-page"],
+  [data-testid="lyrics-page"],
+  .lyrics-lyrics-background,
+  .main-entityHeader-backgroundColor,
+  .main-actionBarBackground-background,
+  .main-home-homeHeader,
+  .main-home-homeHeaderBackground
+) {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+html[data-s24] #main-view[data-s24-home] .h1AjDPMDbQn9UTUl6owY { background-color: transparent !important; }
+
+/* Dynamic inline colored headers, profile backgrounds, and sticky topbars detected by theme.js. */
+html[data-s24][data-s24-transparent-headers="true"] #main-view [data-s24-clear-bg] {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+html[data-s24][data-s24-transparent-headers="true"] [data-testid="topbar"] :is([data-s24-topbar-bg], div[style*="--background-base:"]),
+html[data-s24][data-s24-transparent-headers="true"] .main-topBar-background {
+  background-color: rgb(var(--w24-bg-rgb, 12 12 12) / .96) !important;
+  background-image: none !important;
+  border-bottom: 1px solid var(--s24-border) !important;
+}
+html[data-s24][data-s24-transparent-headers="true"] [data-testid="topbar"] :is([data-s24-topbar-bg], div[style*="--background-base:"])::after { background: none !important; }
+html[data-s24] [data-testid="topbar"] .main-topBar-overlay {
+  background: transparent !important;
+}
+/* Sticky tracklist column header stays readable over scrolling tracks. */
+html[data-s24] #main-view [data-testid="tracklist-header-row"],
+html[data-s24] #main-view .main-trackList-trackListHeaderRow {
+  background-color: rgb(var(--w24-bg-rgb, 12 12 12) / .96) !important;
+  box-shadow: none !important;
+}
+/* Only while stuck does Spotify give the header a background, taken from this variable. */
+html[data-s24] #main-view [role="grid"] > [role="presentation"][style*="top:"] {
+  --background-highlight: rgb(var(--w24-bg-rgb, 12 12 12) / .97);
+}
+/* Right sidebar cards (About the artist, Credits, Next in queue, Merch). */
+html[data-s24] [data-s24-frame="Sidebar"] [data-s24-side-card] {
+  background-color: rgb(var(--w24-panel-rgb, 20 20 20) / var(--w24-panel-alpha, 82%)) !important;
+  border: 1px solid var(--s24-border) !important;
+}
+/* Lyrics page active & inactive lines. */
+html[data-s24] [data-testid="fullscreen-lyric"] {
+  color: var(--s24-muted) !important;
+}
+html[data-s24] [data-testid="fullscreen-lyric"][data-active="true"],
+html[data-s24] [data-testid="fullscreen-lyric"]:hover {
+  color: var(--s24-accent) !important;
+}
+
+/* Banner photos sit behind the scroll viewport and Spotify hides them under opaque page
+   content. The content is transparent here, so the banner scrolls away with the page. */
+html[data-s24] #main-view .main-view-container { timeline-scope: --s24-page-scroll; }
+html[data-s24] #main-view .main-view-container__scroll-node > div:first-child { scroll-timeline: --s24-page-scroll y; }
+html[data-s24] #main-view .before-scroll-node > div {
+  animation: s24-banner-scroll linear both !important;
+  animation-timeline: --s24-page-scroll !important;
+  animation-range: 0 460px !important;
+}
+@keyframes s24-banner-scroll { to { transform: translateY(-460px); } }
+html[data-s24] #main-view [data-testid="overscroll-background"] { background: none !important; }
+
+/* Spotify tints headers, action bars and lyrics with a color picked from the artwork,
+   set inline. Matching the inline style clears it before it is ever painted. */
+html[data-s24][data-s24-transparent-headers="true"] #main-view .main-view-container div:is([style*="background-color:"], [style*="--background-base:"]),
+html[data-s24][data-s24-transparent-headers="true"] #main-view .main-view-container div:is([style*="background-color:"], [style*="--background-base:"])::after {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+html[data-s24][data-s24-transparent-headers="true"] #main-view .before-scroll-node [data-testid="background-image"] + div {
+  background: linear-gradient(rgb(var(--w24-bg-rgb, 12 12 12) / .2), rgb(var(--w24-bg-rgb, 12 12 12) / .55) 60%, rgb(var(--w24-bg-rgb, 12 12 12) / .9)) !important;
+}
+html[data-s24][data-s24-transparent-headers="true"] #main-view .before-scroll-node [data-testid="background-image"] + div::after { background: none !important; }
+html[data-s24][data-s24-transparent-headers="true"] #main-view[data-s24-genre] .before-scroll-node,
+html[data-s24][data-s24-banner-photos="false"] #main-view .before-scroll-node { visibility: hidden !important; }
+
+/* Search category tiles: the solid color goes, the artwork and title stay. */
+html[data-s24][data-s24-transparent-cards="true"] #main-view .main-view-container a > div[style*="background-color:"] {
+  background-color: color-mix(in srgb, var(--s24-accent) 7%, transparent) !important;
+  box-shadow: inset 0 0 0 1px var(--s24-border) !important;
+}
+html[data-s24][data-s24-card-borders="false"] #main-view .main-view-container a > div[style*="background-color:"] { box-shadow: none !important; }
+html[data-s24][data-s24-transparent-cards="true"] #main-view .main-view-container a:hover > div[style*="background-color:"] {
+  background-color: color-mix(in srgb, var(--s24-accent) 16%, transparent) !important;
+}
+html[data-s24][data-s24-border-hover="true"] #main-view .main-view-container a:hover > div[style*="background-color:"] { box-shadow: inset 0 0 0 1px var(--s24-accent) !important; }
+
+html[data-s24] #main-view .main-view-container a > div[style*="background-color:"] > span { font-size: 16px !important; line-height: 1.3 !important; }
+
+/* Lyrics card on song pages. */
+html[data-s24][data-s24-transparent-headers="true"] #main-view .lyrics-container > div {
+  background: transparent !important;
+  border: 1px solid var(--s24-border) !important;
+}
+
+/* Switches in Settings and dialogs, and the button on the "Page not found" screen. */
+html[data-s24] input[type="checkbox"]:checked + span { background-color: var(--s24-accent) !important; }
+html[data-s24] input[type="checkbox"]:checked + span > span { background-color: #111 !important; }
+html[data-s24] body a.primary {
+  background: color-mix(in srgb, var(--s24-accent) 16%, var(--s24-bg)) !important;
+  color: var(--s24-accent) !important;
+  box-shadow: inset 0 0 0 1px var(--s24-accent) !important;
+}
+
+/* Search inputs, Settings selects, and inline filter inputs. */
+html[data-s24] :is(#global-nav-bar, #main-view, #Desktop_LeftSidebar_Id) :is(input[type="search"], input[type="text"], textarea, select) {
+  background-color: var(--s24-bg) !important;
+  color: var(--s24-text) !important;
+  border: 1px solid var(--s24-border) !important;
+}
+html[data-s24] :is(#global-nav-bar, #main-view, #Desktop_LeftSidebar_Id) :is(input[type="search"], input[type="text"], textarea, select):is(:hover, :focus) {
+  border-color: var(--s24-accent) !important;
+}
+
+html[data-s24] :is(button, a, [role="button"], [role="tab"]):focus-visible {
+  outline: 1px solid var(--s24-accent) !important;
+  outline-offset: 2px !important;
+}
+html[data-s24] a:hover { color: var(--s24-accent) !important; }
+html[data-s24] :is([aria-selected="true"], [aria-current="page"]) { --text-base: var(--s24-accent); }
+html[data-s24] [data-testid="tracklist-row"][aria-selected="true"] {
+  background: color-mix(in srgb, var(--s24-accent) 12%, transparent) !important;
+  box-shadow: inset 2px 0 var(--s24-accent);
+}
+html[data-s24] :is(button[data-testid="control-button-playpause"], button[data-testid="play-button"], [data-testid="play-button"] button) {
+  --background-base: var(--s24-accent);
+  --background-highlight: var(--s24-accent);
+  --background-press: var(--s24-accent);
+  --text-base: #111;
+  color: #111 !important;
+  background-color: transparent !important;
+}
+html[data-s24] :is(button[data-testid="control-button-playpause"], button[data-testid="play-button"], [data-testid="play-button"] button) > span {
+  background-color: var(--s24-accent) !important;
+  color: #111 !important;
+}
+html[data-s24] :is(button[data-testid="control-button-playpause"], button[data-testid="play-button"], [data-testid="play-button"] button) svg { color: #111 !important; fill: currentColor; }
+html[data-s24] [data-testid="now-playing-bar"] { padding: 12px 10px 6px !important; position: relative; }
+html[data-s24] [data-testid="progress-bar"] {
+  --fg-color: var(--s24-accent);
+  --is-active-fg-color: var(--s24-accent);
+  --mg-color: #929292;
+  --bg-color: #565656;
+}
+html[data-s24] [data-testid="progress-bar-background"] { background-color: #565656 !important; }
+html[data-s24] [data-testid="progress-bar-handle"] { background: var(--s24-accent) !important; }
+html[data-s24] [data-s24-playing],
+html[data-s24] [data-s24-playing]:hover {
+  background: color-mix(in srgb, var(--s24-accent) 18%, transparent) !important;
+  box-shadow: inset 0 0 0 1px var(--s24-accent) !important;
+}
+html[data-s24] [data-s24-playing] :is(a, [data-encore-id="listRowTitle"]) { color: var(--s24-accent) !important; }
+html[data-s24] :is([role="menu"], [data-testid="context-menu"], [role="dialog"]) {
+  background: rgb(var(--w24-panel-rgb, 20 20 20) / .96) !important;
+  border: 1px solid var(--s24-border) !important;
+  box-shadow: 0 10px 30px #000a !important;
+}
+html[data-s24] [data-testid="signup-bar"] {
+  background: var(--s24-panel, #141414) !important;
+  background-image: none !important;
+  border-top: 1px solid var(--s24-border) !important;
+}
+html[data-s24] [data-s24-banner-art] { display: none !important; margin: 0 !important; padding: 0 !important; }
+
+/* Frame individual shelves across Home, Artist, Profile, Search, Album, and Library. */
+html[data-s24] :is(#main-view, #Desktop_LeftSidebar_Id, [data-s24-frame="Sidebar"]) { min-width: 0; min-height: 0; }
+html[data-s24] #main-view .contentSpacing {
+  padding-inline: clamp(16px, 2vw, 32px) !important;
+}
+html[data-s24] #main-view [data-s24-music-shelf] {
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  width: var(--s24-section-width, 100%) !important;
+  max-width: 100% !important;
+  margin-inline: auto !important;
+  margin-block: var(--s24-section-gap, 24px) 0 !important;
+  padding: calc(var(--s24-section-padding, 12px) + 12px) var(--s24-section-padding, 12px) var(--s24-section-padding, 12px) !important;
+  border: var(--s24-section-border-width, 1px) solid var(--s24-section-border-color, #505050) !important;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  gap: 8px !important;
+  outline: none !important;
+  background: transparent !important;
+}
+html[data-s24] #main-view [data-s24-shelf-header] {
+  position: static !important;
+  transform: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex-wrap: wrap;
+  gap: 4px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  width: auto !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+}
+html[data-s24] #main-view [data-s24-shelf-header] div:not([class*="visually-hidden"]) {
+  display: contents !important;
+}
+html[data-s24] #main-view [data-s24-legend] {
+  position: absolute !important;
+  inset-block-start: 0 !important;
+  inset-inline-start: 12px !important;
+  transform: translateY(-50%) !important;
+  z-index: 2;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 75%;
+  padding: 0 6px !important;
+  margin: 0 !important;
+  background: var(--s24-panel, var(--s24-bg)) !important;
+  font-size: var(--s24-font-size) !important;
+  line-height: 24px !important;
+}
+html[data-s24] #main-view [data-s24-shelf-action] {
+  position: absolute !important;
+  inset: auto !important;
+  inset-block-start: 0 !important;
+  inset-inline-end: 12px !important;
+  transform: translateY(-50%) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  width: max-content !important;
+  height: 24px !important;
+  min-height: 0 !important;
+  max-height: 24px !important;
+  max-width: 35%;
+  z-index: 2;
+  flex-shrink: 0;
+  margin: 0 !important;
+  background: var(--s24-panel, var(--s24-bg)) !important;
+  padding-inline: 6px;
+  line-height: 24px;
+}
+html[data-s24] #main-view [data-s24-shelf-action] > span {
+  position: static !important;
+  inset: auto !important;
+  height: auto !important;
+  margin: 0 !important;
+  white-space: nowrap;
+}
+html[data-s24] #main-view [data-s24-music-shelf] > :not([data-s24-shelf-header]) {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin-inline: 0 !important;
+}
+html[data-s24] #main-view [data-s24-music-shelf] [data-s24-music-scroller] {
+  box-sizing: border-box !important;
+  --margin: 0px !important;
+  --carousel-extra-inline-margin: 0px !important;
+  --margin-start: 0px !important;
+  --margin-end: 0px !important;
+  position: relative;
+  left: auto !important;
+  right: auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding-inline: 0 !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scroll-padding-inline: 0 !important;
+  padding-bottom: 8px !important;
+  overscroll-behavior-x: contain;
+}
+html[data-s24] * { scrollbar-color: #555 transparent; scrollbar-width: thin; }
+@media (max-width: 800px) {
+  html[data-s24] [data-s24-layout] { padding: 8px !important; gap: 8px !important; }
+}
+
+/* Square all native surfaces and decorative layers, including popup portals. */
+html[data-s24][data-w24-square] :is(#main, body) *,
+html[data-s24][data-w24-square] :is(#main, body) *::before,
+html[data-s24][data-w24-square] :is(#main, body) *::after {
+  border-radius: var(--w24-radius, 0px) !important;
+  border-start-start-radius: var(--w24-radius, 0px) !important;
+  border-start-end-radius: var(--w24-radius, 0px) !important;
+  border-end-start-radius: var(--w24-radius, 0px) !important;
+  border-end-end-radius: var(--w24-radius, 0px) !important;
+}
+
+/* Contain Spotify's negative-gutter wrappers, including the scrollbar host. */
+html[data-s24] #main-view [data-s24-carousel-box] {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin-inline: 0 !important;
+  padding-inline: 0 !important;
+}
+html[data-s24] #main-view [data-s24-shelf-header] > :not([data-s24-legend]):not([data-s24-shelf-action]) {
+  color: var(--s24-muted);
+}
+
+/* Hover feedback belongs to the lettering, without underlines. */
+html[data-s24] :is(a, button, span, p, label, input, textarea, select, h1, h2, h3, h4, h5, h6, small, strong, em, b, time, [data-encore-id="text"], [class*="encore-text"], [data-s24-legend]):hover {
+  color: var(--s24-accent) !important;
+  text-shadow: 0 0 4px color-mix(in srgb, var(--s24-accent) 65%, transparent), 0 0 10px color-mix(in srgb, var(--s24-accent) 35%, transparent) !important;
+  text-decoration: none !important;
+}
+html[data-s24][data-s24-glow] :is(a, button, span, p, label, input, textarea, select, h1, h2, h3, h4, h5, h6, small, strong, em, b, time, [data-encore-id="text"], [class*="encore-text"], [data-s24-legend]):hover {
+  text-shadow: 0 0 4px var(--s24-accent), 0 0 12px var(--s24-accent), 0 0 20px color-mix(in srgb, var(--s24-accent) 45%, transparent) !important;
+}
+
+/* Keep stretched card hit-areas borderless. */
+html[data-s24] #main-view :is([data-encore-id="card"], [data-testid="card"], [data-testid="shortcut"], .Card),
+html[data-s24] #main-view :is([data-encore-id="card"], [data-testid="card"], [data-testid="shortcut"], .Card)::before,
+html[data-s24] #main-view :is([data-encore-id="card"], [data-testid="card"], [data-testid="shortcut"], .Card)::after,
+html[data-s24] #main-view :is([data-encore-id="card"], [data-testid="card"], [data-testid="shortcut"], .Card) [role="button"],
+html[data-s24] #main-view :is([data-encore-id="card"], [data-testid="card"], [data-testid="shortcut"], .Card) [role="button"]::before,
+html[data-s24] #main-view :is([data-encore-id="card"], [data-testid="card"], [data-testid="shortcut"], .Card) [role="button"]::after {
+  outline: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html[data-s24] #main-view :is([data-encore-id="card"], [data-testid="card"], .Card):focus-within :is(a, [data-encore-id="text"], [data-encore-id="listRowTitle"]) {
+  text-shadow: 0 0 6px var(--s24-accent) !important;
+}
+
+html[data-s24] #main-view [data-s24-music-shelf] > :not([data-s24-shelf-header]):not([data-s24-shelf-top]),
+html[data-s24] #main-view [data-s24-music-shelf] [data-s24-scroller-box] {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  margin-inline: 0 !important;
+  overflow: hidden !important;
+}
+html[data-s24] #main-view [data-s24-music-shelf] ::-webkit-scrollbar-track {
+  margin-inline: 4px;
+}
+
+/* Home preview feeds. */
+html[data-s24] #main-view [data-s24-preview-grid] {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)) !important;
+  gap: var(--s24-section-gap, 24px) !important;
+  align-items: start !important;
+  width: var(--s24-section-width, 100%) !important;
+  box-sizing: border-box;
+  margin-inline: auto !important;
+  min-width: 0 !important;
+  padding: 12px !important;
+}
+html[data-s24] #main-view [data-s24-preview-card] {
+  box-sizing: border-box !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: var(--s24-section-border-width, 1px) solid var(--s24-section-border-color, #505050) !important;
+  background-color: transparent !important;
+  overflow: hidden;
+}
+html[data-s24] #main-view [data-s24-preview-card] :is(video, canvas) {
+  max-width: 100% !important;
+}
+html[data-s24] #main-view [data-s24-preview-card] :is(h2, h3) {
+  font-size: clamp(18px, 1.2vw, 24px) !important;
+  line-height: 1.25 !important;
+}
+
+/* === Transparent card fill around song/artist/album thumbnails === */
+html[data-s24][data-s24-transparent-cards="true"] #main-view :is(
+  [data-encore-id="card"],
+  [data-testid="card"],
+  [data-testid="shortcut"],
+  .Card,
+  [data-s24-preview-card],
+  [data-s24-top-result],
+  [data-testid="herocard-click-handler"]
+) {
+  --background-base: transparent;
+  --background-elevated-base: transparent;
+  --background-tinted-base: transparent;
+  background: transparent !important;
+  background-color: transparent !important;
+}
+html[data-s24][data-s24-transparent-cards="true"] #main-view :is([data-encore-id="card"], [data-testid="card"], .Card) > div {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+html[data-s24][data-s24-transparent-cards="true"] #main-view :is([data-encore-id="card"], [data-testid="card"], .Card) :is([data-testid="card-image"], img) {
+  background-color: transparent !important;
+}
+html[data-s24][data-s24-transparent-cards="true"] #main-view :is([data-encore-id="card"], [data-testid="card"], .Card)::after {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+html[data-s24][data-s24-transparent-cards="true"] #main-view :is(
+  [data-encore-id="card"],
+  [data-testid="card"],
+  [data-testid="shortcut"],
+  .Card,
+  [data-s24-preview-card],
+  [data-s24-top-result],
+  [data-testid="tracklist-row"]
+):hover {
+  background-color: color-mix(in srgb, var(--s24-accent) 12%, transparent) !important;
+}
+
+/* === Granular Line Controls: Song/Card lines, Section/Shelf lines, Panel Frame lines === */
+/* 1. Song & Card lines (cards + tracklist row dividers) */
+html[data-s24][data-s24-card-borders="true"] #main-view :is(
+  [data-encore-id="card"],
+  [data-testid="card"],
+  [data-testid="shortcut"],
+  .Card,
+  [data-s24-top-result]
+) {
+  box-shadow: inset 0 0 0 1px var(--s24-border) !important;
+}
+html[data-s24][data-s24-card-borders="true"] #main-view [data-testid="tracklist-row"] {
+  border-bottom: 1px solid var(--s24-border) !important;
+}
+html[data-s24][data-s24-card-borders="true"] #main-view [data-testid="tracklist-header-row"] {
+  border-bottom: 1px solid var(--s24-border) !important;
+}
+html[data-s24][data-s24-card-borders="true"][data-s24-border-hover="true"] #main-view :is(
+  [data-encore-id="card"],
+  [data-testid="card"],
+  [data-testid="shortcut"],
+  .Card,
+  [data-s24-top-result],
+  [data-testid="tracklist-row"]
+):hover {
+  box-shadow: inset 0 0 0 1px var(--s24-accent) !important;
+}
+html[data-s24][data-s24-card-borders="false"] #main-view :is(
+  [data-encore-id="card"],
+  [data-testid="card"],
+  [data-testid="shortcut"],
+  .Card,
+  [data-s24-top-result],
+  [data-testid="tracklist-row"],
+  [data-testid="tracklist-header-row"]
+) {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html[data-s24][data-s24-card-borders="false"] #main-view :is(
+  [data-encore-id="card"],
+  [data-testid="card"],
+  [data-testid="shortcut"],
+  .Card,
+  [data-s24-top-result],
+  [data-testid="tracklist-row"]
+):not([data-s24-playing]):hover {
+  box-shadow: none !important;
+}
+
+/* 2. Section / Shelf lines */
+html[data-s24][data-s24-border-hover="true"] #main-view :is([data-s24-music-shelf], [data-s24-preview-card]):hover {
+  border-color: var(--s24-accent) !important;
+}
+html[data-s24][data-s24-section-borders="false"] #main-view :is([data-s24-music-shelf], [data-s24-preview-card]) {
+  border-color: transparent !important;
+  padding-inline: 0 !important;
+}
+html[data-s24][data-s24-section-borders="false"] #main-view :is([data-s24-legend], [data-s24-shelf-action]) {
+  background: transparent !important;
+}
+html[data-s24][data-s24-border-hover="false"] #main-view [data-s24-preview-card]:hover,
+html[data-s24][data-s24-section-borders="false"] #main-view [data-s24-preview-card]:hover {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* 3. Main Panel frame lines & labels */
+html[data-s24] :is(#global-nav-bar, #Desktop_LeftSidebar_Id, #main-view, [data-s24-frame="Sidebar"], [data-testid="now-playing-bar"]) {
+  position: relative !important;
+  outline: none !important;
+}
+html[data-s24] :is(#global-nav-bar, #Desktop_LeftSidebar_Id, #main-view, [data-s24-frame="Sidebar"], [data-testid="now-playing-bar"])::after {
+  content: "";
+  position: absolute;
+  inset: 6px 0 0;
+  box-sizing: border-box;
+  border: var(--w24-border-width, 1px) solid var(--s24-border);
+  border-radius: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+html[data-s24][data-s24-border-hover="true"] :is(#global-nav-bar, #Desktop_LeftSidebar_Id, #main-view, [data-s24-frame="Sidebar"], [data-testid="now-playing-bar"]):hover::after {
+  border-color: var(--s24-accent);
+}
+html[data-s24] #main-view > .main-view-container {
+  clip-path: inset(7px 1px 1px 1px);
+}
+html[data-s24] #main-view > [data-testid="topbar"] {
+  clip-path: inset(7px 1px 0 1px);
+}
+html[data-s24] #main-view::after { --s24-main-frame-line: var(--s24-border); }
+html[data-s24][data-s24-border-hover="true"] #main-view:hover::after { --s24-main-frame-line: var(--s24-accent); }
+html[data-s24] #main-view::after {
+  inset: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background:
+    linear-gradient(var(--s24-bg), var(--s24-bg)) top / 100% 6px no-repeat,
+    linear-gradient(var(--s24-main-frame-line), var(--s24-main-frame-line)) left 0 top 6px / 100% var(--w24-border-width, 1px) no-repeat,
+    linear-gradient(var(--s24-main-frame-line), var(--s24-main-frame-line)) left bottom / var(--w24-border-width, 1px) calc(100% - 6px) no-repeat,
+    linear-gradient(var(--s24-main-frame-line), var(--s24-main-frame-line)) right bottom / var(--w24-border-width, 1px) calc(100% - 6px) no-repeat,
+    linear-gradient(var(--s24-main-frame-line), var(--s24-main-frame-line)) bottom / 100% var(--w24-border-width, 1px) no-repeat;
+}
+
+/* Turning Main Panel Frame Lines OFF removes all outer frame outlines cleanly. */
+html[data-s24][data-s24-panel-borders="false"] :is(#global-nav-bar, #Desktop_LeftSidebar_Id, #main-view, [data-s24-frame="Sidebar"], [data-testid="now-playing-bar"])::after {
+  content: none !important;
+  display: none !important;
+}
+html[data-s24][data-s24-panel-borders="false"] #main-view > :is(.main-view-container, [data-testid="topbar"]) {
+  clip-path: none !important;
+}
+html[data-s24][data-s24-panel-borders="false"] [data-s24-frame="Sidebar"] [data-s24-side-card] {
+  border-color: transparent !important;
+}
+
+/* Turning Panel Labels OFF hides [Nav], [Library], [Main], [Playing], [Sidebar]. */
+html[data-s24][data-s24-panel-labels="false"] :is(#global-nav-bar, #Desktop_LeftSidebar_Id, #main-view)::before,
+html[data-s24][data-s24-panel-labels="false"] [data-s24-frame]::before {
+  content: none !important;
+  display: none !important;
+}
+
+/* Controls & interactive row hover. */
+html[data-s24] #Desktop_LeftSidebar_Id [role="row"]:hover,
+html[data-s24] :is(button, input, select, textarea, [role="tab"], [role="menuitem"], [role="option"]):hover {
+  box-shadow: inset 0 0 0 1px var(--s24-accent) !important;
+}
+html[data-s24] :is([role="menuitem"], [role="option"]):hover {
+  background-color: color-mix(in srgb, var(--s24-accent) 12%, transparent) !important;
+}
+
+html[data-s24] [data-testid="home-button"]::before,
+html[data-s24] [data-testid="home-button"]::after {
+  content: none !important;
+}
+html[data-s24] #main-view :is([data-testid="home-page"], [data-testid="artist-page"], [data-testid="user-profile-page"], [data-testid="profile-page"], [data-testid="search-page"]) .contentSpacing {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+  padding-inline: 24px !important;
+}
+html[data-s24] #main-view [data-s24-music-scroller] [role="grid"] {
+  padding-inline: 0 !important;
+  margin-inline: 0 !important;
+  justify-content: start !important;
+}
+@media (max-width: 800px) {
+  html[data-s24] #main-view :is([data-testid="home-page"], [data-testid="artist-page"], [data-testid="user-profile-page"]) .contentSpacing { padding-inline: 12px !important; }
+}
+html[data-s24] #main-view .contentSpacing[data-s24-shelf-list] { row-gap: 0 !important; }
+
+html[data-s24] :is(button, [role="button"], [data-encore-id="buttonPrimary"], [data-encore-id="buttonSecondary"], [data-encore-id="buttonTertiary"])::before,
+html[data-s24] :is(button, [role="button"], [data-encore-id="buttonPrimary"], [data-encore-id="buttonSecondary"], [data-encore-id="buttonTertiary"])::after,
+html[data-s24] :is(button, [role="button"]) [class*="button__icon-wrapper"]::before,
+html[data-s24] :is(button, [role="button"]) [class*="button__icon-wrapper"]::after {
+  content: none !important;
+  display: none !important;
+}
+html[data-s24] :is([role="tooltip"], [data-encore-id="tooltip"])::before,
+html[data-s24] :is([role="tooltip"], [data-encore-id="tooltip"])::after,
+html[data-s24] [data-popper-arrow],
+html[data-s24] .tippy-arrow {
+  display: none !important;
+}
+html[data-s24] #main-view .main-view-container__scroll-node > .os-scrollbar-horizontal { display: none !important; }

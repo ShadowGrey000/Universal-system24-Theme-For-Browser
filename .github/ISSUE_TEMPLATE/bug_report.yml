@@ -1,0 +1,32 @@
+name: Something looks wrong
+description: A site that looks broken, or a setting that does not work
+labels: [bug]
+body:
+  - type: input
+    id: site
+    attributes:
+      label: Page
+      description: The address of the page, without anything private in it.
+      placeholder: https://example.com/page
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong?
+      description: A screenshot helps. Hide names, messages and mail first.
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Open the extension's popup on that page, click Diagnostics, and paste the text.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Extension and browser version
+      placeholder: General // system24 1.6.0, Chrome 159, Windows 11
+    validations:
+      required: true

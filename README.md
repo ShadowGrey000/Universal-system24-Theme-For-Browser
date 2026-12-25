@@ -1,0 +1,201 @@
+# General // system24
+
+One browser extension that gives every website the dark **system24** terminal look: square panels, monospace text, one accent color you choose, and an optional moving grid of lights behind the page. It also has hand-made themes for Discord, Gmail, Google Keep, Spotify and YouTube Music, and a matching new tab page.
+
+It works in Chrome, Edge, Brave, Vivaldi and other Chromium browsers, version 120 or newer.
+
+![Wikipedia, YouTube, GitHub, Discord, Google Keep and the new tab page, each in the system24 look](docs/preview/overview.webp)
+
+**[Install](#install)** · **[Previews](#previews)** · **[How to use it](#how-to-use-it)** · **[Every setting explained](docs/guide.md)** · **[If something looks wrong](#if-something-looks-wrong)**
+
+## What it does
+
+- **Themes every website.** It reads the colors a page uses and recolors them to dark panels with your accent. Eight busy sites get extra care: GitHub, Google, YouTube, Wikipedia, Reddit, Stack Overflow, MDN and Hacker News.
+- **Five hand-made themes.** Discord, Gmail, Keep, Spotify and YouTube Music each have their own layout work, such as a server bar along the top of Discord.
+- **A new tab page** with a clock, search, shortcuts, bookmarks, tasks and notes.
+- **Two styles.** *HUD* has the moving grid, light beams and a glowing cursor. *Classic* is flat and still.
+- **Your settings, per site.** Choose one look for everything, then give any site its own.
+- **Private.** No account, no tracking, and no network requests on the sites you visit. See [Privacy](#privacy).
+
+## Install
+
+### 1. Get the files with one command
+
+Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/ShadowGrey000/General-system24-Theme-For-Browser/main/install.ps1 | iex
+```
+
+macOS and Linux, in a terminal:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/ShadowGrey000/General-system24-Theme-For-Browser/main/install.sh | sh
+```
+
+It downloads the latest release into a `General-system24` folder in your home folder. It changes nothing else.
+
+**Without a command:** download the ZIP from the [latest release](https://github.com/ShadowGrey000/General-system24-Theme-For-Browser/releases/latest) and extract it to a folder you will keep.
+
+### 2. Add it to your browser
+
+Browsers don't let a command do this part, so you do it once:
+
+1. Open `chrome://extensions` (or `edge://extensions`) and turn on **Developer mode**.
+2. Click **Load unpacked** and select the `General-system24` folder.
+3. Refresh the tabs you already have open.
+4. Open a new tab. If the browser asks about the changed new tab page, choose **Keep it**.
+5. Optional: click the puzzle icon in the toolbar and pin **General // system24**, so its settings are one click away.
+
+Keep the folder where it is. The browser loads the extension from it, and moving it makes the browser treat it as a new extension with empty settings.
+
+**Coming from the separate system24 extensions?** This one includes the Discord, Gmail, Keep, Spotify, YouTube Music and New Tab extensions, so you can remove them. New Tab data doesn't move by itself: download a backup in the old page's settings first, then restore it in the new one.
+
+### Update
+
+Run the same command again, click the reload icon on the extension's card, and refresh your open tabs. Your settings are kept. If you used the ZIP, replace the files in your folder instead.
+
+### Uninstall
+
+Removing the extension also deletes its settings and your New Tab tasks and notes. To keep those, first download a backup under the New Tab page's **backup** settings.
+
+Click **Remove** on the extension's card and delete the `General-system24` folder. The command can delete the folder for you.
+
+Windows:
+
+```powershell
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/ShadowGrey000/General-system24-Theme-For-Browser/main/install.ps1))) -Uninstall
+```
+
+macOS and Linux:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/ShadowGrey000/General-system24-Theme-For-Browser/main/install.sh | sh -s -- --uninstall
+```
+
+## Previews
+
+These show the real extension. Wikipedia, GitHub, YouTube, MDN, Spotify and YouTube Music are the live sites, signed out. Discord, Gmail and Keep need an account, so those are sample pages with invented names and messages.
+
+### Any website
+
+Before and after:
+
+![A Wikipedia article in its normal white look, and the same article in system24](docs/preview/before-after.webp)
+
+| Five accents, or any color | Classic style |
+| :---: | :---: |
+| ![The same article cycling through cyan, red, green, purple and amber](docs/preview/accents.webp) | ![The article in the flat Classic style](docs/preview/classic.webp) |
+| **GitHub** | **YouTube**, with the video glow on |
+| ![A GitHub repository with a green accent](docs/preview/github.webp) | ![A YouTube video with a red accent and a glow around the player](docs/preview/youtube.webp) |
+
+### Built-in themes
+
+| Discord | Gmail |
+| :---: | :---: |
+| ![Discord with the server bar along the top and labeled panels](docs/preview/discord.webp) | ![The Gmail inbox](docs/preview/gmail.webp) |
+| **Google Keep**, title-only notes with one revealed | **Gmail**, dark emails and compose |
+| ![Keep showing only note titles, with one note revealed under the mouse](docs/preview/keep.webp) | ![An open conversation and a new message window](docs/preview/gmail-compose.webp) |
+| **Spotify** | **YouTube Music** |
+| ![A Spotify album page](docs/preview/spotify.webp) | ![The YouTube Music home page](docs/preview/ytmusic.webp) |
+
+### New tab page
+
+| HUD | Classic |
+| :---: | :---: |
+| ![The new tab page: clock, search, shortcuts, bookmarks, tasks and notes](docs/preview/newtab.webp) | ![The new tab page in the classic look](docs/preview/newtab-classic.webp) |
+
+### Settings
+
+The popup, from top to bottom:
+
+![The settings popup: site card, accent and style, HUD lights and cursor, fonts and glow, built-in themes and remembered sites](docs/preview/popup-general.webp)
+
+What **This Site** shows on each built-in theme:
+
+![The popup on Discord, Gmail, Keep, Spotify and YouTube Music, each with its own switches](docs/preview/popup-apps.webp)
+
+The new tab page's settings, opened with `Ctrl+,`:
+
+![New tab settings with color flavors](docs/preview/newtab-settings.webp)
+
+## How to use it
+
+Click the extension's icon in the toolbar. Every change applies to your open tabs right away.
+
+| I want to... | Do this |
+| --- | --- |
+| Change the color everywhere | **General Websites**, then click a swatch or pick any color |
+| Switch between moving lights and a flat look | **General Websites**, **Style** |
+| Give one site its own look | Open the site, check **Custom theme for this site**, then change anything below it |
+| Go back to the shared look | Uncheck **Custom theme for this site**. The site's own look is remembered for next time |
+| Turn the theme off on one site | Uncheck **Enable theme on this site** |
+| Turn everything off for a moment | Uncheck **Active** at the top |
+| Give each site a different color automatically | **General Websites**, **Auto-vary accent per uncustomized site** |
+| Read more easily | Raise **Text size scale**, or lower **Panel transparency** |
+| Save battery | **Save resources (calm mode)** |
+| Change Discord, Gmail, Keep, Spotify or YouTube Music | Open it, then use the switches under **This Site** |
+| Change the new tab page | Press `Ctrl+,` on it |
+
+**[The guide](docs/guide.md)** explains every setting, the three engine modes and the new tab page.
+
+## If something looks wrong
+
+- **Nothing changed after installing or updating.** Refresh the tab. After an update, also click the reload icon on the extension's card first. The popup shows the version that is running.
+- **One website looks broken.** Open the popup there and set **Engine mode** to **Overlay only**, which leaves the site's own colors alone, or uncheck **Enable theme on this site**. Then [open an issue](https://github.com/ShadowGrey000/General-system24-Theme-For-Browser/issues/new/choose) with the text from the **Diagnostics** button.
+- **A built-in theme breaks after the site changes.** Set the theme engine next to its name in **This Site** to **Universal engine** until an update is out.
+- **The popup says [SIBLING].** A separate system24 extension is also running on that site, so this one stepped aside. Remove the separate one.
+- **It feels slow.** Lower **Light beams** and **Particles**, turn off **Moving grid & beams**, or use **Save resources (calm mode)**.
+- **Some pages never change.** Browsers don't let extensions touch their own pages, such as `chrome://settings`, or their extension stores. Payment and CAPTCHA frames are skipped on purpose.
+
+## Privacy
+
+- It has no background process and makes no network requests on the sites you visit. Your settings stay in your browser.
+- It runs on all `http` and `https` pages because it has to recolor them. It never saves or sends page text, form input or history.
+- `bookmarks`, `topSites`, `sessions`, `tabs`, `favicon` and `search` are only for the new tab page. `storage` keeps your settings, and `activeTab` lets the popup see which site you are on.
+- The one exception is off until you turn it on: **Show live Discord status** on the new tab page asks `api.lanyard.rest` for the Discord ID you entered.
+
+Details are in [SECURITY.md](SECURITY.md).
+
+## What has been tested
+
+Version 1.6.0 was checked in Chrome 159 on Windows, on the pages shown in the previews and on Hacker News. Other Chromium browsers have not been checked. Discord, Gmail and Keep were checked on sample pages, not in signed-in accounts.
+
+## For developers
+
+There is no build step: load this folder unpacked and edit the files.
+
+```sh
+node verify.mjs
+```
+
+checks the manifest, scripts, styles, settings logic and documentation links. GitHub runs it on every push.
+
+| Path | What it is |
+| --- | --- |
+| [manifest.json](manifest.json) | Permissions and which files run where |
+| [settings.js](settings.js), [prefs.js](prefs.js) | Defaults, limits, per-site rules, and applying them to the page |
+| [theme.css](theme.css), [hud.css](hud.css), [sites.css](sites.css) | The universal look, the HUD style, and fixes for single sites |
+| [surfaces.js](surfaces.js), [shadow.js](shadow.js) | Finding and recoloring surfaces, including inside shadow DOM |
+| [hud.js](hud.js), [hud/](hud/) | Light beams, particles, cursors and wallpapers |
+| [themes/](themes/) | The five built-in themes, connected to the settings by [bridge.js](themes/bridge.js) |
+| [newtab/](newtab/) | The new tab page |
+| [popup.html](popup.html), [popup.css](popup.css), [popup.js](popup.js) | The settings popup |
+| [install.ps1](install.ps1), [install.sh](install.sh) | The install command, tested by [test-install.sh](test-install.sh) |
+
+To release: update the version in `manifest.json`, add a section to [CHANGELOG.md](CHANGELOG.md), and push a tag such as `v1.6.1`. GitHub builds the ZIP, publishes it and tests both installers.
+
+## Related themes
+
+Each of these is also available on its own:
+[Discord](https://github.com/ShadowGrey000/Discord-system24-And-Vertical-Servers-Theme-For-Browser) ·
+[Gmail](https://github.com/ShadowGrey000/Gmail-system24-Theme-For-Browser) ·
+[Keep](https://github.com/ShadowGrey000/Keep-system24-Theme-For-Browser) ·
+[Spotify](https://github.com/ShadowGrey000/Spotify-system24-Theme-For-Browser) ·
+[YouTube Music](https://github.com/ShadowGrey000/YTMusic-system24-Theme-For-Browser) ·
+[New Tab](https://github.com/ShadowGrey000/NewTab-system24-Theme-For-Browser) ·
+[T3 Code](https://github.com/ShadowGrey000/T3-Code-system24-Theme)
+
+## License and credits
+
+[Personal use terms](LICENSE). The look comes from refact0r's [system24](https://github.com/refact0r/system24). The Discord theme includes code from system24 and midnight; [THIRD_PARTY.md](THIRD_PARTY.md) has all credits and licenses. Not affiliated with any of the sites it themes.

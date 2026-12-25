@@ -1,0 +1,40 @@
+name: Release
+
+# Push a tag such as v1.6.0 to publish that version. The tag must match manifest.json.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node verify.mjs
+      - name: Build the ZIP
+        run: |
+          version=$(jq -r .version manifest.json)
+          [ "$TAG" = "v$version" ] || { echo "Tag $TAG does not match manifest version $version"; exit 1; }
+          # .gitattributes lists what stays out of the ZIP.
+          git archive --prefix=General-system24/ -o "General-system24-$version.zip" HEAD
+      - name: Publish
+        run: |
+          version=${TAG#v}
+          awk -v h="## $version" '$0 == h { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > notes.md
+          printf '\nTo install or update, see the [README](https://github.com/%s#install).\n' "$GITHUB_REPOSITORY" >> notes.md
+          gh release create "$TAG" "General-system24-$version.zip" --verify-tag --title "General // system24 $TAG" --notes-file notes.md
+
+  test-installers:
+    needs: release
+    uses: ./.github/workflows/install.yml

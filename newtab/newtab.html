@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>New tab</title>
+  <link rel="icon" href="icons/32.png">
+  <link rel="stylesheet" href="newtab.css">
+  <script src="flavors.js"></script>
+  <script src="look.js"></script>
+  <script src="main.js" type="module"></script>
+</head>
+<body>
+  <div id="backdrop"></div>
+  <div id="fx" aria-hidden="true">
+    <i class="orb"></i><i class="orb"></i><i class="orb"></i>
+    <div class="grid"></div>
+    <canvas></canvas>
+    <div class="scrim"></div>
+  </div>
+  <div id="stage">
+    <header id="topbar"></header>
+    <main id="columns"></main>
+    <footer id="hints">
+      <button type="button" id="hint-search"><kbd>/</kbd> search</button>
+      <button type="button" id="hint-tabs"><kbd>1-9</kbd> tabs</button>
+      <button type="button" id="hint-wide"><kbd>f</kbd> full width</button>
+      <button type="button" id="hint-settings"><kbd>ctrl ,</kbd> settings</button>
+    </footer>
+  </div>
+  <aside id="dock" hidden aria-label="Settings"></aside>
+</body>
+</html>
