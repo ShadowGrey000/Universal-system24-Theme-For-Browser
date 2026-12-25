@@ -1,4 +1,4 @@
-/* General // system24 — Universal baseline stylesheet (Classic + shared tokens).
+/* Universal // system24 — Universal baseline stylesheet (Classic + shared tokens).
    Every rule is gated by html[data-w24], so disabling the extension globally or per site
    restores the website immediately. Never injects generated text or fake glyphs onto pages. */
 
@@ -173,13 +173,13 @@ html[data-w24][data-w24-text-glow] body :is(a, button, [role="tab"], [role="butt
   text-shadow: 0 0 10px var(--w24-accent-glow);
 }
 
-/* Optional media dimming in Smart/Overlay modes (brightens smoothly on hover). */
+/* Optional picture brightness, color, contrast, and blur in Smart/Overlay modes (original under the pointer). */
 html[data-w24][data-w24-media-dim]:not([data-w24-mode="filter"]) body :is(img, video, picture) {
-  filter: brightness(var(--w24-media-brightness, 1));
+  filter: var(--w24-media-filter, none);
   transition: filter 120ms ease;
 }
-html[data-w24][data-w24-media-dim]:not([data-w24-mode="filter"]) body :is(img, video, picture):hover {
-  filter: brightness(1);
+html[data-w24][data-w24-media-dim]:not([data-w24-mode="filter"], [data-w24-media-hold]) body :is(img, video, picture):hover {
+  filter: none;
 }
 html[data-w24][data-w24-media-dim]:not([data-w24-mode="filter"]) body picture :is(img, video) {
   filter: none;
@@ -238,7 +238,7 @@ html[data-w24][data-w24-mode="smart"] body {
 
 /* Native typography, links, tables, code, rules, and controls. */
 :where(html[data-w24][data-w24-mode="smart"]) body a {
-  color: var(--w24-accent);
+  color: var(--w24-link, var(--w24-accent));
 }
 :where(html[data-w24][data-w24-mode="smart"]) body a:hover {
   text-decoration-color: var(--w24-accent);
@@ -386,7 +386,7 @@ html[data-w24][data-w24-mode="smart"] body iframe {
   color: var(--w24-dim) !important;
 }
 :where(html[data-w24][data-w24-mode="smart"]) [data-w24-fix~="link"] {
-  color: var(--w24-accent) !important;
+  color: var(--w24-link, var(--w24-accent)) !important;
 }
 :where(html[data-w24][data-w24-mode="smart"]) [data-w24-fix~="fill"] {
   fill: var(--w24-dim) !important;

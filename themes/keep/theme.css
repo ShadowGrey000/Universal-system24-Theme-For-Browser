@@ -42,7 +42,7 @@ html[data-k24] body :is([data-k24-card],[data-k24-editor]) div:not([role="button
 html[data-k24] body [data-k24-card], html[data-k24] body [data-k24-editor] {
   isolation: isolate !important;
   color: var(--k24-text) !important;
-  background: linear-gradient(135deg,var(--k24-note-tint,rgba(24,66,72,.20)),color-mix(in srgb, var(--k24-panel) 98%, transparent) 70%) !important;
+  background: linear-gradient(135deg,color-mix(in srgb, var(--k24-note-tint,rgba(24,66,72,.20)) var(--k24-tint-strength, 100%), transparent),color-mix(in srgb, var(--k24-panel) 98%, transparent) 70%) !important;
   border: var(--w24-border-width, 1px) solid var(--k24-line-strong) !important;
   border-left: 2px solid rgba(99,232,250,.78) !important;
   background-clip: padding-box !important;
@@ -56,7 +56,7 @@ html[data-k24] body [data-k24-card]:hover {
   box-shadow: none !important;
 }
 html[data-k24] body [data-k24-editor] {
-  background: linear-gradient(135deg,var(--k24-note-tint,rgba(24,66,72,.22)),color-mix(in srgb, color-mix(in srgb, var(--k24-panel) 43%, var(--k24-panel-raised)) 99%, transparent) 72%) !important;
+  background: linear-gradient(135deg,color-mix(in srgb, var(--k24-note-tint,rgba(24,66,72,.22)) var(--k24-tint-strength, 100%), transparent),color-mix(in srgb, color-mix(in srgb, var(--k24-panel) 43%, var(--k24-panel-raised)) 99%, transparent) 72%) !important;
   border-color: var(--k24-accent) !important;
   box-shadow: 0 12px 36px rgba(0,0,0,.52) !important;
 }
@@ -70,7 +70,7 @@ html[data-k24] body :is([data-k24-card],[data-k24-editor])::before {
   background-image: var(--k24-note-art,none);
   background-size: cover;
   background-position: center;
-  opacity: .12;
+  opacity: var(--k24-art-opacity, .12);
 }
 html[data-k24] body :is([data-k24-card],[data-k24-editor]) [contenteditable] {
   color: var(--k24-text) !important;

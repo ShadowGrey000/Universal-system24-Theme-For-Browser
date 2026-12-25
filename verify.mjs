@@ -24,7 +24,7 @@ for (const entry of bundledEntries) {
   assert.equal(entry.run_at, 'document_start');
   // Chrome does not run separate entries in manifest order, so each one must bring the settings it needs.
   assert.deepEqual(entry.js.slice(0, 2), ['settings.js', 'themes/bridge.js'], 'Bundled entry must load settings.js, then themes/bridge.js');
-  assert(entry.css.includes('themes/bridge.css'), 'Bundled entry missing themes/bridge.css');
+  for (const css of ['tweaks.css', 'themes/bridge.css', 'themes/options.css']) assert([...universal.css, ...entry.css].includes(css), 'Bundled entry missing ' + css);
 }
 assert.deepEqual(manifest.web_accessible_resources, [{
   resources: ['hud/*.webp', 'hud/*.svg'],
@@ -33,13 +33,17 @@ assert.deepEqual(manifest.web_accessible_resources, [{
 
 const allContentScripts = [...new Set(manifest.content_scripts.flatMap(e => e.js))];
 const allContentCss = [...new Set(manifest.content_scripts.flatMap(e => e.css))];
-const allScripts = [...allContentScripts, 'popup.js'];
+const popup = read('popup.html');
+const popupScripts = [...popup.matchAll(/<script src="([^"]+)"/g)].map(([, src]) => src);
+assert.deepEqual(popupScripts, ['settings.js', 'controls.js', 'popup.js']);
+const allScripts = [...new Set([...allContentScripts, ...popupScripts])];
 
 const requiredFiles = [
   ...allScripts,
   ...allContentCss,
   'popup.html',
   'popup.css',
+  'theme/manifest.json',
   'THIRD_PARTY.md',
   ...Object.values(manifest.icons),
   ...Object.values(manifest.action.default_icon)
@@ -59,7 +63,7 @@ for (const name of allScripts) {
 }
 
 // 3. Offline CSS self-containment, brace balance, no :has() in universal CSS, strict root gating,
-//    and zero injected text/characters on general websites.
+//    and zero injected text/characters on websites without their own theme.
 function checkBraces(name, css) {
   let depth = 0;
   for (const ch of css) {
@@ -108,7 +112,7 @@ for (const name of universal.css) {
   for (const raw of extractSelectors(css)) {
     const sel = raw.trim();
     assert(
-      /^(:where\()?html\[data-w24\]|^(html\[data-w24-motion\] )?\[data-w24-(backdrop|trail)\]/.test(sel),
+      /^(:where\()?html\[data-w24\]|^(html\[data-w24-motion\] )?\[data-w24-(backdrop|trail)\]/.test(sel) || (name === 'tweaks.css' && /^html(:root:root)?\[data-w24-[a-z-]+/.test(sel)),
       `ungated rule in ${name}: ${sel}`
     );
     assert(!sel.includes(':has('), `:has() selector in ${name}: ${sel}`);
@@ -120,9 +124,10 @@ for (const raw of extractSelectors(read('themes/keep/theme.css'))) {
   assert(raw.startsWith('html[data-k24]'), 'ungated rule in themes/keep/theme.css: ' + raw);
 }
 
-// Verify zero generated text / brackets / cursors are injected onto general website elements.
+// Verify zero generated text / brackets / cursors are injected into the elements of other websites.
 assert(!/(^|[{;\s])content\s*:/m.test(read('theme.css')), 'theme.css must not inject generated pseudo-element content');
 assert(!/(^|[{;\s])content\s*:/m.test(read('sites.css')), 'sites.css must not inject generated pseudo-element content');
+assert(!/(^|[{;\s])content\s*:(?! "";)/m.test(read('tweaks.css')), 'tweaks.css must not inject text');
 assert(!/(^|[{;\s])content\s*:/m.test(read('shadow.js')), 'shadow.js must not inject generated pseudo-element content');
 assert(!/data-w24-badge|data-w24-heading|data-w24-blink/.test(read('surfaces.js')), 'surfaces.js must not inject badge/heading text marks');
 
@@ -185,7 +190,7 @@ const univOverride = W24.normalize({ siteRules: { 'discord.com': { engine: 'univ
 assert.equal(W24.resolve(univOverride, 'discord.com').useBundled, false);
 assert.equal(W24.resolve(univOverride, 'discord.com').reason, 'active');
 
-// Site-level custom theme vs General Websites fallback
+// Site-level custom theme vs Universal Websites fallback
 const base = W24.normalize({
   accent: 'cyan',
   fontPreset: 'jetbrains',
@@ -224,13 +229,45 @@ assert.equal(W24.isBlockedFrame('js.stripe.com', '/v3/elements', false), true);
 assert.equal(W24.isBlockedFrame('www.google.com', '/recaptcha/api2/anchor', false), true);
 assert.equal(W24.isBlockedFrame('www.google.com', '/search', true), false);
 
-// Spotify line & transparency switches normalize, reach <html>, and have a popup control.
-const spotifyKeys = Object.keys(W24.appDefaults.spotify);
-const flipped = Object.fromEntries(spotifyKeys.map(k => [k, !W24.appDefaults.spotify[k]]));
-assert.deepEqual(clone(W24.normalize({ appOptions: { spotify: flipped } }).appOptions.spotify), flipped);
-for (const k of spotifyKeys) {
-  assert(read('themes/bridge.js').includes(`opts.${k}`), 'bridge.js ignores Spotify option ' + k);
-  assert(read('popup.html').includes(`id="app-spotify-${k}"`), 'missing popup control for Spotify option ' + k);
+// Schedule, "only sites I choose", and embedded frames
+const at = hour => ({ now: new Date(2026, 0, 1, hour), dark: false });
+const night = W24.normalize({ schedule: 'night', nightFrom: 20, nightTo: 7 });
+for (const [hour, on] of [[19, false], [20, true], [0, true], [6, true], [7, false], [12, false]]) assert.equal(W24.resolve(night, 'example.org', at(hour)).active, on, `night schedule at ${hour}`);
+assert.equal(W24.resolve(W24.normalize({ schedule: 'dark' }), 'example.org', at(12)).reason, 'schedule');
+assert.equal(W24.resolve(W24.normalize({ schedule: 'dark' }), 'example.org', { dark: true }).active, true);
+const chosen = W24.normalize({ onlyChosen: true, siteRules: { 'a.com': { enabled: true }, 'b.com': { custom: true, accent: 'red' } } });
+for (const [host, on] of [['example.org', false], ['a.com', true], ['b.com', true], ['discord.com', true]]) assert.equal(W24.resolve(chosen, host).active, on, 'only chosen sites: ' + host);
+assert.equal(W24.resolve(W24.normalize({ themeFrames: false }), 'example.org', { isTop: false }).reason, 'frame');
+
+// Settings saved while the extension was called General are read until new ones are saved.
+for (const [saved, accent] of [[{ generalSystem24: { accent: 'red' } }, 'red'], [{ generalSystem24: { accent: 'red' }, universalSystem24: { accent: 'green' } }, 'green'], [{}, 'cyan']]) {
+  ctx.chrome = { storage: { local: { get: async () => saved } } };
+  assert.equal((await W24.load()).accent, accent);
+}
+delete ctx.chrome;
+
+// Every setting: another value survives saving, for all sites and for one, and reaches the page or its theme.
+const otherValue = spec => typeof spec === 'boolean' ? !spec
+  : spec.options ? Object.keys(spec.options).find(option => option !== spec.value)
+  : 'min' in spec ? (spec.value === spec.max ? spec.min : spec.max)
+  : typeof spec.value === 'boolean' ? !spec.value : '#123456';
+const styleSources = [...allContentCss, ...allContentScripts.filter(name => name !== 'settings.js')].map(read).join('\n');
+const effectsReader = read('settings.js').match(/function readEffects[\s\S]*?\n  \}/)[0];
+const uses = name => new RegExp(name + '(?![\\w-])').test(styleSources) || new RegExp(name + '(?![\\w-])').test(effectsReader);
+for (const [name, spec] of Object.entries(W24.themeFields)) {
+  const value = otherValue(spec);
+  assert.equal(W24.normalize({ [name]: value })[name], value, 'setting is not saved: ' + name);
+  assert.equal(W24.normalize({ siteRules: { 'a.com': { [name]: value } } }).siteRules['a.com'][name], value, 'site setting is not saved: ' + name);
+  for (const target of [spec.css, spec.attr].filter(Boolean)) assert(uses(target), `nothing uses ${target} (${name})`);
+}
+const bridge = read('themes/bridge.js');
+for (const [app, fields] of Object.entries(W24.appFields)) {
+  const others = Object.fromEntries(Object.entries(fields).map(([name, spec]) => [name, otherValue(spec)]));
+  assert.deepEqual(clone(W24.normalize({ appOptions: { [app]: others } }).appOptions[app]), others);
+  for (const [name, spec] of Object.entries(fields)) {
+    const attr = 'data-w24-app-' + name.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase());
+    assert(bridge.includes('opts.' + name) || uses(spec.css || attr), `nothing uses the ${app} setting ${name}`);
+  }
 }
 assert(!/:has\(/.test(read('themes/spotify/theme.css').replace(/\/\*[\s\S]*?\*\//g, '')), ':has() in Spotify CSS restyles the whole page on every hover');
 
@@ -247,7 +284,7 @@ for (const f of fs.readdirSync(path.join(dir, 'newtab')).filter(f => f.endsWith(
   if (f !== 'presence.js') assert(!/\bfetch\(|XMLHttpRequest|WebSocket/.test(code), f + ' makes a network request');
 }
 
-// Dedicated themes follow the shared General Websites settings.
+// Dedicated themes follow the shared Universal Websites settings.
 for (const app of ['discord', 'gmail', 'keep', 'spotify', 'ytmusic']) {
   const hud = read(`themes/${app}/hud.js`);
   for (const name of ['--w24-beam-count', '--w24-particle-count', '--w24-trail-length', '--w24-light-speed-num', 'data-w24-ripple']) {
@@ -255,23 +292,32 @@ for (const app of ['discord', 'gmail', 'keep', 'spotify', 'ytmusic']) {
   }
 }
 
-// 5. Popup covers both main panels, font customization, linkGlow, mediaGlow, bundled app controls, & assets.
-const popup = read('popup.html');
-for (const requiredId of [
-  'enabled', 'siteEnabled', 'siteCustom', 'tabGeneral', 'tabSite', 'panelGeneral', 'panelSite',
-  'autoVaryAccent', 'useBundledThemes', 'siteProfiles', 'autoYield', 'bundledAppCard', 'siteEngine',
-  'app-discord-horizontal', 'app-gmail-darkMail', 'app-keep-titles', 'app-spotify-sectionBorders', 'app-ytmusic-mediaFill', 'app-ytmusic-toggleMedia',
-  'themeEditorTpl'
-]) {
-  assert(popup.includes(`id="${requiredId}"`), 'missing popup element id: ' + requiredId);
+// 5. The popup describes every setting once, and its code finds every element it asks for.
+vm.runInContext(read('controls.js'), ctx);
+const { labels, sections, needs, hudOnly, offWhenSaving, presets, presetKeeps, apps } = clone(ctx.W24Controls);
+const same = (a, b, message) => assert.deepEqual([...a].sort(), [...b].sort(), message);
+same(sections.flatMap(section => section.items), W24.themeKeys, 'each theme setting belongs in exactly one popup section');
+same(Object.keys(labels), W24.themeKeys, 'each theme setting needs a name');
+same(Object.keys(apps), Object.keys(W24.appFields));
+for (const app of Object.keys(apps)) same(Object.keys(apps[app]), Object.keys(W24.appFields[app]), `each ${app} setting needs a name`);
+for (const name of [...Object.entries(needs).flat(), ...hudOnly, ...offWhenSaving, ...presetKeeps]) assert(W24.themeKeys.includes(name), 'controls.js names an unknown setting: ' + name);
+for (const [preset, values] of Object.entries(presets)) {
+  for (const [name, value] of Object.entries(values)) assert.equal(W24.normalize({ [name]: value })[name], value, `preset ${preset} has an unusable ${name}`);
 }
-for (const field of W24.themeKeys) {
-  assert(popup.includes(`data-field="${field}"`), 'missing theme editor field for ' + field);
+const popupIds = new Set([...popup.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => id));
+for (const [, id] of read('popup.js').matchAll(/\$\('([^']+)'\)/g)) assert(popupIds.has(id), 'popup.js looks for a missing element: ' + id);
+assert(/min-width: *7\d\dpx|width: *7\d\dpx/.test(read('popup.css')), 'the popup should use the width Chrome allows');
+for (const [, id] of popup.matchAll(/aria-controls="([^"]+)"/g)) assert(popupIds.has(id), 'missing popup element: ' + id);
+for (const name of ['enabled', 'autoVaryAccent', 'useBundledThemes', 'siteProfiles', 'autoYield', 'onlyChosen', 'themeFrames', 'schedule', 'nightFrom', 'nightTo']) {
+  assert(popupIds.has(name), 'missing popup control for ' + name);
 }
-for (const id of Object.keys(W24.ranges)) {
-  assert(popup.includes(`data-field-num="${id}"`), 'missing exact numeric input for ' + id);
-  assert(new RegExp(`data-field="${id}"[^>]*step="1"`).test(popup), `range ${id} should use step="1"`);
-}
+
+// The browser theme folder: a plain theme, without code or permissions.
+const browserTheme = JSON.parse(read('theme/manifest.json'));
+assert.equal(browserTheme.manifest_version, 3);
+assert(browserTheme.theme && browserTheme.theme.colors);
+same(Object.keys(browserTheme).filter(name => !['manifest_version', 'name', 'version', 'description', 'theme', 'icons'].includes(name)), []);
+for (const [, rgb] of Object.entries(browserTheme.theme.colors)) assert(rgb.length >= 3 && rgb.every(Number.isFinite));
 
 const hudCss = read('hud.css');
 for (const accent of W24.accents) {
@@ -279,6 +325,14 @@ for (const accent of W24.accents) {
   assert(hudCss.includes(`hud/cursor-${accent}.svg`), 'missing hud cursor rule for ' + accent);
   assert(fs.existsSync(path.join(dir, 'hud', `${accent}.webp`)), 'missing wallpaper file for ' + accent);
   assert(fs.existsSync(path.join(dir, 'hud', `cursor-${accent}.svg`)), 'missing cursor SVG for ' + accent);
+}
+
+for (const [, file] of read('tweaks.css').matchAll(/extension_id__\/([^"]+)"/g)) assert(fs.existsSync(path.join(dir, file)), 'missing wallpaper: ' + file);
+
+// The old name stays only where old installs, settings, and the changelog need it.
+for (const file of execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { cwd: dir, encoding: 'utf8' }).split('\n')) {
+  if (!/\.(js|css|html|json|md|yml)$/.test(file) || ['CHANGELOG.md', 'README.md', 'docs/guide.md'].includes(file)) continue;
+  assert(!/General (\/\/ system24|Websites)|General-system24/.test(read(file)), 'old name in ' + file);
 }
 
 // 6. Documentation links & version consistency
@@ -294,4 +348,4 @@ for (const file of ['README.md', 'docs/guide.md']) {
 }
 assert(read('CHANGELOG.md').includes(`## ${manifest.version}\n`), 'CHANGELOG missing version ' + manifest.version);
 
-console.log(`General // system24 ${manifest.version}: all static, bundled-theme & logic checks passed.`);
+console.log(`Universal // system24 ${manifest.version}: all static, bundled-theme & logic checks passed.`);

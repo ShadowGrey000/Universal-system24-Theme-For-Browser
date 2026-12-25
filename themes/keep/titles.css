@@ -2,7 +2,7 @@
    theme.js copies each title to data-k24-title, so Keep's own elements are never
    moved and card heights stay exactly as Keep measured them. */
 html[data-k24][data-k24-titles] body [data-k24-card] > * {
-  filter: blur(7px) !important;
+  filter: blur(var(--k24-title-blur, 7px)) !important;
   clip-path: inset(0) !important;
 }
 html[data-k24][data-k24-titles] body [data-k24-card]::after {
@@ -11,7 +11,7 @@ html[data-k24][data-k24-titles] body [data-k24-card]::after {
   inset: 0;
   z-index: 2;
   display: grid;
-  align-content: safe center;
+  align-content: var(--k24-title-place, safe center);
   box-sizing: border-box;
   width: auto;
   height: auto;
@@ -20,16 +20,16 @@ html[data-k24][data-k24-titles] body [data-k24-card]::after {
   border: 0;
   opacity: 1;
   pointer-events: none;
-  background: color-mix(in srgb, var(--k24-bg) 55%, transparent) !important;
+  background: color-mix(in srgb, var(--k24-bg) var(--k24-title-cover, 55%), transparent) !important;
   color: var(--k24-text);
-  font: 600 calc(15px * var(--w24-font-scale-num, 1))/1.4 var(--k24-font);
+  font: 600 calc(var(--k24-title-size, 15px) * var(--w24-font-scale-num, 1))/1.4 var(--k24-font);
   text-shadow: 0 1px 6px #000;
-  text-align: center;
+  text-align: var(--k24-title-align, center);
   overflow-wrap: anywhere;
   unicode-bidi: plaintext;
 }
 html[data-k24][data-k24-titles] body [data-k24-card][data-k24-title=""]::after {
-  content: "[ untitled ]";
+  content: var(--k24-untitled, "[ untitled ]");
   color: var(--k24-text-dim);
   font-weight: 400;
 }
@@ -37,7 +37,7 @@ html[data-k24][data-k24-titles] body [data-k24-card][data-k24-title=""]::after {
 /* Uncovered: under the pointer, reached by keyboard, or while its menu is open.
    Only uncovering fades: covering is instant, and loading the page does not start
    a fade on every card at once. */
-html[data-k24][data-k24-titles] body [data-k24-card]:hover > *,
+html[data-k24][data-k24-titles][data-w24-app-title-hover] body [data-k24-card]:hover > *,
 html[data-k24][data-k24-titles][data-k24-keys] body [data-k24-card]:focus-within > *,
 html[data-k24][data-k24-titles] body [data-k24-card][data-k24-open] > *,
 html[data-k24][data-k24-titles] body [data-k24-card] [data-k24-card] > * {
@@ -45,7 +45,7 @@ html[data-k24][data-k24-titles] body [data-k24-card] [data-k24-card] > * {
   clip-path: none !important;
   transition: filter .15s ease !important;
 }
-html[data-k24][data-k24-titles] body [data-k24-card]:hover::after,
+html[data-k24][data-k24-titles][data-w24-app-title-hover] body [data-k24-card]:hover::after,
 html[data-k24][data-k24-titles][data-k24-keys] body [data-k24-card]:focus-within::after,
 html[data-k24][data-k24-titles] body [data-k24-card][data-k24-open]::after { opacity: 0; transition: opacity .15s ease; }
 html[data-k24][data-k24-titles] body [data-k24-card] [data-k24-card]::after { content: none; }

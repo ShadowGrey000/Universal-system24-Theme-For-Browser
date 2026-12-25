@@ -2,7 +2,7 @@
   "use strict";
   // HUD style: the illuminated grid backdrop and vector cursor. theme.js owns the
   // preferences; this file only follows the attributes it sets on the root element.
-  const WATCHED = ["data-m24", "data-m24-style", "data-m24-accent", "data-m24-hud-motion", "data-m24-hud-cursor", "data-m24-paused", "data-m24-media", "data-m24-media-fill", "data-w24-ripple", "style"];
+  const WATCHED = ["data-m24", "data-m24-style", "data-m24-accent", "data-m24-hud-motion", "data-m24-hud-cursor", "data-m24-paused", "data-m24-media", "data-m24-media-fill", "data-w24-ripple", "data-w24-app-rails", "data-w24-app-sparks", "data-w24-app-pointer-box", "style"];
   const INTERACTIVE = "a, button, input, select, textarea, [role='button'], [role='tab'], [role='menuitem'], [role='slider'], tp-yt-paper-tab, yt-icon-button, ytmusic-player-queue-item, ytmusic-two-row-item-renderer, ytmusic-guide-entry-renderer, ytmusic-av-toggle .song-button, ytmusic-av-toggle .video-button";
   const GRID = 48;
   const FRAME_MS = 1000 / 60;
@@ -11,6 +11,7 @@
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
   let accent = "121, 199, 214";
   // The Light, Beams, Particles, and Trail settings, read from the shared --w24-* properties.
+  let fx = W24.readEffects(getComputedStyle(root));
   let light = accent, brightness = 1, speed = 1, beamCount = 11, particleCount = 32, trailLength = 26, rippling = true;
 
   function element(tag, id, className) {
@@ -78,6 +79,7 @@
       const number = parseFloat(computed.getPropertyValue(name));
       return Number.isFinite(number) ? Math.max(min, Math.min(max, number)) : fallback;
     };
+    fx = W24.readEffects(computed);
     accent = readColor(computed, "--m24-accent", accent);
     light = readColor(computed, "--w24-light-color", accent);
     brightness = setting("--w24-light-brightness-num", 75, 0, 150) / 75;
@@ -189,7 +191,7 @@
       g.stroke();
       // Phones have no spare margin for the side instruments; keep only the grid.
       const top = fit(topStrip, width, 56);
-      if (width < 620) return;
+      if (width < 620 || !rails) return;
       top.lineWidth = 1;
       for (const flipX of [false, true]) {
         mirrored(top, flipX, false, strip);
@@ -249,9 +251,9 @@
     // Whenever the page does update, the browser also revisits every animated
     // element, so keep their number small.
     function launchBeam(beam, midway) {
-      const horizontal = Math.random() > 0.45;
+      const horizontal = fx.direction === "both" ? Math.random() > 0.45 : fx.direction === "horizontal";
       const forward = Math.random() > 0.5;
-      const length = 90 + Math.random() * 140;
+      const length = (90 + Math.random() * 140) * fx.beamLength;
       const extent = horizontal ? width : height;
       const lanes = Math.max(1, Math.floor((horizontal ? height : width) / GRID) - 1);
       const lane = (1 + Math.floor(Math.random() * lanes)) * GRID;
@@ -276,10 +278,10 @@
       for (let i = 0; i < count; i++) {
         const x = Math.random() * width;
         const y = Math.random() * height;
-        const size = 1.2 + Math.random() * 1.8;
+        const size = (1.2 + Math.random() * 1.8) * fx.particleSize;
         g.fillStyle = lit(0.3 + Math.random() * 0.7);
-        g.fillRect(x, y, size, size);
-        g.fillRect(x, y + height, size, size);
+        W24.drawParticle(g, x, y, size, fx.roundParticles);
+        W24.drawParticle(g, x, y + height, size, fx.roundParticles);
       }
       animate(sheet, { transform: ["translateY(0)", `translateY(${-height}px)`] }, { duration: height / speed * 1000, iterations: Infinity });
     }
@@ -498,7 +500,7 @@
       }
       trail.push({ x: x + 2, y: y + 2, life: 1 });
       while (trail.length > trailLength) trail.shift();
-      if (trailLength > 0 && travelled > 8 && sparks.length < 36) {
+      if (root.hasAttribute("data-w24-app-sparks") && trailLength > 0 && travelled > 8 && sparks.length < 36) {
         sparks.push({
           x: x + 2 + (Math.random() - 0.5) * 4,
           y: y + 2 + (Math.random() - 0.5) * 4,
@@ -548,14 +550,14 @@
       lagY += (y - lagY) * ease;
       focus += (targetFocus - focus) * ease;
 
-      for (const point of trail) point.life -= 0.055 * step;
+      for (const point of trail) point.life -= 0.055 * fx.trailFade * step;
       trail = trail.filter(point => point.life > 0);
       context.lineCap = context.lineJoin = "round";
       for (let i = 1; i < trail.length; i++) {
         const taper = i / trail.length;
         const alpha = taper * trail[i].life;
-        stroke(trail[i - 1], trail[i], rgba((alpha * 0.26).toFixed(3)), Math.max(1, taper * 10));
-        stroke(trail[i - 1], trail[i], rgba((alpha * 0.85).toFixed(3)), Math.max(0.8, taper * 3.2));
+        stroke(trail[i - 1], trail[i], rgba((alpha * 0.26).toFixed(3)), Math.max(1, taper * 10 * fx.trailWidth));
+        stroke(trail[i - 1], trail[i], rgba((alpha * 0.85).toFixed(3)), Math.max(0.8, taper * 3.2 * fx.trailWidth));
       }
       for (const spark of sparks) {
         spark.x += spark.vx * step;
@@ -568,12 +570,14 @@
       context.lineCap = "butt";
       context.lineJoin = "miter";
       for (const ripple of ripples) {
-        ripple.radius += 2.6 * step;
-        ripple.life -= 0.055 * step;
-        square(ripple.x, ripple.y, ripple.radius, Math.max(0, ripple.life) * 0.85, 1.4);
+        ripple.radius += 2.6 * fx.trailFade * fx.rippleSize * step;
+        ripple.life -= 0.055 * fx.trailFade * step;
+        context.strokeStyle = rgba((Math.max(0, ripple.life) * 0.85).toFixed(3));
+        context.lineWidth = 1.4;
+        W24.drawRipple(context, ripple.x, ripple.y, ripple.radius, fx.roundRipples);
       }
       ripples = ripples.filter(ripple => ripple.life > 0);
-      if (focus > 0.01) square(lagX + 2, lagY + 2, 11 + focus * 4, focus * 0.9, 1);
+      if (focus > 0.01 && root.hasAttribute("data-w24-app-pointer-box")) square(lagX + 2, lagY + 2, 11 + focus * 4, focus * 0.9, 1);
 
       // Stop once everything has settled, so an idle pointer costs nothing.
       const settled = Math.abs(x - lagX) < 0.1 && Math.abs(y - lagY) < 0.1 && Math.abs(targetFocus - focus) < 0.01;
@@ -633,16 +637,18 @@
     };
   })();
 
+  let rails = false;
   function sync() {
     if (!document.body) return;
     const enabled = root.hasAttribute("data-m24") && root.getAttribute("data-m24-style") === "hud";
     const mediaFilled = root.hasAttribute("data-m24-media") && root.hasAttribute("data-m24-media-fill");
-    const lights = () => [light, brightness, beamCount, particleCount].join();
-    const previous = accent, previousLights = lights();
+    const lights = () => [light, brightness, beamCount, particleCount, fx.direction, fx.beamLength, fx.particleSize, fx.roundParticles].join();
+    const previous = accent, previousLights = lights(), hadRails = rails;
     if (enabled) readSettings();
+    rails = root.hasAttribute("data-w24-app-rails");
     const motion = root.hasAttribute("data-m24-hud-motion") && !reducedMotion.matches && brightness > 0;
     const paused = root.hasAttribute("data-m24-paused");
-    backdrop.sync(enabled && !mediaFilled, motion, accent !== previous, lights() !== previousLights, paused);
+    backdrop.sync(enabled && !mediaFilled, motion, accent !== previous || rails !== hadRails, lights() !== previousLights, paused);
     cursor.sync(enabled && root.hasAttribute("data-m24-hud-cursor") && finePointer.matches && !reducedMotion.matches, accent !== previous, paused);
   }
 

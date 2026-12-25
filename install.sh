@@ -1,14 +1,16 @@
 #!/bin/sh
-# Downloads the latest General // system24 release into your home folder on macOS and Linux.
-#   curl -fsSL https://raw.githubusercontent.com/ShadowGrey000/General-system24-Theme-For-Browser/main/install.sh | sh
+# Downloads the latest Universal // system24 release into your home folder on macOS and Linux.
+#   curl -fsSL https://raw.githubusercontent.com/ShadowGrey000/Universal-system24-Theme-For-Browser/main/install.sh | sh
 # Browsers only let you add an unpacked extension by hand, so the first time it shows the clicks that are left.
 # Running it again updates the files. Your settings are kept.
 #   --uninstall      remove the folder
 set -eu
 
 main() {
-    releases=https://github.com/ShadowGrey000/General-system24-Theme-For-Browser/releases
-    folder=$HOME/General-system24
+    releases=https://github.com/ShadowGrey000/Universal-system24-Theme-For-Browser/releases
+    folder=$HOME/Universal-system24
+    # Version 1.6.0 was called General. Moving its folder would make it a new extension without its settings.
+    if [ ! -e "$folder" ] && [ "$(version_of "$HOME/General-system24")" ]; then folder=$HOME/General-system24; fi
     uninstall=''
     for option; do
         case $option in
@@ -27,7 +29,7 @@ main() {
         [ "$current" ] || { echo "Not installed in $folder."; return; }
         rm -rf "$folder"
         echo "Removed $folder."
-        echo 'Now open chrome://extensions, click Remove on the General // system24 card, and refresh your open tabs.'
+        echo 'Now open chrome://extensions, click Remove on the Universal // system24 card, and refresh your open tabs.'
         return
     fi
 
@@ -39,7 +41,7 @@ main() {
     # Next to the folder, so the finished copy can be moved into place in one step.
     work=$(mktemp -d "$folder.new-XXXXXX")
     trap 'rm -rf "$work"' EXIT
-    curl -fsSL "$releases/download/$tag/General-system24-$version.zip" -o "$work/release.zip"
+    curl -fsSL "$releases/download/$tag/Universal-system24-$version.zip" -o "$work/release.zip"
     if command -v unzip >/dev/null; then
         unzip -q "$work/release.zip" -d "$work"
     elif command -v python3 >/dev/null; then
@@ -47,14 +49,19 @@ main() {
     else
         fail 'This needs unzip. Install it, then run this again.'
     fi
-    [ "$(version_of "$work/General-system24")" = "$version" ] || fail 'The download is not complete. Run this again.'
+    [ "$(version_of "$work/Universal-system24")" = "$version" ] || fail 'The download is not complete. Run this again.'
+    # The browser theme can be recolored from the new tab page, so an update keeps it.
+    if [ "$current" ] && [ -f "$folder/theme/manifest.json" ]; then
+        rm -rf "$work/Universal-system24/theme"
+        cp -R "$folder/theme" "$work/Universal-system24/theme"
+    fi
     [ ! "$current" ] || mv "$folder" "$work/old"
-    if ! mv "$work/General-system24" "$folder"; then
+    if ! mv "$work/Universal-system24" "$folder"; then
         [ ! "$current" ] || mv "$work/old" "$folder"
         exit 1
     fi
 
-    echo "General // system24 $version is in $folder"
+    echo "Universal // system24 $version is in $folder"
     if [ "$current" ]; then
         echo "It was $current. Open chrome://extensions, click the reload icon on its card, and refresh your open tabs."
     else
@@ -73,7 +80,7 @@ fail() { echo "$1" >&2; exit 1; }
 # The version in a folder of this extension, or nothing for any other folder.
 version_of() {
     [ -f "$1/manifest.json" ] || return 0
-    grep -q '"name": *"General // system24"' "$1/manifest.json" || return 0
+    grep -Eq '"name": *"(Universal|General) // system24"' "$1/manifest.json" || return 0
     sed -n 's/.*"version": *"\([0-9.]*\)".*/\1/p' "$1/manifest.json" | head -n 1
 }
 

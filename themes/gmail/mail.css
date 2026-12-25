@@ -14,7 +14,7 @@ html[data-g24][data-g24-dark-mail] body :is(.a3s:not([data-g24-dark]), .Am.edita
 html[data-g24][data-g24-dark-mail] body .a3s:not([data-g24-dark]) [data-g24-clear] { background-color: transparent !important; }
 /* Pictures get the exact opposite filter, so they come out as they were sent. */
 html[data-g24][data-g24-dark-mail] body :is(.a3s:not([data-g24-dark]), .Am.editable) :is(img, video, canvas, [background], [style*="url("]) {
-  filter: brightness(var(--g24-media-dim, 1)) hue-rotate(180deg) contrast(1.163) invert(1) !important;
+  filter: var(--g24-media-filter, brightness(1)) hue-rotate(180deg) contrast(1.163) invert(1) !important;
 }
 html[data-g24][data-g24-dark-mail] body :is(.a3s, .Am.editable) :is([background], [style*="url("]) :is(img, video, canvas, [background], [style*="url("]) { filter: none !important; }
 /* An email that is dark already keeps its own colors. */

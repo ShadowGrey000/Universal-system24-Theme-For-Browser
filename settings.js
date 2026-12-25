@@ -1,10 +1,12 @@
 // Shared preferences, validation, custom font stacks, deterministic per-site accents,
-// full per-site theme profiles, bundled dedicated app resolution (Discord, Gmail, Keep,
-// Spotify, YT Music), and root attribute/CSS-variable application for General // system24.
+// full per-site theme profiles, schedules, bundled dedicated app resolution (Discord, Gmail, Keep,
+// Spotify, YT Music), and root attribute/CSS-variable application for Universal // system24.
 (() => {
   'use strict';
 
-  const key = 'generalSystem24';
+  const key = 'universalSystem24';
+  // Where settings were kept while the extension was called General (up to 1.6.0).
+  const oldKey = 'generalSystem24';
   const accents = ['cyan', 'red', 'green', 'purple', 'amber'];
   const swatches = {
     cyan: '#79c7d6',
@@ -13,9 +15,6 @@
     purple: '#b388ff',
     amber: '#ffab40'
   };
-  const styles = ['hud', 'classic'];
-  const modes = ['smart', 'overlay', 'filter'];
-
   const fontPresets = {
     system24: '"Cascadia Mono", "DM Mono", "JetBrains Mono", Consolas, "Liberation Mono", monospace',
     jetbrains: '"JetBrains Mono", "Cascadia Mono", Consolas, monospace',
@@ -46,23 +45,69 @@
     spotify: 'Spotify // system24',
     ytmusic: 'YT Music // system24'
   };
-  const appDefaults = {
-    discord: { horizontal: true, labels: true, glow: false },
-    gmail: { darkMail: true },
-    keep: { titles: true },
-    spotify: {
-      transparentCards: true,
-      transparentHeaders: true,
-      bannerPhotos: true,
-      cardBorders: false,
-      sectionBorders: true,
-      panelBorders: true,
-      panelLabels: true,
-      borderHover: true,
-      glow: false
+  // Settings that only one dedicated theme has. A true/false one puts data-w24-app-<name> on <html>
+  // while it is on, a list puts its choice there, and a number sets the CSS property in `css`.
+  const appFields = {
+    discord: {
+      horizontal: true, labels: true, glow: false,
+      spacing: { min: 0, max: 32, value: 12, unit: 'px', css: '--d24-spacing' },
+      serverIcon: { min: 24, max: 64, value: 40, unit: 'px', css: '--d24-server-icon' },
+      messageGap: { min: 0, max: 48, value: 17, unit: 'px', css: '--d24-message-gap' },
+      divider: { min: 0, max: 8, value: 4, unit: 'px', css: '--d24-divider' },
+      topTitle: { value: 'off', options: { off: 'Centered', left: 'Left', hide: 'Hidden' } },
+      loader: { value: 'off', options: { off: 'Discord', system24: 'system24 text', cats: 'Cats' } },
+      smallUserPanel: false, asciiTitles: false, roundAvatars: false, hideDecorations: false,
+      hideMembers: false, hideActiveNow: false, hideShops: false, hideTyping: false
     },
-    ytmusic: { shelfLegends: true, glow: false, mediaFill: false, mediaHideDelay: 2 }
+    gmail: {
+      darkMail: true, tabBrackets: true, titleCursor: true, stripes: false,
+      rowPadding: { min: 0, max: 14, value: 0, unit: 'px', css: '--g24-row-padding' },
+      unreadBar: { min: 0, max: 10, value: 2, unit: 'px', css: '--g24-unread-bar' },
+      readOpacity: { min: 30, max: 100, value: 100, unit: '%', css: '--g24-read-opacity' },
+      subjectSize: { min: 14, max: 36, value: 20, unit: 'px', css: '--g24-subject-size' },
+      hideSnippets: false, hideChips: false, hideTabs: false, hideSidePanel: false, hideFooter: false
+    },
+    keep: {
+      titles: true, titleHover: true, untitledMark: true, hoverFill: true,
+      titleAlign: { value: 'center', options: { center: 'Centered', top: 'Top', left: 'Left' } },
+      titleSize: { min: 11, max: 26, value: 15, unit: 'px', css: '--k24-title-size' },
+      titleBlur: { min: 0, max: 20, value: 7, unit: 'px', css: '--k24-title-blur' },
+      titleCover: { min: 0, max: 100, value: 55, unit: '%', css: '--k24-title-cover' },
+      noteTint: { min: 0, max: 100, value: 100, unit: '%', css: '--k24-tint-strength' },
+      noteArt: { min: 0, max: 60, value: 12, unit: '%', css: '--k24-art-opacity' }
+    },
+    spotify: {
+      transparentCards: true, transparentHeaders: true, bannerPhotos: true, cardBorders: false,
+      sectionBorders: true, panelBorders: true, panelLabels: true, borderHover: true, glow: false,
+      hoverText: true, roundPlay: false, roundArtists: false, hideInstall: false, hideFooter: false,
+      spacing: { min: 0, max: 32, value: 16, unit: 'px', css: '--s24-spacing' },
+      sectionWidth: { min: 50, max: 100, value: 100, unit: '%', css: '--s24-section-width' },
+      sectionGap: { min: 0, max: 64, value: 24, unit: 'px', css: '--s24-section-gap' },
+      sectionPadding: { min: 0, max: 32, value: 12, unit: 'px', css: '--s24-section-padding' },
+      playerPadding: { min: 0, max: 28, value: 12, unit: 'px', css: '--s24-player-padding' },
+      progressHeight: { min: 2, max: 14, value: 4, unit: 'px', css: '--s24-progress-height' },
+      bannerShade: { min: 0, max: 100, value: 55, unit: '%', css: '--s24-banner-shade' },
+      lyricsSize: { min: 50, max: 160, value: 100, unit: '%', css: '--s24-lyrics-size' }
+    },
+    ytmusic: {
+      shelfLegends: true, glow: false, mediaFill: false,
+      mediaHideDelay: { min: 1, max: 6, value: 2, unit: 's', css: '--m24-media-hide-delay', bare: true },
+      contentWidth: { min: 800, max: 2600, value: 1600, unit: 'px', css: '--m24-content-width' },
+      spacing: { min: 0, max: 48, value: 20, unit: 'px', css: '--m24-spacing' },
+      headingSize: { min: 12, max: 36, value: 18, unit: 'px' },
+      glowSize: { min: 0, max: 40, value: 12, unit: 'px', css: '--m24-glow-size' },
+      queueWidth: { min: 300, max: 900, value: 520, unit: 'px', css: '--m24-queue-width' },
+      queueHeight: { min: 40, max: 95, value: 85, unit: 'dvh', css: '--m24-queue-height' },
+      bottomGap: { min: 0, max: 64, value: 24, unit: 'px', css: '--m24-bottom-gap' },
+      libraryColumns: { min: 2, max: 14, value: 9, unit: '', css: '--m24-library-columns' },
+      libraryGap: { min: 0, max: 48, value: 18, unit: 'px', css: '--m24-library-gap' },
+      libraryTop: { min: 0, max: 64, value: 16, unit: 'px', css: '--m24-library-top' },
+      rails: true, sparks: true, pointerBox: true, roundArtists: false, hideChips: false
+    }
   };
+  const fallback = spec => (typeof spec === 'boolean' ? spec : spec.value);
+  const defaultsOf = fields => Object.fromEntries(Object.entries(fields).map(([name, spec]) => [name, fallback(spec)]));
+  const appDefaults = Object.fromEntries(Object.entries(appFields).map(([app, fields]) => [app, defaultsOf(fields)]));
 
   // Sites that are already natively system24 HUD (skipped unless explicitly forced on).
   const dedicatedHosts = ['shadowgrey000.vercel.app'];
@@ -83,7 +128,15 @@
   const blockedFramePattern = /(^|\.)(stripe\.com|paypal\.com|braintreegateway\.com|adyen\.com|hcaptcha\.com|recaptcha\.net|challenges\.cloudflare\.com|arkoselabs\.com|funcaptcha\.com)$/i;
   const blockedFramePath = /\/recaptcha\/|\/turnstile\/|\/hcaptcha/i;
 
-  // High-accuracy integer ranges (step 1 everywhere for exact fine-grained tuning).
+  // === Theme settings, each of them also available per site ===
+  // `css` is the property a setting drives and `attr` the attribute it puts on <html>, both only while
+  // the setting is off its default, so a page at the defaults carries neither. `only` lists the themes a
+  // setting works in; without it, that is all of them. `as` turns the number into its CSS value.
+  const U = 'universal', D = 'discord', G = 'gmail', K = 'keep', S = 'spotify', M = 'ytmusic';
+  const ratio = v => String(v / 100);
+  const px = v => v + 'px';
+
+  // Whole-number ranges, one step everywhere for exact tuning.
   const ranges = {
     transparency: { min: 0, max: 100, value: 22, unit: '%' },
     lightBrightness: { min: 0, max: 150, value: 75, unit: '%' },
@@ -98,64 +151,109 @@
     borderRadius: { min: 0, max: 16, value: 0, unit: 'px' },
     surfaceTone: { min: 0, max: 100, value: 50, unit: '%' },
     mediaBrightness: { min: 50, max: 100, value: 100, unit: '%' },
-    mediaGlowStrength: { min: 10, max: 150, value: 65, unit: '%' }
+    mediaGlowStrength: { min: 10, max: 150, value: 65, unit: '%' },
+    surfaceTint: { min: 0, max: 100, value: 60, unit: '%' },
+    bracketSize: { min: 4, max: 48, value: 14, unit: 'px', css: '--w24-bracket', as: px, only: [U, G, K, S, D] },
+    bracketWidth: { min: 1, max: 6, value: 2, unit: 'px', css: '--w24-bracket-w', as: px, only: [U, G, K, S, D] },
+    wallpaperBlur: { min: 0, max: 24, value: 0, unit: 'px', css: '--w24-wall-blur', as: px, attr: 'data-w24-wall-blur' },
+    vignette: { min: 0, max: 160, value: 100, unit: '%', css: '--w24-vignette', as: ratio },
+    scanlines: { min: 0, max: 800, value: 100, unit: '%', css: '--w24-scanlines', as: ratio },
+    ambientGlow: { min: 0, max: 400, value: 100, unit: '%', css: '--w24-ambient', as: ratio },
+    beamLength: { min: 20, max: 400, value: 100, unit: '%', css: '--w24-beam-length', as: ratio },
+    beamThickness: { min: 50, max: 500, value: 100, unit: '%', css: '--w24-beam-width', as: ratio },
+    particleSize: { min: 50, max: 500, value: 100, unit: '%', css: '--w24-particle-size', as: ratio },
+    trailWidth: { min: 20, max: 300, value: 100, unit: '%', css: '--w24-trail-width', as: ratio },
+    trailFade: { min: 25, max: 300, value: 100, unit: '%', css: '--w24-trail-fade', as: ratio },
+    rippleSize: { min: 25, max: 300, value: 100, unit: '%', css: '--w24-ripple-size', as: ratio },
+    letterSpacing: { min: -5, max: 25, value: 0, unit: '%', css: '--w24-tracking', as: v => v / 100 + 'em', attr: 'data-w24-tracking', only: [U, D, K, S, M] },
+    wordSpacing: { min: 0, max: 60, value: 0, unit: '%', css: '--w24-word-gap', as: v => v / 100 + 'em', attr: 'data-w24-word-gap', only: [U, D, K, S, M] },
+    headingScale: { min: 60, max: 160, value: 100, unit: '%', css: '--w24-heading-scale', as: ratio, attr: 'data-w24-heading-scale', only: [U] },
+    readingWidth: { min: 0, max: 140, value: 0, unit: 'ch', css: '--w24-measure', as: v => v + 'ch', attr: 'data-w24-measure', only: [U] },
+    mediaSaturation: { min: 0, max: 200, value: 100, unit: '%' },
+    mediaContrast: { min: 50, max: 150, value: 100, unit: '%' },
+    mediaBlur: { min: 0, max: 40, value: 0, unit: 'px' },
+    mediaRadius: { min: 0, max: 48, value: 0, unit: 'px', css: '--w24-media-radius', as: px, attr: 'data-w24-media-radius' },
+    pageDim: { min: 0, max: 80, value: 0, unit: '%' },
+    warmth: { min: 0, max: 100, value: 0, unit: '%' }
   };
 
-  const themeBoolKeys = [
-    'saveResources', 'motion', 'unfocused', 'cursor', 'clickRipple',
-    'monospace', 'square', 'brackets', 'linkGlow', 'mediaGlow', 'mediaBorder', 'textGlow'
-  ];
-  const themeKeys = [
-    'style', 'mode', 'accent', 'lightColor', 'fontPreset', 'customFont',
-    ...Object.keys(ranges),
-    ...themeBoolKeys
-  ];
+  // Pick-one settings.
+  const weights = { site: 'Default', 300: 'Light', 400: 'Regular', 500: 'Medium', 600: 'Semibold', 700: 'Bold' };
+  const choices = {
+    style: { value: 'hud', options: { hud: 'HUD', classic: 'Classic' } },
+    mode: { value: 'smart', options: { smart: 'Smart', overlay: 'Overlay', filter: 'Filter' }, only: [U] },
+    fontPreset: { value: 'system24', options: { system24: 'System24 Mono', jetbrains: 'JetBrains Mono', fira: 'Fira Code', cascadia: 'Cascadia Mono', consolas: 'Consolas', ibm: 'IBM Plex Mono', ubuntu: 'Ubuntu Mono', courier: 'Courier New', sans: 'System Sans', serif: 'Georgia Serif', custom: 'Custom font...' } },
+    wallpaper: { value: 'circuit', options: { circuit: 'Circuit grid', lines: 'Plain grid', dots: 'Dots', crosses: 'Crosses', none: 'None' }, attr: 'data-w24-wallpaper', only: [U, D, G, K, S] },
+    beamDirection: { value: 'both', options: { both: 'Both ways', horizontal: 'Horizontal', vertical: 'Vertical' }, css: '--w24-beam-direction' },
+    particleShape: { value: 'square', options: { square: 'Squares', round: 'Dots' }, css: '--w24-particle-shape' },
+    rippleShape: { value: 'square', options: { square: 'Square', round: 'Circle' }, css: '--w24-ripple-shape' },
+    fpsLimit: { value: 'display', options: { display: 'Display speed', 60: '60 a second', 30: '30 a second', 15: '15 a second' }, css: '--w24-fps', only: [U, D, G, K, S] },
+    fontWeight: { value: 'site', options: weights, attr: 'data-w24-weight', css: '--w24-weight', only: [U, D, K, S, M] },
+    headingWeight: { value: 'site', options: weights, attr: 'data-w24-heading-weight', css: '--w24-heading-weight', only: [U, D, G, S, M] },
+    headingCase: { value: 'site', options: { site: 'Default', uppercase: 'UPPERCASE', lowercase: 'lowercase', capitalize: 'Capitalized' }, attr: 'data-w24-heading-case', css: '--w24-heading-case', only: [U, D, G, S, M] },
+    lineHeight: { value: 'site', options: { site: 'Default', 1.3: 'Tight', 1.5: 'Normal', 1.7: 'Relaxed', 2: 'Double' }, attr: 'data-w24-leading', css: '--w24-leading', only: [U, D] },
+    underline: { value: 'site', options: { site: 'Default', always: 'Always', hover: 'On hover', never: 'Never' }, attr: 'data-w24-underline', only: [U] },
+    buttonStyle: { value: 'outline', options: { outline: 'Outlined', solid: 'Solid', quiet: 'No outline' }, attr: 'data-w24-buttons', only: [U] },
+    selection: { value: 'accent', options: { accent: 'Accent', soft: 'Soft accent', invert: 'White', browser: 'Browser default' }, attr: 'data-w24-selection' },
+    focusRing: { value: 'thin', options: { thin: 'Thin', thick: 'Thick', glow: 'Glowing', browser: 'Browser default' }, attr: 'data-w24-focus' },
+    scrollbar: { value: 'theme', options: { theme: 'Default', thin: 'Thin', none: 'Hidden' }, attr: 'data-w24-scrollbar' }
+  };
+  const styles = Object.keys(choices.style.options);
+  const modes = Object.keys(choices.mode.options);
+
+  // Colors: a preset name, #rrggbb, or for all but the accent '' for the theme's own.
+  const colors = {
+    accent: { value: 'cyan' },
+    lightColor: { value: '' },
+    surfaceColor: { value: '' },
+    textColor: { value: '', css: '--w24-text-pick', attr: 'data-w24-text-color' },
+    headingColor: { value: '', css: '--w24-heading-pick', attr: 'data-w24-heading-color', only: [U, D, G, S, M] },
+    linkColor: { value: '', css: '--w24-link-pick', attr: 'data-w24-link-color', only: [U, D, K] },
+    lineColor: { value: '', css: '--w24-line-pick', attr: 'data-w24-line-color' }
+  };
+
+  const bools = {
+    saveResources: { value: false },
+    motion: { value: true },
+    unfocused: { value: false },
+    cursor: { value: true },
+    clickRipple: { value: true },
+    monospace: { value: true },
+    square: { value: true },
+    brackets: { value: true },
+    linkGlow: { value: true },
+    mediaGlow: { value: false },
+    mediaBorder: { value: false },
+    textGlow: { value: false },
+    mediaHover: { value: true, attr: 'data-w24-media-hold' },
+    ligatures: { value: true, attr: 'data-w24-no-ligatures', only: [U, D, K, S, M] },
+    italics: { value: true, attr: 'data-w24-no-italics', only: [U, D] },
+    accentScrollbar: { value: false, attr: 'data-w24-accent-scrollbar' },
+    smoothScroll: { value: false, attr: 'data-w24-smooth', only: [U] },
+    stillPage: { value: false, attr: 'data-w24-still' },
+    fadeBars: { value: false, attr: 'data-w24-fade-bars', only: [U] },
+    tableStripes: { value: false, attr: 'data-w24-stripes', only: [U] },
+    wrapCode: { value: false, attr: 'data-w24-wrap-code', only: [U, D] }
+  };
+
+  const themeBoolKeys = Object.keys(bools);
+  const themeKeys = [...Object.keys(colors), ...Object.keys(choices), 'customFont', ...Object.keys(ranges), ...themeBoolKeys];
+  const themeFields = { ...colors, ...choices, ...ranges, ...bools };
+  // Whether a setting does anything in the universal engine ('') or in one of the dedicated themes.
+  const supports = (name, app) => !themeFields[name] || !themeFields[name].only || themeFields[name].only.includes(app || U);
+
+  // Settings for the extension as a whole.
+  const schedules = { always: 'Always', night: 'Between two hours', dark: 'While the system is dark' };
+  const globals = { enabled: true, autoVaryAccent: false, useBundledThemes: true, siteProfiles: true, autoYield: true, onlyChosen: false, themeFrames: true };
+  const hours = { nightFrom: 20, nightTo: 7 };
 
   const defaults = {
-    enabled: true,
-    autoVaryAccent: false,
-    useBundledThemes: true,
-    style: 'hud',
-    mode: 'smart',
-    accent: 'cyan',
-    lightColor: '',
-    fontPreset: 'system24',
+    ...globals,
+    schedule: 'always',
+    ...hours,
+    ...defaultsOf(themeFields),
     customFont: '',
-    transparency: ranges.transparency.value,
-    lightBrightness: ranges.lightBrightness.value,
-    lightSpeed: ranges.lightSpeed.value,
-    gridIntensity: ranges.gridIntensity.value,
-    panelGlow: ranges.panelGlow.value,
-    beamCount: ranges.beamCount.value,
-    particleCount: ranges.particleCount.value,
-    trailLength: ranges.trailLength.value,
-    fontScale: ranges.fontScale.value,
-    borderWidth: ranges.borderWidth.value,
-    borderRadius: ranges.borderRadius.value,
-    surfaceTone: ranges.surfaceTone.value,
-    mediaBrightness: ranges.mediaBrightness.value,
-    mediaGlowStrength: ranges.mediaGlowStrength.value,
-    motion: true,
-    unfocused: false,
-    cursor: true,
-    clickRipple: true,
-    saveResources: false,
-    monospace: true,
-    square: true,
-    brackets: true,
-    linkGlow: true,
-    mediaGlow: false,
-    mediaBorder: false,
-    textGlow: false,
-    siteProfiles: true,
-    autoYield: true,
-    appOptions: {
-      discord: { ...appDefaults.discord },
-      gmail: { ...appDefaults.gmail },
-      keep: { ...appDefaults.keep },
-      spotify: { ...appDefaults.spotify },
-      ytmusic: { ...appDefaults.ytmusic }
-    },
+    appOptions: appDefaults,
     siteRules: {}
   };
 
@@ -185,11 +283,21 @@
     return `${parts.join(', ')}, "Cascadia Mono", Consolas, monospace`;
   }
 
-  function clamp(name, value) {
-    const spec = ranges[name];
+  function clampTo(spec, value) {
     if (value === '' || value === null || value === undefined) return spec.value;
     const num = Number(value);
     return Number.isFinite(num) ? Math.max(spec.min, Math.min(spec.max, Math.round(num))) : spec.value;
+  }
+  const clamp = (name, value) => clampTo(ranges[name], value);
+  const pick = (spec, value) => (Object.hasOwn(spec.options, String(value)) ? String(value) : spec.value);
+
+  // Spreads one theme setting's saved value, or undefined when there is no usable one.
+  function cleanField(name, value) {
+    if (Object.hasOwn(ranges, name)) return value === undefined || value === null || value === '' || !Number.isFinite(Number(value)) ? undefined : clamp(name, value);
+    if (Object.hasOwn(bools, name)) return typeof value === 'boolean' ? value : undefined;
+    if (Object.hasOwn(choices, name)) return Object.hasOwn(choices[name].options, String(value)) ? String(value) : undefined;
+    if (Object.hasOwn(colors, name)) return value === '' && name !== 'accent' ? '' : normalizeColor(value, undefined);
+    return name === 'customFont' && typeof value === 'string' ? sanitizeCustomFont(value) : undefined;
   }
 
   function normalizeHost(raw) {
@@ -217,61 +325,18 @@
 
   function normalizeAppOptions(raw) {
     const src = raw && typeof raw === 'object' ? raw : {};
-    const d = src.discord && typeof src.discord === 'object' ? src.discord : {};
-    const g = src.gmail && typeof src.gmail === 'object' ? src.gmail : {};
-    const k = src.keep && typeof src.keep === 'object' ? src.keep : {};
-    const s = src.spotify && typeof src.spotify === 'object' ? src.spotify : {};
-    const y = src.ytmusic && typeof src.ytmusic === 'object' ? src.ytmusic : {};
-    const delay = Number(y.mediaHideDelay);
-    return {
-      discord: {
-        horizontal: d.horizontal !== false,
-        labels: d.labels !== false,
-        glow: d.glow === true
-      },
-      gmail: {
-        darkMail: g.darkMail !== false
-      },
-      keep: {
-        titles: k.titles !== false
-      },
-      spotify: {
-        transparentCards: s.transparentCards !== false,
-        transparentHeaders: s.transparentHeaders !== false,
-        bannerPhotos: s.bannerPhotos !== false,
-        cardBorders: s.cardBorders === true,
-        sectionBorders: s.sectionBorders !== false,
-        panelBorders: s.panelBorders !== false,
-        panelLabels: s.panelLabels !== false,
-        borderHover: s.borderHover !== false,
-        glow: s.glow === true
-      },
-      ytmusic: {
-        shelfLegends: y.shelfLegends !== false,
-        glow: y.glow === true,
-        mediaFill: y.mediaFill === true,
-        mediaHideDelay: Number.isFinite(delay) ? Math.max(1, Math.min(6, Math.round(delay))) : 2
-      }
-    };
+    return Object.fromEntries(Object.entries(appFields).map(([app, fields]) => {
+      const saved = src[app] && typeof src[app] === 'object' ? src[app] : {};
+      return [app, Object.fromEntries(Object.entries(fields).map(([name, spec]) => [name,
+        typeof spec === 'boolean' ? (typeof saved[name] === 'boolean' ? saved[name] : spec)
+          : spec.options ? pick(spec, saved[name])
+          : clampTo(spec, saved[name])]))];
+    }));
   }
 
   function extractTheme(source) {
     const src = source && typeof source === 'object' ? source : defaults;
-    const out = {
-      style: styles.includes(src.style) ? src.style : defaults.style,
-      mode: modes.includes(src.mode) ? src.mode : defaults.mode,
-      accent: normalizeColor(src.accent, defaults.accent),
-      lightColor: normalizeColor(src.lightColor, ''),
-      fontPreset: fontPresetKeys.includes(src.fontPreset) ? src.fontPreset : defaults.fontPreset,
-      customFont: sanitizeCustomFont(src.customFont)
-    };
-    for (const name of Object.keys(ranges)) {
-      out[name] = clamp(name, src[name]);
-    }
-    for (const flag of themeBoolKeys) {
-      out[flag] = typeof src[flag] === 'boolean' ? src[flag] : defaults[flag];
-    }
-    return out;
+    return Object.fromEntries(themeKeys.map(name => [name, cleanField(name, src[name]) ?? defaults[name]]));
   }
 
   function hasThemeFields(rule) {
@@ -285,27 +350,9 @@
     if (typeof rule.enabled === 'boolean') out.enabled = rule.enabled;
     if (rule.engine === 'bundled' || rule.engine === 'universal') out.engine = rule.engine;
 
-    if (styles.includes(rule.style)) out.style = rule.style;
-    if (modes.includes(rule.mode)) out.mode = rule.mode;
-    const cleanAccent = normalizeColor(rule.accent, '');
-    if (cleanAccent) out.accent = cleanAccent;
-    if (rule.lightColor === '') {
-      out.lightColor = '';
-    } else {
-      const cleanLight = normalizeColor(rule.lightColor, '');
-      if (cleanLight) out.lightColor = cleanLight;
-    }
-    if (fontPresetKeys.includes(rule.fontPreset)) out.fontPreset = rule.fontPreset;
-    if (typeof rule.customFont === 'string') out.customFont = sanitizeCustomFont(rule.customFont);
-
-    for (const name of Object.keys(ranges)) {
-      if (rule[name] !== undefined && rule[name] !== null && rule[name] !== '') {
-        const num = Number(rule[name]);
-        if (Number.isFinite(num)) out[name] = clamp(name, num);
-      }
-    }
-    for (const flag of themeBoolKeys) {
-      if (typeof rule[flag] === 'boolean') out[flag] = rule[flag];
+    for (const name of themeKeys) {
+      const value = cleanField(name, rule[name]);
+      if (value !== undefined) out[name] = value;
     }
 
     const hasCustomTheme = hasThemeFields(out);
@@ -324,37 +371,11 @@
       ? saved.autoVaryAccent
       : saved.accentMode === 'auto';
 
-    const result = {
-      enabled: saved.enabled !== false,
-      autoVaryAccent: autoVary,
-      useBundledThemes: saved.useBundledThemes !== false,
-      style: styles.includes(saved.style) ? saved.style : defaults.style,
-      mode: modes.includes(saved.mode) ? saved.mode : defaults.mode,
-      accent: normalizeColor(saved.accent, defaults.accent),
-      lightColor: normalizeColor(saved.lightColor, ''),
-      fontPreset: fontPresetKeys.includes(saved.fontPreset) ? saved.fontPreset : defaults.fontPreset,
-      customFont: sanitizeCustomFont(saved.customFont),
-      motion: saved.motion !== false,
-      unfocused: saved.unfocused === true,
-      cursor: saved.cursor !== false,
-      clickRipple: saved.clickRipple !== false,
-      saveResources: saved.saveResources === true,
-      monospace: saved.monospace !== false,
-      square: saved.square !== false,
-      brackets: saved.brackets !== false,
-      linkGlow: saved.linkGlow !== false,
-      mediaGlow: saved.mediaGlow === true,
-      mediaBorder: saved.mediaBorder === true,
-      textGlow: saved.textGlow === true,
-      siteProfiles: saved.siteProfiles !== false,
-      autoYield: saved.autoYield !== false,
-      appOptions: normalizeAppOptions(saved.appOptions),
-      siteRules: {}
-    };
-
-    for (const name of Object.keys(ranges)) {
-      result[name] = clamp(name, saved[name]);
-    }
+    const result = { ...extractTheme(saved), appOptions: normalizeAppOptions(saved.appOptions), siteRules: {} };
+    for (const [name, value] of Object.entries(globals)) result[name] = typeof saved[name] === 'boolean' ? saved[name] : value;
+    for (const [name, value] of Object.entries(hours)) result[name] = clampTo({ min: 0, max: 23, value }, saved[name]);
+    result.autoVaryAccent = autoVary;
+    result.schedule = Object.hasOwn(schedules, saved.schedule) ? saved.schedule : defaults.schedule;
 
     if (saved.siteRules && typeof saved.siteRules === 'object') {
       const entries = Object.entries(saved.siteRules).slice(0, 500);
@@ -391,23 +412,34 @@
     return '';
   }
 
-  // Maps surfaceTone (0..100, default 50) to RGB greyscale values for bg, panel, raised.
-  function surfacePalette(tone) {
+  // Maps surfaceTone (0..100, default 50) to greys for the background, panels, and raised parts. A
+  // color tints them: its strongest channel gets lighter by at most two thirds, so they stay dark.
+  function surfacePalette(tone, color, tint) {
     const t = Math.max(0, Math.min(100, Number(tone) || 0)) / 100;
-    const bgV = Math.round(t * 24);
-    const panelV = Math.round(8 + t * 24);
-    const raisedV = Math.round(16 + t * 24);
-    const hexByte = n => n.toString(16).padStart(2, '0');
-    const gray = n => '#' + hexByte(n).repeat(3);
-    return {
-      bg: gray(bgV),
-      bgRgb: `${bgV} ${bgV} ${bgV}`,
-      panel: gray(panelV),
-      panelRgb: `${panelV} ${panelV} ${panelV}`,
-      raised: gray(raisedV),
-      raisedRgb: `${raisedV} ${raisedV} ${raisedV}`
-    };
+    const channels = isHex(color) ? [1, 3, 5].map(i => parseInt(color.slice(i, i + 2), 16)) : null;
+    const peak = channels ? Math.max(1, ...channels) : 1;
+    const strength = channels ? Math.max(0, Math.min(100, Number(tint) || 0)) / 100 : 0;
+    const shade = grey => [0, 1, 2].map(i => Math.round(grey + (channels ? grey * 1.65 * channels[i] / peak - grey : 0) * strength));
+    const hexOf = rgb => '#' + rgb.map(n => n.toString(16).padStart(2, '0')).join('');
+    const out = {};
+    for (const [name, base] of [['bg', 0], ['panel', 8], ['raised', 16]]) {
+      const rgb = shade(Math.round(base + t * 24));
+      out[name] = hexOf(rgb);
+      out[name + 'Rgb'] = rgb.join(' ');
+    }
+    return out;
   }
+
+  // Whether the schedule has the theme on at this moment.
+  function isScheduledOn(settings, now, prefersDark) {
+    if (settings.schedule === 'dark') return prefersDark;
+    if (settings.schedule !== 'night' || settings.nightFrom === settings.nightTo) return true;
+    const hour = now.getHours();
+    return settings.nightFrom < settings.nightTo
+      ? hour >= settings.nightFrom && hour < settings.nightTo
+      : hour >= settings.nightFrom || hour < settings.nightTo;
+  }
+  const systemDark = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
 
   function resolve(settings, hostname, opts) {
     const options = opts || {};
@@ -447,12 +479,18 @@
     }
 
     effective.accentSource = accentSource;
-    effective.themeSource = customActive ? 'site' : 'general';
+    effective.themeSource = customActive ? 'site' : 'universal';
     effective.fontStack = resolveFontStack(effective.fontPreset, effective.customFont);
 
     const meta = { effective, rule, customActive, hasSavedCustom, bundledApp, useBundled };
     if (!settings.enabled) {
       return { active: false, reason: 'global-off', ...meta };
+    }
+    if (!isScheduledOn(settings, options.now || new Date(), options.dark ?? Boolean(systemDark && systemDark.matches))) {
+      return { active: false, reason: 'schedule', ...meta };
+    }
+    if (options.isTop === false && !settings.themeFrames) {
+      return { active: false, reason: 'frame', ...meta };
     }
     if (options.hasSibling && settings.autoYield) {
       return { active: false, reason: 'sibling', ...meta };
@@ -462,6 +500,9 @@
     }
     if (settings.autoYield && isDedicatedHost(host) && !(rule && rule.enabled === true)) {
       return { active: false, reason: 'dedicated', ...meta };
+    }
+    if (settings.onlyChosen && !customActive && !useBundled && !(rule && rule.enabled === true)) {
+      return { active: false, reason: 'not-chosen', ...meta };
     }
     if (useBundled) {
       return { active: true, reason: 'bundled', ...meta };
@@ -475,7 +516,8 @@
     'data-w24-mono', 'data-w24-square', 'data-w24-brackets',
     'data-w24-link-glow', 'data-w24-media-glow', 'data-w24-media-border', 'data-w24-text-glow',
     'data-w24-media-dim', 'data-w24-font-scaled', 'data-w24-tone',
-    'data-w24-site', 'data-w24-frame', 'data-w24-base'
+    'data-w24-site', 'data-w24-frame', 'data-w24-base', 'data-w24-veil',
+    ...Object.values(themeFields).filter(spec => spec.attr).map(spec => spec.attr)
   ];
 
   const MANAGED_PROPS = [
@@ -487,11 +529,77 @@
     '--w24-media-brightness', '--w24-media-glow-px', '--w24-media-glow-px2',
     '--w24-media-glow-a', '--w24-media-glow-b', '--w24-media-glow-ha', '--w24-media-glow-hb',
     '--w24-bg', '--w24-bg-rgb', '--w24-panel', '--w24-panel-rgb',
-    '--w24-raised', '--w24-raised-rgb', '--w24-pointer'
+    '--w24-raised', '--w24-raised-rgb', '--w24-pointer', '--w24-media-filter', '--w24-veil',
+    ...Object.values(themeFields).filter(spec => spec.css).map(spec => spec.css)
   ];
 
+  // The settings that say in the tables above what they drive.
+  function applyFields(root, eff, app) {
+    for (const [name, spec] of Object.entries(themeFields)) {
+      if (!spec.css && !spec.attr) continue;
+      const value = eff[name];
+      const on = value !== spec.value && supports(name, app);
+      if (spec.css) {
+        if (on) root.style.setProperty(spec.css, Object.hasOwn(colors, name) ? hex(value) : spec.as ? spec.as(value) : String(value));
+        else root.style.removeProperty(spec.css);
+      }
+      if (spec.attr) {
+        if (on) root.setAttribute(spec.attr, Object.hasOwn(choices, name) ? value : '');
+        else root.removeAttribute(spec.attr);
+      }
+    }
+  }
+
+  const mediaChanged = eff => eff.mediaBrightness < 100 || eff.mediaSaturation !== 100 || eff.mediaContrast !== 100 || eff.mediaBlur > 0;
+
+  // One see-through layer over the page: black for the dimmer, multiplied orange for warmth.
+  function applyVeil(root, eff, top) {
+    const light = 1 - eff.pageDim / 100, warm = eff.warmth / 100;
+    const kind = !top || (light === 1 && !warm) ? '' : warm ? 'warm' : 'dim';
+    if (!kind) {
+      root.removeAttribute('data-w24-veil');
+      root.style.removeProperty('--w24-veil');
+      return;
+    }
+    root.setAttribute('data-w24-veil', kind);
+    root.style.setProperty('--w24-veil', warm
+      ? `rgb(${[1, 1 - .3 * warm, 1 - .65 * warm].map(c => Math.round(255 * c * light)).join(' ')})`
+      : `rgb(0 0 0 / ${eff.pageDim}%)`);
+  }
+
+  // Reads the light, trail, and ripple settings that every theme's hud.js shares.
+  function readEffects(computed) {
+    const read = name => computed.getPropertyValue(name).trim();
+    const number = (name, fallbackValue) => { const n = parseFloat(read(name)); return Number.isFinite(n) ? n : fallbackValue; };
+    return {
+      direction: read('--w24-beam-direction') || 'both',
+      beamLength: number('--w24-beam-length', 1),
+      beamWidth: number('--w24-beam-width', 1),
+      particleSize: number('--w24-particle-size', 1),
+      roundParticles: read('--w24-particle-shape') === 'round',
+      trailWidth: number('--w24-trail-width', 1),
+      trailFade: number('--w24-trail-fade', 1),
+      rippleSize: number('--w24-ripple-size', 1),
+      roundRipples: read('--w24-ripple-shape') === 'round',
+      frameMs: 1000 / number('--w24-fps', Infinity)
+    };
+  }
+  // A particle by its top left corner, and a ripple around its center.
+  function drawParticle(context, x, y, size, round) {
+    if (!round) return context.fillRect(x, y, size, size);
+    context.beginPath();
+    context.arc(x + size / 2, y + size / 2, size / 2, 0, 6.3);
+    context.fill();
+  }
+  function drawRipple(context, x, y, radius, round) {
+    if (!round) return context.strokeRect(x - radius, y - radius, radius * 2, radius * 2);
+    context.beginPath();
+    context.arc(x, y, radius, 0, 6.3);
+    context.stroke();
+  }
+
   function applySharedVars(root, eff, state, saver) {
-    const palette = surfacePalette(eff.surfaceTone);
+    const palette = surfacePalette(eff.surfaceTone, eff.surfaceColor ? hex(eff.surfaceColor) : '', eff.surfaceTint);
     const customAccent = isHex(eff.accent);
     if (customAccent) root.style.setProperty('--w24-custom', eff.accent);
     else root.style.removeProperty('--w24-custom');
@@ -525,6 +633,11 @@
     root.style.setProperty('--w24-border-width', eff.borderWidth + 'px');
     root.style.setProperty('--w24-radius', eff.borderRadius + 'px');
     root.style.setProperty('--w24-media-brightness', (eff.mediaBrightness / 100).toFixed(2));
+    if (mediaChanged(eff)) {
+      root.style.setProperty('--w24-media-filter', `brightness(${eff.mediaBrightness}%) saturate(${eff.mediaSaturation}%) contrast(${eff.mediaContrast}%)` + (eff.mediaBlur ? ` blur(${eff.mediaBlur}px)` : ''));
+    } else {
+      root.style.removeProperty('--w24-media-filter');
+    }
 
     const gs = Math.max(0.15, eff.mediaGlowStrength / 65);
     root.style.setProperty('--w24-media-glow-px', Math.round(14 * gs) + 'px');
@@ -554,21 +667,23 @@
 
     const saver = Boolean(eff.saveResources);
     applySharedVars(root, eff, state, saver);
+    applyFields(root, eff, bundledOwned ? state.bundledApp : '');
+    applyVeil(root, eff, top);
 
     if (bundledOwned) {
-      for (const attr of MANAGED_ATTRS) root.removeAttribute(attr);
+      for (const attr of ['data-w24-style', 'data-w24-mode', 'data-w24-accent', 'data-w24-motion', 'data-w24-unfocused', 'data-w24-cursor', 'data-w24-saver', 'data-w24-site', 'data-w24-frame', 'data-w24-base']) root.removeAttribute(attr);
       root.toggleAttribute('data-w24-mono', eff.monospace);
       root.toggleAttribute('data-w24-link-glow', eff.linkGlow && !saver);
       root.toggleAttribute('data-w24-media-glow', eff.mediaGlow && !saver);
       root.toggleAttribute('data-w24-media-border', eff.mediaBorder);
-      root.toggleAttribute('data-w24-media-dim', eff.mediaBrightness < 100);
+      root.toggleAttribute('data-w24-media-dim', mediaChanged(eff));
       root.toggleAttribute('data-w24-text-glow', eff.textGlow && !saver);
       root.toggleAttribute('data-w24-ripple', eff.clickRipple && !saver);
       root.toggleAttribute('data-w24-square', eff.square);
       root.toggleAttribute('data-w24-brackets', eff.brackets);
       root.toggleAttribute('data-w24-font-scaled', eff.fontScale !== 100);
       // Each theme keeps its own greys until Darkness is moved off its default.
-      root.toggleAttribute('data-w24-tone', eff.surfaceTone !== ranges.surfaceTone.value);
+      root.toggleAttribute('data-w24-tone', eff.surfaceTone !== ranges.surfaceTone.value || eff.surfaceColor !== '');
       return;
     }
 
@@ -588,7 +703,7 @@
     root.toggleAttribute('data-w24-media-glow', eff.mediaGlow && !saver);
     root.toggleAttribute('data-w24-media-border', eff.mediaBorder);
     root.toggleAttribute('data-w24-text-glow', eff.textGlow && !saver);
-    root.toggleAttribute('data-w24-media-dim', eff.mediaBrightness < 100);
+    root.toggleAttribute('data-w24-media-dim', mediaChanged(eff));
     root.toggleAttribute('data-w24-font-scaled', eff.fontScale !== 100);
     root.toggleAttribute('data-w24-frame', !top);
 
@@ -596,8 +711,34 @@
     else root.removeAttribute('data-w24-site');
   }
 
+  // Saved settings, from the old name's key until something is saved under the new one.
+  async function load() {
+    const values = await chrome.storage.local.get([key, oldKey]);
+    return normalize(values[key] ?? values[oldKey]);
+  }
+
+  // Runs `update(settings)` with the saved settings, after every change to them, and when a schedule may switch.
+  function follow(update) {
+    let settings = defaults, changed = false, timer = 0;
+    const use = next => {
+      settings = next;
+      update(settings);
+      clearInterval(timer);
+      timer = settings.schedule === 'night' ? setInterval(() => update(settings), 60000) : 0;
+    };
+    if (systemDark) systemDark.addEventListener('change', () => { if (settings.schedule === 'dark') update(settings); });
+    if (typeof chrome === 'undefined' || !chrome.storage) return;
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== 'local' || !changes[key]) return;
+      changed = true;
+      use(normalize(changes[key].newValue));
+    });
+    load().then(saved => { if (!changed) use(saved); }).catch(() => {});
+  }
+
   globalThis.W24 = {
     key,
+    oldKey,
     accents,
     swatches,
     styles,
@@ -606,8 +747,15 @@
     fontPresetKeys,
     bundledApps,
     bundledAppLabels,
+    appFields,
     appDefaults,
     ranges,
+    choices,
+    colors,
+    bools,
+    themeFields,
+    supports,
+    schedules,
     themeBoolKeys,
     themeKeys,
     dedicatedHosts,
@@ -630,6 +778,11 @@
     isBlockedFrame,
     detectSiteProfile,
     resolve,
-    apply
+    apply,
+    load,
+    follow,
+    readEffects,
+    drawParticle,
+    drawRipple
   };
 })();

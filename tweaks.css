@@ -1,0 +1,133 @@
+/* Universal // system24 — settings that work the same on every page, for the universal engine and
+   the five dedicated themes. settings.js puts these attributes on <html> only while a setting is off
+   its default, so at the defaults nothing here applies, and pausing the theme removes them all.
+   html:root:root outranks the dedicated themes, whose stylesheets load separately. */
+
+/* === Colors === */
+html:root:root[data-w24-text-color],
+html:root:root[data-w24-text-color] body {
+  --w24-text: var(--w24-text-pick) !important;
+  --g24-text: var(--w24-text-pick) !important;
+  --k24-text: var(--w24-text-pick) !important;
+  --s24-text: var(--w24-text-pick) !important;
+  --m24-text: var(--w24-text-pick) !important;
+  --text-3: var(--w24-text-pick) !important;
+}
+html:root:root[data-w24-heading-color] {
+  --w24-bright: var(--w24-heading-pick) !important;
+  --g24-bright: var(--w24-heading-pick) !important;
+}
+html:root:root[data-w24-heading-color] body :is(h1, h2, h3, h4, h5, h6, [role="heading"]):not(:where(.a3s *, .editable *)),
+html:root:root[data-w24-heading-color] body :is(h1, h2, h3, h4, h5, h6, [role="heading"]) :is(a, span):not(:where(.a3s *, .editable *)) {
+  color: var(--w24-heading-pick) !important;
+}
+html:root:root[data-w24-link-color] { --w24-link: var(--w24-link-pick) !important; }
+html:root:root[data-w24-link-color] body :is([class*="messageContent_"], [data-k24-card], [data-k24-editor]) a { color: var(--w24-link-pick) !important; }
+html:root:root[data-w24-line-color],
+html:root:root[data-w24-line-color] body {
+  --w24-line: var(--w24-line-pick) !important;
+  --w24-line-strong: var(--w24-line-pick) !important;
+  --g24-line: var(--w24-line-pick) !important;
+  --k24-line: var(--w24-line-pick) !important;
+  --k24-line-strong: var(--w24-line-pick) !important;
+  --s24-border: var(--w24-line-pick) !important;
+  --s24-section-border-color: var(--w24-line-pick) !important;
+  --m24-line: var(--w24-line-pick) !important;
+  --m24-line-dim: var(--w24-line-pick) !important;
+  --border: var(--w24-line-pick) !important;
+  --border-light: var(--w24-line-pick) !important;
+}
+
+/* === Background === */
+html:root:root[data-w24-wallpaper="lines"] { --w24-wall: url("chrome-extension://__MSG_@@extension_id__/hud/lines.svg"); }
+html:root:root[data-w24-wallpaper="dots"] { --w24-wall: url("chrome-extension://__MSG_@@extension_id__/hud/dots.svg"); }
+html:root:root[data-w24-wallpaper="crosses"] { --w24-wall: url("chrome-extension://__MSG_@@extension_id__/hud/crosses.svg"); }
+html:root:root[data-w24-wallpaper="none"] { --w24-wall: none; }
+html:root:root[data-w24-wallpaper] {
+  --w24-wallpaper: var(--w24-wall) !important;
+  --d24-wallpaper: var(--w24-wall) !important;
+  --g24-wallpaper: var(--w24-wall) !important;
+  --k24-wallpaper: var(--w24-wall) !important;
+  --s24-wallpaper: var(--w24-wall) !important;
+}
+html[data-w24-wall-blur] :is([data-w24-backdrop], [data-d24-backdrop], [data-g24-backdrop], [data-k24-backdrop], [data-s24-backdrop], #m24-hud) { filter: blur(var(--w24-wall-blur)); }
+
+/* === Text. Icon fonts keep their weight, because it changes their shapes. === */
+html:root:root[data-w24-weight] body :not(:where(
+  h1, h2, h3, h4, h5, h6, h1 *, h2 *, h3 *, h4 *, h5 *, h6 *, b, strong, th, b *, strong *,
+  svg *, i, [data-w24-icon-font], [class*="icon" i], [class*="material" i], [class*="symbols" i], [class*="fa-" i]
+)) { font-weight: var(--w24-weight) !important; }
+html:root:root[data-w24-heading-weight] body :is(h1, h2, h3, h4, h5, h6, [role="heading"]):not(:where(.a3s *, .editable *)),
+html:root:root[data-w24-heading-weight] body :is(h1, h2, h3, h4, h5, h6, [role="heading"]) :is(a, span):not(:where(.a3s *, .editable *)) { font-weight: var(--w24-heading-weight) !important; }
+html:root:root[data-w24-heading-case] body :is(h1, h2, h3, h4, h5, h6, [role="heading"]):not(:where(.a3s *, .editable *)) { text-transform: var(--w24-heading-case) !important; }
+html:root:root[data-w24-heading-scale] body :is(h1, h2, h3, h4, h5, h6) { zoom: var(--w24-heading-scale); }
+html:root:root[data-w24-heading-scale] body :is(h1, h2, h3, h4, h5, h6) :is(h1, h2, h3, h4, h5, h6) { zoom: 1; }
+html:root:root[data-w24-tracking] body { letter-spacing: var(--w24-tracking); }
+html:root:root[data-w24-tracking] body :not(:where(svg *, i, [data-w24-icon-font], [class*="icon" i], [class*="material" i], [class*="symbols" i], .katex *, .MathJax *)) { letter-spacing: var(--w24-tracking) !important; }
+html:root:root[data-w24-word-gap] body,
+html:root:root[data-w24-word-gap] body :not(:where(svg *, .katex *, .MathJax *)) { word-spacing: var(--w24-word-gap) !important; }
+html:root:root[data-w24-leading] body :is(p, li, dd, blockquote, td, [class*="messageContent_"]):not(:where(nav *, header *, [role="navigation"] *, [role="menu"] *)) { line-height: var(--w24-leading) !important; }
+html:root:root[data-w24-measure] body :is(p, dd, blockquote) { max-width: var(--w24-measure) !important; }
+html:root:root[data-w24-no-ligatures] body,
+html:root:root[data-w24-no-ligatures] body :not(:where(i, [data-w24-icon-font], [class*="icon" i], [class*="material" i], [class*="symbols" i])) { font-variant-ligatures: none !important; }
+html:root:root[data-w24-no-italics] body :is(em, i, cite, address, dfn, var, blockquote, blockquote *):not([data-w24-icon-font]) { font-style: normal !important; }
+
+/* === Links, buttons, tables, and code === */
+html:root:root[data-w24-underline="always"] body :is(p, li, dd, td, blockquote, figcaption) a { text-decoration: underline !important; text-underline-offset: .18em; }
+html:root:root[data-w24-underline="never"] body a,
+html:root:root[data-w24-underline="never"] body a:hover,
+html:root:root[data-w24-underline="hover"] body a:not(:hover) { text-decoration: none !important; }
+html:root:root[data-w24-underline="hover"] body a:hover { text-decoration: underline !important; text-underline-offset: .18em; }
+html:root:root[data-w24-buttons="solid"] [data-w24-fix~="btn"] { background-color: var(--w24-accent) !important; color: #0c0c0c !important; }
+html:root:root[data-w24-buttons="quiet"] [data-w24-fix~="btn"] { border-color: transparent !important; }
+html:root:root[data-w24-stripes] body tbody tr:nth-child(even) > :is(td, th) { background-color: rgb(255 255 255 / .04) !important; }
+html:root:root[data-w24-wrap-code] body :is(pre, pre code) { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+
+/* === Selection, focus, and scrollbars === */
+html:root:root[data-w24-selection="soft"] ::selection { background: color-mix(in srgb, var(--w24-accent, var(--w24-bundled-accent)) 32%, transparent) !important; color: inherit !important; }
+html:root:root[data-w24-selection="invert"] ::selection { background: #ededed !important; color: #0c0c0c !important; }
+html:root:root[data-w24-selection="browser"] ::selection { background: Highlight !important; color: HighlightText !important; }
+html:root:root[data-w24-focus="thick"] body :focus-visible:not(#w24-a) { outline: 3px solid var(--w24-accent, var(--w24-bundled-accent)) !important; outline-offset: 2px !important; }
+html:root:root[data-w24-focus="glow"] body :focus-visible:not(#w24-a) { outline: 2px solid var(--w24-accent, var(--w24-bundled-accent)) !important; box-shadow: 0 0 14px 2px color-mix(in srgb, var(--w24-accent, var(--w24-bundled-accent)) 65%, transparent) !important; }
+html:root:root[data-w24-focus="browser"] body :focus-visible:not(#w24-a) { outline: revert !important; }
+html:root:root[data-w24-scrollbar],
+html:root:root[data-w24-scrollbar] body,
+html:root:root[data-w24-scrollbar] body * { scrollbar-width: thin !important; }
+html:root:root[data-w24-scrollbar="none"],
+html:root:root[data-w24-scrollbar="none"] body,
+html:root:root[data-w24-scrollbar="none"] body * { scrollbar-width: none !important; }
+html:root:root[data-w24-accent-scrollbar],
+html:root:root[data-w24-accent-scrollbar] body,
+html:root:root[data-w24-accent-scrollbar] body * { scrollbar-color: var(--w24-accent, var(--w24-bundled-accent)) transparent !important; }
+
+/* === Page === */
+html:root:root[data-w24-fade-bars] body [data-w24-fix~="sticky"] { opacity: .15; transition: opacity .15s ease; }
+html:root:root[data-w24-fade-bars] body [data-w24-fix~="sticky"]:is(:hover, :focus-within) { opacity: 1; }
+html:root:root[data-w24-still] body :not(:where([data-d24-backdrop], [data-d24-backdrop] *)),
+html:root:root[data-w24-still] body :not(:where([data-d24-backdrop], [data-d24-backdrop] *))::before,
+html:root:root[data-w24-still] body :not(:where([data-d24-backdrop], [data-d24-backdrop] *))::after {
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:root:root[data-w24-smooth] { scroll-behavior: smooth; }
+}
+/* The dimmer and warmth, as one layer over everything that lets every click through. */
+html:root:root[data-w24-veil]::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  background: var(--w24-veil);
+}
+html:root:root[data-w24-veil="warm"]::after { mix-blend-mode: multiply; }
+
+/* === Rounded pictures. The ids outrank Keep's own rule for square corners. === */
+html:root:root[data-w24-media-radius] body :is(
+  video, [data-w24-photo], [data-w24-media-frame], [data-testid="card-image"], [data-testid="card-image"] img,
+  yt-img-shadow img, ytmusic-player #song-image img, ytmusic-two-row-item-renderer a.image-wrapper,
+  [class*="imageWrapper_"], [class*="imageWrapper_"] img, [data-k24-card] img
+):not(#w24-a):not(#w24-b):not(#w24-c):not(#w24-d) { border-radius: var(--w24-media-radius) !important; }

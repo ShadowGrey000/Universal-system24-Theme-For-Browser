@@ -24,6 +24,7 @@ html[data-d24] body {
   --code-font: var(--font);
   --gap: var(--d24-spacing, 12px);
   --border-thickness: var(--d24-border-width, 2px);
+  --divider-thickness: var(--d24-divider, 4px);
   --d24-top-bar-button-position: off;
   --d24-small-user-panel: off;
   --d24-ascii-titles: off;

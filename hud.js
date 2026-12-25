@@ -1,4 +1,4 @@
-// General // system24 — HUD backdrop (grid wallpaper, grid-aligned light beams,
+// Universal // system24 — HUD backdrop (grid wallpaper, grid-aligned light beams,
 // drifting particles) and accent cursor trail + click ripple. Runs only in top-level
 // windows and pauses automatically when hidden or unfocused.
 (() => {
@@ -19,6 +19,8 @@
   let trailLimit = 26;
   let rippleEnabled = true;
   let lastPointer = '';
+  // Shapes, sizes, and pacing of the lights, trail, and ripples (settings.js).
+  let fx = W24.readEffects(getComputedStyle(root));
 
   const alphaHex = value =>
     Math.round(Math.max(0, Math.min(1, value)) * 255).toString(16).padStart(2, '0');
@@ -67,7 +69,7 @@
   }
 
   function spawnBeam(anywhere) {
-    const horizontal = Math.random() > 0.45;
+    const horizontal = fx.direction === 'both' ? Math.random() > 0.45 : fx.direction === 'horizontal';
     const direction = Math.random() > 0.5 ? 1 : -1;
     const span = horizontal ? innerWidth : innerHeight;
     return {
@@ -105,15 +107,16 @@
   }
 
   function paintScene(time) {
-    const step = Math.max(0, Math.min(3, (time - lastTime) / 16.7)) * speed;
+    const step = Math.max(0, Math.min(5, (time - lastTime) / 16.7)) * speed;
     lastTime = time;
     const ctx = fitCanvas(scene, 1);
     if (!ctx || !light || brightness <= 0) return;
 
     for (let i = 0; i < beams.length; i++) {
+      if (fx.direction !== 'both' && beams[i].horizontal !== (fx.direction === 'horizontal')) beams[i] = spawnBeam(true);
       const beam = beams[i];
       beam.head += beam.speed * beam.direction * step;
-      const tail = beam.head - beam.length * beam.direction;
+      const tail = beam.head - beam.length * fx.beamLength * beam.direction;
       const at = pos => (beam.horizontal ? [pos, beam.line] : [beam.line, pos]);
       const [tx, ty] = at(tail);
       const [hx, hy] = at(beam.head);
@@ -121,14 +124,15 @@
       grad.addColorStop(0, light + '00');
       grad.addColorStop(1, light + alphaHex(beam.alpha * brightness));
       ctx.strokeStyle = grad;
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.5 * fx.beamWidth;
       ctx.beginPath();
       ctx.moveTo(tx, ty);
       ctx.lineTo(hx, hy);
       ctx.stroke();
 
       ctx.fillStyle = light + alphaHex((beam.alpha + 0.35) * brightness);
-      ctx.fillRect(hx - 1.5, hy - 1.5, 3, 3);
+      const dot = 1.5 * fx.beamWidth;
+      ctx.fillRect(hx - dot, hy - dot, dot * 2, dot * 2);
 
       const span = beam.horizontal ? innerWidth : innerHeight;
       if (beam.direction > 0 ? tail > span : tail < 0) {
@@ -141,13 +145,13 @@
       p.y = (p.y + p.vy * step + innerHeight) % innerHeight;
       p.phase += 0.025 * step;
       ctx.fillStyle = light + alphaHex((0.42 + 0.22 * Math.sin(p.phase)) * brightness);
-      ctx.fillRect(p.x, p.y, p.size, p.size);
+      W24.drawParticle(ctx, p.x, p.y, p.size * fx.particleSize, fx.roundParticles);
     }
   }
 
   function drawScene(time) {
     sceneFrame = requestAnimationFrame(drawScene);
-    paintScene(time);
+    if (time - lastTime >= fx.frameMs - 2) paintScene(time);
   }
 
   // === Accent pointer trail & square click ripples ===
@@ -166,8 +170,8 @@
       return;
     }
 
-    points = points.filter(pt => (pt.life -= 0.055 * step) > 0);
-    ripples = ripples.filter(rp => (rp.life -= 0.055 * step) > 0);
+    points = points.filter(pt => (pt.life -= 0.055 * fx.trailFade * step) > 0);
+    ripples = ripples.filter(rp => (rp.life -= 0.055 * fx.trailFade * step) > 0);
 
     ctx.lineCap = 'round';
     for (let i = 1; i < points.length; i++) {
@@ -176,7 +180,7 @@
       const weight = i / points.length;
       for (const [width, strength] of [[10, 0.26], [3.2, 0.85]]) {
         ctx.strokeStyle = accent + alphaHex(weight * to.life * strength);
-        ctx.lineWidth = Math.max(1, weight * width);
+        ctx.lineWidth = Math.max(1, weight * width * fx.trailWidth);
         ctx.beginPath();
         ctx.moveTo(from.x, from.y);
         ctx.lineTo(to.x, to.y);
@@ -185,10 +189,10 @@
     }
 
     for (const rp of ripples) {
-      const radius = 4 + (1 - rp.life) * 46;
+      const radius = (4 + (1 - rp.life) * 46) * fx.rippleSize;
       ctx.strokeStyle = accent + alphaHex(rp.life * 0.85);
       ctx.lineWidth = 1.4;
-      ctx.strokeRect(rp.x - radius, rp.y - radius, radius * 2, radius * 2);
+      W24.drawRipple(ctx, rp.x, rp.y, radius, fx.roundRipples);
     }
 
     trailFrame = (points.length || ripples.length) ? requestAnimationFrame(drawTrail) : 0;
@@ -260,6 +264,7 @@
     const accVal = read('--w24-accent');
     const lightVal = read('--w24-light-color');
 
+    fx = W24.readEffects(cs);
     brightness = readNum(cs, '--w24-light-brightness-num', 75, 0, 150) / 75;
     speed = readNum(cs, '--w24-light-speed-num', 100, 5, 400) / 100;
     targetBeams = Math.round(readNum(cs, '--w24-beam-count', 11, 0, 24));

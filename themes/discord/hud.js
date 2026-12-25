@@ -3,6 +3,8 @@
   const root = document.documentElement;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const GRID = 48;
+  // Shapes, sizes, and pacing of the lights, trail, and ripples (settings.js).
+  let fx = W24.readEffects(getComputedStyle(root));
   let accent = '', light = '', brightness = 1, speed = 1;
   let beamCount = 11, particleCount = 32, trailLength = 26, rippling = true;
   let scheduled = false;
@@ -29,7 +31,7 @@
   let sceneFrame = 0, lastTime = 0;
   const snap = size => Math.floor(Math.random() * size / GRID) * GRID;
   function spawnBeam(anywhere) {
-    const horizontal = Math.random() > 0.45, direction = Math.random() > 0.5 ? 1 : -1;
+    const horizontal = fx.direction === 'both' ? Math.random() > 0.45 : fx.direction === 'horizontal', direction = Math.random() > 0.5 ? 1 : -1;
     const length = 90 + Math.random() * 140, span = horizontal ? innerWidth : innerHeight;
     return { horizontal, direction, length, speed: 1.6 + Math.random() * 2.4, alpha: 0.28 + Math.random() * 0.42,
       line: snap(horizontal ? innerHeight : innerWidth), head: anywhere ? Math.random() * span : direction > 0 ? 0 : span };
@@ -46,34 +48,35 @@
   }
   function drawScene(time) {
     sceneFrame = requestAnimationFrame(drawScene);
-    paint(time);
+    if (time - lastTime >= fx.frameMs - 2) paint(time);
   }
   function paint(time) {
-    const step = Math.max(0, Math.min(3, (time - lastTime) / 16.7)) * speed;
+    const step = Math.max(0, Math.min(5, (time - lastTime) / 16.7)) * speed;
     lastTime = time;
     const context = fit(scene);
     beams.forEach((beam, index) => {
       beam.head += beam.speed * beam.direction * step;
-      const tail = beam.head - beam.length * beam.direction;
+      const tail = beam.head - beam.length * fx.beamLength * beam.direction;
       const at = position => beam.horizontal ? [position, beam.line] : [beam.line, position];
       const gradient = context.createLinearGradient(...at(tail), ...at(beam.head));
       gradient.addColorStop(0, light + '00');
       gradient.addColorStop(1, light + alpha(beam.alpha * brightness));
       context.strokeStyle = gradient;
-      context.lineWidth = 1.5;
+      context.lineWidth = 1.5 * fx.beamWidth;
       context.beginPath(); context.moveTo(...at(tail)); context.lineTo(...at(beam.head)); context.stroke();
-      const [x, y] = at(beam.head);
+      const [x, y] = at(beam.head), dot = 1.5 * fx.beamWidth;
       context.fillStyle = light + alpha((beam.alpha + 0.35) * brightness);
-      context.fillRect(x - 1.5, y - 1.5, 3, 3);
+      context.fillRect(x - dot, y - dot, dot * 2, dot * 2);
       const span = beam.horizontal ? innerWidth : innerHeight;
       if (beam.direction > 0 ? tail > span : tail < 0) beams[index] = spawnBeam(false);
+      if (fx.direction !== 'both' && beam.horizontal !== (fx.direction === 'horizontal')) beams[index] = spawnBeam(true);
     });
     for (const particle of particles) {
       particle.x = (particle.x + particle.vx * step + innerWidth) % innerWidth;
       particle.y = (particle.y + particle.vy * step + innerHeight) % innerHeight;
       particle.phase += 0.025 * step;
       context.fillStyle = light + alpha((0.42 + 0.22 * Math.sin(particle.phase)) * brightness);
-      context.fillRect(particle.x, particle.y, particle.size, particle.size);
+      W24.drawParticle(context, particle.x, particle.y, particle.size * fx.particleSize, fx.roundParticles);
     }
   }
 
@@ -84,22 +87,22 @@
   let points = [], ripples = [], trailFrame = 0;
   function drawTrail() {
     const context = fit(trail);
-    points = points.filter(point => (point.life -= 0.055) > 0);
-    ripples = ripples.filter(ripple => (ripple.life -= 0.055) > 0);
+    points = points.filter(point => (point.life -= 0.055 * fx.trailFade) > 0);
+    ripples = ripples.filter(ripple => (ripple.life -= 0.055 * fx.trailFade) > 0);
     context.lineCap = 'round';
     for (let index = 1; index < points.length; index++) {
       const from = points[index - 1], to = points[index], weight = index / points.length;
       for (const [width, strength] of [[10, 0.26], [3.2, 0.85]]) {
         context.strokeStyle = accent + alpha(weight * to.life * strength);
-        context.lineWidth = Math.max(1, weight * width);
+        context.lineWidth = Math.max(1, weight * width * fx.trailWidth);
         context.beginPath(); context.moveTo(from.x, from.y); context.lineTo(to.x, to.y); context.stroke();
       }
     }
     for (const ripple of ripples) {
-      const radius = (1 - ripple.life) * 48;
+      const radius = (1 - ripple.life) * 48 * fx.rippleSize;
       context.strokeStyle = accent + alpha(ripple.life * 0.85);
       context.lineWidth = 1.4;
-      context.strokeRect(ripple.x - radius, ripple.y - radius, radius * 2, radius * 2);
+      W24.drawRipple(context, ripple.x, ripple.y, radius, fx.roundRipples);
     }
     trailFrame = points.length || ripples.length ? requestAnimationFrame(drawTrail) : 0;
   }
@@ -142,6 +145,7 @@
   }
   function restyle() {
     const computed = getComputedStyle(root), read = name => computed.getPropertyValue(name).trim();
+    fx = W24.readEffects(computed);
     const value = read('--d24-accent');
     const setting = (name, fallback, min, max) => {
       const number = parseFloat(read(name));

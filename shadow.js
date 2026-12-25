@@ -1,4 +1,4 @@
-// Open Shadow DOM stylesheet manager for General // system24.
+// Open Shadow DOM stylesheet manager for Universal // system24.
 // Uses a single shared constructed CSSStyleSheet (adoptedStyleSheets) so styling crosses
 // into web components (YouTube, Reddit, GitHub, etc.) without page CSP violations,
 // and turns off instantaneously across every shadow root when the theme is disabled.
@@ -74,9 +74,22 @@
       );
     }
 
+    if (root.hasAttribute('data-w24-media-dim') && mode !== 'filter') {
+      parts.push(':is(img, video) { filter: var(--w24-media-filter, none); transition: filter 120ms ease; }');
+      if (!root.hasAttribute('data-w24-media-hold')) parts.push(':is(img, video):hover { filter: none; }');
+    }
+    // The choices tweaks.css makes for the page itself.
+    if (root.hasAttribute('data-w24-media-radius')) parts.push(':is(video, [data-w24-photo], [data-w24-media-frame]):not(#w24-a) { border-radius: var(--w24-media-radius) !important; }');
+    const selection = root.getAttribute('data-w24-selection');
+    if (selection === 'soft') parts.push('::selection { background: color-mix(in srgb, var(--w24-accent) 32%, transparent) !important; color: inherit !important; }');
+    if (selection === 'invert') parts.push('::selection { background: #ededed !important; }');
+    if (selection === 'browser') parts.push('::selection { background: Highlight !important; color: HighlightText !important; }');
+    if (root.hasAttribute('data-w24-heading-color')) parts.push(':is(h1, h2, h3, h4, h5, h6), :is(h1, h2, h3, h4, h5, h6) :is(a, span) { color: var(--w24-heading-pick) !important; }');
+    if (root.hasAttribute('data-w24-still')) parts.push('*, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }');
+
     if (mode === 'smart') {
       parts.push(
-        'a { color: var(--w24-accent, #79c7d6); }',
+        'a { color: var(--w24-link, var(--w24-accent, #79c7d6)); }',
         ':is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="image"]), textarea, select, [role="textbox"]) { background-color: var(--w24-bg, #0c0c0c) !important; color: var(--w24-text, #cecece) !important; border-color: var(--w24-line, #323232) !important; }',
         ':is(input[type="checkbox"], input[type="radio"], input[type="range"], progress) { accent-color: var(--w24-accent, #79c7d6) !important; }',
         ':where([data-w24-fix~="page"]) { background-color: transparent !important; background-image: none !important; }',
@@ -96,7 +109,7 @@
         ':where([data-w24-fix~="text"]) { color: var(--w24-text, #cecece) !important; }',
         ':where([data-w24-fix~="bright"]) { color: var(--w24-bright, #ededed) !important; }',
         ':where([data-w24-fix~="dim"]) { color: var(--w24-dim, #969696) !important; }',
-        ':where([data-w24-fix~="link"]) { color: var(--w24-accent, #79c7d6) !important; }',
+        ':where([data-w24-fix~="link"]) { color: var(--w24-link, var(--w24-accent, #79c7d6)) !important; }',
         ':where([data-w24-fix~="fill"]) { fill: var(--w24-dim, #969696) !important; }',
         ':where([data-w24-fix~="stroke"]) { stroke: var(--w24-dim, #969696) !important; }',
         ':where([data-w24-fix~="mask"]) { background-color: var(--w24-dim, #969696) !important; }',
@@ -169,7 +182,8 @@
 
   new MutationObserver(syncCss).observe(root, {
     attributes: true,
-    attributeFilter: ['data-w24', 'data-w24-mode', 'data-w24-mono', 'data-w24-square', 'data-w24-style', 'data-w24-link-glow', 'data-w24-media-glow', 'data-w24-media-border']
+    attributeFilter: ['data-w24', 'data-w24-mode', 'data-w24-mono', 'data-w24-square', 'data-w24-style', 'data-w24-link-glow', 'data-w24-media-glow', 'data-w24-media-border',
+      'data-w24-media-dim', 'data-w24-media-hold', 'data-w24-media-radius', 'data-w24-selection', 'data-w24-heading-color', 'data-w24-still']
   });
 
   syncCss();

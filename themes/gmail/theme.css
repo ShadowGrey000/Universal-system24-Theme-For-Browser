@@ -144,10 +144,10 @@ html[data-g24] body .bkK > .nH {
   --mark: linear-gradient(var(--w24-mark-color, var(--g24-accent)) 0 0);
   --edge: linear-gradient(var(--g24-line), var(--g24-line));
   background:
-    var(--mark) left top / 14px 2px no-repeat,
-    var(--mark) left top / 2px 14px no-repeat,
-    var(--mark) right bottom / 14px 2px no-repeat,
-    var(--mark) right bottom / 2px 14px no-repeat,
+    var(--mark) left top / var(--w24-bracket, 14px) var(--w24-bracket-w, 2px) no-repeat,
+    var(--mark) left top / var(--w24-bracket-w, 2px) var(--w24-bracket, 14px) no-repeat,
+    var(--mark) right bottom / var(--w24-bracket, 14px) var(--w24-bracket-w, 2px) no-repeat,
+    var(--mark) right bottom / var(--w24-bracket-w, 2px) var(--w24-bracket, 14px) no-repeat,
     var(--edge) left top / 100% var(--w24-border-width, 1px) no-repeat,
     var(--edge) left top / var(--w24-border-width, 1px) 100% no-repeat,
     var(--edge) right bottom / 100% var(--w24-border-width, 1px) no-repeat,
@@ -168,8 +168,8 @@ html[data-g24] body :is(.T-I-ax7, .T-I-JW, .T-I-KO) { background-color: transpar
 /* Category tabs read as [BADGES]. */
 html[data-g24] body .aKh { border-bottom: var(--w24-border-width, 1px) solid var(--g24-line) !important; }
 html[data-g24] body .aAy .aKz { color: var(--g24-dim) !important; font-size: calc(12px * var(--w24-font-scale-num, 1)) !important; font-weight: 600 !important; text-transform: uppercase; }
-html[data-g24] body .aAy .aKz::before { content: "["; color: var(--g24-accent); }
-html[data-g24] body .aAy .aKz::after { content: "]"; color: var(--g24-accent); }
+html[data-g24][data-w24-app-tab-brackets] body .aAy .aKz::before { content: "["; color: var(--g24-accent); }
+html[data-g24][data-w24-app-tab-brackets] body .aAy .aKz::after { content: "]"; color: var(--g24-accent); }
 html[data-g24] body .aRz:hover { background-color: var(--g24-panel) !important; }
 html[data-g24] body .aAy[aria-selected="true"] { background-color: var(--g24-accent-soft) !important; }
 html[data-g24] body .aAy[aria-selected="true"] .aKz { color: var(--g24-accent) !important; }
@@ -186,10 +186,10 @@ html[data-g24] body tr.zA :is(.yX, .yW, .y6, .bog, .bqe) { color: #a9a9a9 !impor
 html[data-g24] body tr.zA :is(.y2, .Zt) { color: #7c7c7c !important; font-size: calc(13px * var(--w24-font-scale-num, 1)) !important; }
 html[data-g24] body tr.zA .xW { color: var(--g24-dim) !important; }
 html[data-g24] body tr.zA .xW span { font-size: calc(11.5px * var(--w24-font-scale-num, 1)) !important; }
-html[data-g24] body tr.zA.zE { background-color: rgb(255 255 255 / .05) !important; box-shadow: inset 2px 0 0 var(--g24-accent), inset 0 -1px 0 #242424 !important; }
+html[data-g24] body tr.zA.zE { background-color: rgb(255 255 255 / .05) !important; box-shadow: inset var(--g24-unread-bar, 2px) 0 0 var(--g24-accent), inset 0 -1px 0 #242424 !important; }
 html[data-g24] body tr.zA.zE :is(.yX, .yW, .y6, .bog, .bqe) { color: var(--g24-bright) !important; }
 html[data-g24] body tr.zA.zE .xW span { color: var(--g24-accent) !important; }
-html[data-g24] body tr.zA:hover { background-color: var(--g24-accent-soft) !important; box-shadow: inset 2px 0 0 var(--g24-accent), inset 0 0 0 1px var(--g24-line) !important; }
+html[data-g24] body tr.zA:hover { background-color: var(--g24-accent-soft) !important; box-shadow: inset var(--g24-unread-bar, 2px) 0 0 var(--g24-accent), inset 0 0 0 1px var(--g24-line) !important; }
 html[data-g24] body tr.zA.x7 { background-color: color-mix(in srgb, var(--g24-accent) 20%, var(--g24-bg)) !important; box-shadow: inset 3px 0 0 var(--g24-accent), inset 0 -1px 0 #242424 !important; }
 html[data-g24] body tr.zA:is(.x7, :hover) :is(.y2, .Zt) { color: #a9a9a9 !important; }
 html[data-g24] body tr.zA .boq { color: #ff8080 !important; }
@@ -200,8 +200,8 @@ html[data-g24] body :is(.TC, .TD, .ya, .aRs, .aRv) { background-color: transpare
 html[data-g24] body :is(.md, .ma, .mb, .l6, .l8, .l9, .aiD) { color: var(--g24-dim) !important; }
 
 /* Open conversation. */
-html[data-g24] body .hP { color: var(--g24-bright) !important; font-size: calc(20px * var(--w24-font-scale-num, 1)) !important; font-weight: 600 !important; }
-html[data-g24] body .hP::after {
+html[data-g24] body .hP { color: var(--g24-bright) !important; font-size: calc(var(--g24-subject-size, 20px) * var(--w24-font-scale-num, 1)) !important; font-weight: 600 !important; }
+html[data-g24][data-w24-app-title-cursor] body .hP::after {
   content: "";
   display: inline-block;
   width: .55em;
