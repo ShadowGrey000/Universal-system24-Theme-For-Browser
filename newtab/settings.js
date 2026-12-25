@@ -494,7 +494,7 @@ function themeSection() {
     title('Apply to Chrome'),
     note('Chrome does not let a page recolor the browser directly, so changes take two steps.'),
     h('ol', {},
-      h('li', {}, "Save into the project's ", h('code', {}, 'theme'), ' folder.', button('Save to theme folder', save, 'main')),
+      h('li', {}, 'Save into the ', h('code', {}, 'theme'), " folder inside this extension's folder.", button('Save to theme folder', save, 'main')),
       h('li', {}, 'On the extensions page, choose "Load unpacked" and pick the ', h('code', {}, 'theme'), ' folder again.', button('Open extensions page', () => chrome.tabs.create({ url: 'chrome://extensions' })))),
   ]
 }

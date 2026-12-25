@@ -1,0 +1,49 @@
+/* The settings each dedicated theme has for itself (appFields in settings.js). themes/bridge.js puts
+   data-w24-app-<name> on <html> for the switches and lists; sizes are CSS properties the themes read. */
+
+/* === Discord === */
+html[data-d24][data-w24-app-small-user-panel] body { --d24-small-user-panel: on; }
+html[data-d24][data-w24-app-ascii-titles] body { --d24-ascii-titles: on; }
+html[data-d24][data-w24-app-round-avatars] body { --d24-round-pfp: on; }
+html[data-d24][data-w24-app-hide-decorations] body { --d24-remove-pfp-decor: on; }
+html[data-d24][data-w24-app-loader="system24"] body { --d24-ascii-loader: system24; }
+html[data-d24][data-w24-app-loader="cats"] body { --d24-ascii-loader: cats; }
+html[data-d24][data-w24-app-top-title="left"] body { --d24-top-bar-title-position: left; }
+html[data-d24][data-w24-app-top-title="hide"] body { --d24-top-bar-title-position: hide; }
+html[data-d24][style*="--d24-server-icon"] body,
+html[data-d24][style*="--d24-server-icon"] body .base_pog62O { --guildbar-avatar-size: var(--d24-server-icon) !important; }
+html[data-d24][style*="--d24-message-gap"] body [class*="groupStart_"] { --custom-group-spacing-start: var(--d24-message-gap) !important; }
+html[data-d24][data-w24-app-hide-members] .content_z_gUBg > .membersWrap_86es0b,
+html[data-d24][data-w24-app-hide-active-now] .nowPlayingColumn_zrUwGA,
+html[data-d24][data-w24-app-hide-typing] .typing_U9Tvvz,
+html[data-d24][data-w24-app-hide-shops] .sidebarList_pog62O :is(li, [role="listitem"]):has(a:is([href="/store"], [href="/shop"], [href="/quest-home"])) { display: none !important; }
+
+/* === Gmail === */
+html[data-g24][data-w24-app-hide-snippets] body tr.zA .y2,
+html[data-g24][data-w24-app-hide-chips] body tr.zA :is(.brd, .brc),
+html[data-g24][data-w24-app-hide-tabs] body .aKh,
+html[data-g24][data-w24-app-hide-side-panel] body .bAw,
+html[data-g24][data-w24-app-hide-footer] body .l2 { display: none !important; }
+html[data-g24][style*="--g24-row-padding"] body tr.zA > td { padding-block: var(--g24-row-padding) !important; }
+html[data-g24][style*="--g24-read-opacity"] body tr.zA:not(.zE, .x7, :hover) { opacity: var(--g24-read-opacity) !important; }
+html[data-g24][data-w24-app-stripes] body tr.zA:not(.zE, .x7, :hover):nth-child(even) { background-color: rgb(255 255 255 / .025) !important; }
+
+/* === Keep === */
+html[data-k24][data-w24-app-title-align="top"] { --k24-title-place: start; }
+html[data-k24][data-w24-app-title-align="left"] { --k24-title-align: start; }
+html[data-k24]:not([data-w24-app-untitled-mark]) { --k24-untitled: ""; }
+
+/* === Spotify === */
+html[data-s24][data-w24-app-round-play] :is(button[data-testid="control-button-playpause"], button[data-testid="play-button"], [data-testid="play-button"] button):is(button, #s24-round),
+html[data-s24][data-w24-app-round-play] body :is(button[data-testid="control-button-playpause"], button[data-testid="play-button"], [data-testid="play-button"] button) > span:is(span, #s24-round) { border-radius: 50% !important; }
+html[data-s24][data-w24-app-round-artists] body :is([data-encore-id="card"], [data-testid="card"]) a[href^="/artist/"] :is(img, div):is(img, div, #s24-round),
+html[data-s24][data-w24-app-round-artists] body :is([aria-labelledby*="artist" i], [data-testid*="artist" i]) [data-testid="card-image"]:is(img, #s24-round) { border-radius: 50% !important; }
+html[data-s24][data-w24-app-hide-install] a:is([href="/download"], [href*="spotify.com/download"]),
+html[data-s24][data-w24-app-hide-footer] #main-view .main-view-container [data-testid="footer"],
+html[data-s24][data-w24-app-hide-footer] #main-view .main-view-container footer { display: none !important; }
+html[data-s24][style*="--s24-progress-height"] [data-testid="progress-bar"] { --progress-bar-height: var(--s24-progress-height) !important; }
+html[data-s24][style*="--s24-lyrics-size"] [data-testid="fullscreen-lyric"] { zoom: var(--s24-lyrics-size); }
+
+/* === YouTube Music === */
+html[data-m24][data-w24-app-hide-chips] body ytmusic-browse-response ytmusic-chip-cloud-renderer { display: none !important; }
+html[data-m24][data-w24-app-round-artists] body ytmusic-two-row-item-renderer[has-circle-cropped-thumbnail] :is(a.image-wrapper, ytmusic-thumbnail-renderer, yt-img-shadow, img):is(a, img, ytmusic-thumbnail-renderer, yt-img-shadow, #m24-round) { border-radius: 50% !important; }

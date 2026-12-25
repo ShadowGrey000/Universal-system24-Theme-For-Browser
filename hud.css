@@ -1,4 +1,4 @@
-/* General // system24 — HUD layer: lit grid wallpaper, drifting accent glows,
+/* Universal // system24 — HUD layer: lit grid wallpaper, drifting accent glows,
    translucent corner-bracketed panels, and CSP-safe SVG pointer + trail.
    Active only when data-w24-style="hud" is set on <html>. */
 
@@ -49,15 +49,15 @@ html[data-w24][data-w24-style="hud"][data-w24-mode="smart"]:not([data-w24-frame]
   inset: 0;
   opacity: var(--w24-grid-opacity, 1);
   background:
-    radial-gradient(circle at center, rgb(12 12 12 / .08), rgb(12 12 12 / .62)),
-    repeating-linear-gradient(0deg, rgb(255 255 255 / .015) 0 1px, transparent 1px 3px),
+    radial-gradient(circle at center, rgb(12 12 12 / calc(.08 * var(--w24-vignette, 1))), rgb(12 12 12 / calc(.62 * var(--w24-vignette, 1)))),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / calc(.015 * var(--w24-scanlines, 1))) 0 1px, transparent 1px 3px),
     var(--w24-wallpaper) center / cover,
     transparent;
 }
 html[data-w24][data-w24-accent="custom"] [data-w24-backdrop] [data-w24-grid] {
   background:
-    radial-gradient(circle at center, rgb(12 12 12 / .08), rgb(12 12 12 / .62)),
-    repeating-linear-gradient(0deg, rgb(255 255 255 / .015) 0 1px, transparent 1px 3px),
+    radial-gradient(circle at center, rgb(12 12 12 / calc(.08 * var(--w24-vignette, 1))), rgb(12 12 12 / calc(.62 * var(--w24-vignette, 1)))),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / calc(.015 * var(--w24-scanlines, 1))) 0 1px, transparent 1px 3px),
     linear-gradient(var(--w24-accent) 0 0),
     var(--w24-wallpaper) center / cover,
     transparent;
@@ -70,7 +70,7 @@ html[data-w24][data-w24-accent="custom"] [data-w24-backdrop] [data-w24-grid] {
   width: 60vw;
   aspect-ratio: 1;
   background: radial-gradient(circle, var(--w24-light-color, var(--w24-accent)), transparent 68%);
-  opacity: calc(0.16 * var(--w24-light-brightness-num, 75) / 75);
+  opacity: calc(0.16 * var(--w24-light-brightness-num, 75) / 75 * var(--w24-ambient, 1));
 }
 [data-w24-backdrop]::before { top: -15%; left: -8%; }
 [data-w24-backdrop]::after { bottom: -25%; right: -10%; }
@@ -106,10 +106,10 @@ html[data-w24][data-w24-style="hud"][data-w24-mode="smart"][data-w24-brackets] b
   --w24-edge: linear-gradient(var(--w24-line), var(--w24-line));
   --w24-ew: var(--w24-border-width, 1px);
   background:
-    var(--w24-mark) left top / 14px 2px no-repeat,
-    var(--w24-mark) left top / 2px 14px no-repeat,
-    var(--w24-mark) right bottom / 14px 2px no-repeat,
-    var(--w24-mark) right bottom / 2px 14px no-repeat,
+    var(--w24-mark) left top / var(--w24-bracket, 14px) var(--w24-bracket-w, 2px) no-repeat,
+    var(--w24-mark) left top / var(--w24-bracket-w, 2px) var(--w24-bracket, 14px) no-repeat,
+    var(--w24-mark) right bottom / var(--w24-bracket, 14px) var(--w24-bracket-w, 2px) no-repeat,
+    var(--w24-mark) right bottom / var(--w24-bracket-w, 2px) var(--w24-bracket, 14px) no-repeat,
     var(--w24-edge) left top / 100% var(--w24-ew) no-repeat,
     var(--w24-edge) left top / var(--w24-ew) 100% no-repeat,
     var(--w24-edge) right bottom / 100% var(--w24-ew) no-repeat,

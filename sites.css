@@ -1,4 +1,4 @@
-/* General // system24 — Optional built-in polish profiles for heavy daily sites.
+/* Universal // system24 — Optional built-in polish profiles for heavy daily sites.
    Gated by html[data-w24][data-w24-mode="smart"][data-w24-site="..."] so users can turn
    Site Profiles off in the popup anytime. */
 
@@ -204,7 +204,7 @@ html[data-w24][data-w24-mode="smart"][data-w24-site="stack"] body {
   --fc-dark: var(--w24-bright) !important;
   --fc-medium: var(--w24-text) !important;
   --fc-light: var(--w24-dim) !important;
-  --theme-link-color: var(--w24-accent) !important;
+  --theme-link-color: var(--w24-link, var(--w24-accent)) !important;
 }
 html[data-w24][data-w24-mode="smart"][data-w24-site="stack"] body .s-tag {
   background-color: var(--w24-accent-soft) !important;

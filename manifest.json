@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "General // system24",
-  "version": "1.6.0",
+  "name": "Universal // system24",
+  "version": "1.7.0",
   "minimum_chrome_version": "120",
   "description": "All-in-one system24 terminal & HUD suite: universal website theme, system24 New Tab page, plus built-in Discord, Gmail, Keep, Spotify, and YouTube Music themes.",
   "permissions": [
@@ -27,37 +27,37 @@
     {
       "matches": ["http://*/*", "https://*/*"],
       "all_frames": true,
-      "css": ["theme.css", "hud.css", "sites.css"],
+      "css": ["theme.css", "hud.css", "sites.css", "tweaks.css"],
       "js": ["settings.js", "prefs.js", "shadow.js", "surfaces.js", "hud.js"],
       "run_at": "document_start"
     },
     {
       "matches": ["https://discord.com/*"],
-      "css": ["themes/discord/base.css", "themes/discord/horizontal.css", "themes/discord/theme.css", "themes/discord/hud.css", "themes/bridge.css"],
+      "css": ["themes/discord/base.css", "themes/discord/horizontal.css", "themes/discord/theme.css", "themes/discord/hud.css", "themes/bridge.css", "themes/options.css"],
       "js": ["settings.js", "themes/bridge.js", "themes/discord/nav.js", "themes/discord/hud.js"],
       "run_at": "document_start"
     },
     {
       "matches": ["https://mail.google.com/mail/*"],
-      "css": ["themes/gmail/theme.css", "themes/gmail/mail.css", "themes/gmail/hud.css", "themes/bridge.css"],
+      "css": ["themes/gmail/theme.css", "themes/gmail/mail.css", "themes/gmail/hud.css", "themes/bridge.css", "themes/options.css"],
       "js": ["settings.js", "themes/bridge.js", "themes/gmail/surfaces.js", "themes/gmail/hud.js"],
       "run_at": "document_start"
     },
     {
       "matches": ["https://keep.google.com/*"],
-      "css": ["themes/keep/theme.css", "themes/keep/hud.css", "themes/keep/titles.css", "themes/bridge.css"],
+      "css": ["themes/keep/theme.css", "themes/keep/hud.css", "themes/keep/titles.css", "themes/bridge.css", "themes/options.css"],
       "js": ["settings.js", "themes/bridge.js", "themes/keep/titlebar.js", "themes/keep/theme.js", "themes/keep/hud.js"],
       "run_at": "document_start"
     },
     {
       "matches": ["https://open.spotify.com/*"],
-      "css": ["themes/spotify/theme.css", "themes/spotify/hud.css", "themes/bridge.css"],
+      "css": ["themes/spotify/theme.css", "themes/spotify/hud.css", "themes/bridge.css", "themes/options.css"],
       "js": ["settings.js", "themes/bridge.js", "themes/spotify/theme.js", "themes/spotify/hud.js"],
       "run_at": "document_start"
     },
     {
       "matches": ["https://music.youtube.com/*"],
-      "css": ["themes/ytmusic/theme.css", "themes/bridge.css"],
+      "css": ["themes/ytmusic/theme.css", "themes/bridge.css", "themes/options.css"],
       "js": ["settings.js", "themes/bridge.js", "themes/ytmusic/media.js", "themes/ytmusic/hud.js"],
       "run_at": "document_start"
     }
@@ -70,7 +70,7 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "General // system24",
+    "default_title": "Universal // system24",
     "default_icon": {
       "16": "icons/icon16.png",
       "48": "icons/icon48.png",

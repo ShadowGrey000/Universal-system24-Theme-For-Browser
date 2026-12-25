@@ -1,17 +1,15 @@
-// Popup controller for General // system24.
-// Separates controls into two distinct main sections:
-//   1. General Websites (default theme for all uncustomized domains)
-//   2. This Site (full per-site theme activated by checking "Custom theme for this site",
-//      plus dedicated app controls when visiting Discord, Gmail, Keep, Spotify, or YT Music)
+// Settings of Universal // system24, as the toolbar popup and as a full page (popup.html?tab=<id>).
+// Universal Websites is the theme of every site without its own; This Site is the current tab's.
+// The controls are built from controls.js (names and order) and settings.js (ranges and defaults).
 (() => {
   'use strict';
 
   const $ = id => document.getElementById(id);
-  const statusEl = $('status');
+  const { labels, sections, hudOnly, needs, offWhenSaving, presetKeeps, presets, apps } = W24Controls;
+  const isPage = new URLSearchParams(location.search).has('tab');
+  const swatchColors = { ...W24.swatches, blue: '#6aa8ff', pink: '#ff6ac1', lime: '#b6e354', orange: '#ff7a3d', white: '#e4e4e4' };
   $('version').textContent = 'v' + chrome.runtime.getManifest().version;
-
-  const rangeKeys = Object.keys(W24.ranges);
-  const boolKeys = W24.themeBoolKeys;
+  document.documentElement.classList.toggle('page', isPage);
 
   let settings = W24.defaults;
   let activeTab = null;
@@ -19,859 +17,676 @@
   let activeSupported = false;
   let activeIsNewTab = false;
   let activeHasSibling = false;
-  let activePanel = 'general'; // 'general' | 'site'
+  let activePanel = 'universal'; // 'universal' | 'site'
+  const activeSection = { universal: 'look', site: 'look' };
 
-  function setStatus(message) {
-    statusEl.textContent = message;
+  const setStatus = message => { $('status').textContent = message; $('status').title = message; };
+  const siteState = () => (activeSupported && activeHost ? W24.resolve(settings, activeHost, { hasSibling: activeHasSibling }) : null);
+
+  function make(tag, props, ...children) {
+    const node = document.createElement(tag);
+    for (const [name, value] of Object.entries(props || {})) {
+      if (name === 'class') node.className = value;
+      else if (name === 'data') Object.assign(node.dataset, value);
+      else if (name in node) node[name] = value;
+      else node.setAttribute(name, value);
+    }
+    node.append(...children);
+    return node;
   }
 
-  function currentSiteState() {
-    if (!activeSupported || !activeHost) return null;
-    return W24.resolve(settings, activeHost, { hasSibling: activeHasSibling });
+  // === One control per setting ===
+
+  function kindOf(name, spec) {
+    if (name === 'customFont') return 'text';
+    if (Object.hasOwn(W24.colors, name)) return 'color';
+    if (typeof spec === 'boolean' || typeof spec.value === 'boolean') return 'bool';
+    return spec.options ? 'choice' : 'range';
   }
 
-  // Mounts the shared <template id="themeEditorTpl"> into a scoped container with unique IDs.
-  function mountEditor(mountEl, scope) {
-    const tpl = $('themeEditorTpl');
-    const frag = tpl.content.cloneNode(true);
-    const rootEl = frag.querySelector('.editor-root');
-    rootEl.dataset.scope = scope;
+  // Returns { node, show(value, base, enabled) }; `change` gets each new value.
+  function buildControl(id, name, spec, [title, hint], change) {
+    const kind = kindOf(name, spec);
+    const reset = make('button', { type: 'button', class: 'reset', title: `Undo the change to ${title}`, 'aria-label': `Undo the change to ${title}`, hidden: true }, '↺');
+    const text = make('label', { class: 'label', htmlFor: id }, title, ...(hint ? [make('small', {}, hint)] : []));
+    const node = make('div', { class: 'row', data: { search: '', kind, field: name } }, text);
+    let base;
+    reset.addEventListener('click', () => change(base));
+    const finish = (inputs, set) => ({
+      node,
+      name,
+      show(value, baseValue, enabled) {
+        base = baseValue;
+        set(value, enabled);
+        for (const input of inputs) input.disabled = !enabled;
+        reset.hidden = !enabled || value === baseValue;
+        node.classList.toggle('off', !enabled);
+      }
+    });
 
-    const fields = {};
-    const nums = {};
-    const colors = {};
-    const swatches = [...frag.querySelectorAll('.swatch')];
-    const hudOnly = [...frag.querySelectorAll('[data-hud-only="true"]')];
-    const universalOnly = [...frag.querySelectorAll('[data-universal-only="true"]')];
-    const customFontWrap = frag.querySelector('[data-custom-font-wrap="true"]');
-    const mediaGlowWrap = frag.querySelector('[data-media-glow-wrap="true"]');
+    if (kind === 'bool') {
+      const box = make('input', { id, type: 'checkbox' });
+      box.addEventListener('change', () => change(box.checked));
+      node.append(reset, box);
+      return finish([box], value => { box.checked = value; });
+    }
+    if (kind === 'choice') {
+      // JavaScript lists number-like keys first, so the default goes to the top by hand.
+      const keys = Object.keys(spec.options);
+      if (keys.some(key => /^\d/.test(key))) keys.sort((a, b) => (b === spec.value) - (a === spec.value) || a - b);
+      const select = make('select', { id }, ...keys.map(key => make('option', { value: key }, spec.options[key])));
+      select.addEventListener('change', () => change(select.value));
+      node.append(reset, select);
+      return finish([select], value => { select.value = value; });
+    }
+    if (kind === 'text') {
+      const input = make('input', { id, type: 'text', class: 'text-input', maxLength: 80, placeholder: 'e.g. Hack, Iosevka, Inter', spellcheck: false });
+      input.addEventListener('input', () => change(input.value));
+      node.append(reset, input);
+      return finish([input], value => { if (document.activeElement !== input) input.value = value; });
+    }
+    if (kind === 'color') {
+      const select = make('select', { id },
+        ...(spec.value === '' ? [make('option', { value: '' }, name === 'lightColor' ? 'Accent' : 'Default')] : []),
+        ...W24.accents.map(accent => make('option', { value: accent }, accent[0].toUpperCase() + accent.slice(1))),
+        make('option', { value: 'custom' }, 'Custom'));
+      const picker = make('input', { type: 'color', 'aria-label': `Pick a custom color: ${title}`, title: 'Pick a custom color' });
+      select.addEventListener('change', () => change(select.value === 'custom' ? picker.value : select.value));
+      picker.addEventListener('input', () => change(picker.value));
+      node.append(reset, make('span', { class: 'color-group' }, select, picker));
+      const dots = [];
+      if (name === 'accent') {
+        node.classList.add('wide');
+        for (const [dotName, color] of Object.entries(swatchColors)) {
+          const dot = make('button', { type: 'button', class: 'swatch', title: dotName, 'aria-label': dotName, data: { swatch: dotName } });
+          dot.style.setProperty('--swatch-color', color);
+          dot.addEventListener('click', () => change(W24.accents.includes(dotName) ? dotName : color));
+          dots.push(dot);
+        }
+        text.after(make('span', { class: 'swatch-bar' }, ...dots));
+      }
+      return finish([select, picker, ...dots], value => {
+        select.value = W24.isHex(value) ? 'custom' : value;
+        if (value) picker.value = W24.hex(value);
+        picker.dataset.empty = String(!value);
+        for (const dot of dots) dot.dataset.active = String(value === dot.dataset.swatch || value === swatchColors[dot.dataset.swatch]);
+      });
+    }
 
-    for (const el of frag.querySelectorAll('[data-field]')) {
-      const name = el.dataset.field;
-      el.id = `${scope}-${name}`;
-      fields[name] = el;
-    }
-    for (const el of frag.querySelectorAll('[data-field-label]')) {
-      el.htmlFor = `${scope}-${el.dataset.fieldLabel}`;
-    }
-    for (const el of frag.querySelectorAll('[data-field-num]')) {
-      const name = el.dataset.fieldNum;
-      el.id = `${scope}-${name}Num`;
-      nums[name] = el;
-    }
-    for (const el of frag.querySelectorAll('[data-field-color]')) {
-      const name = el.dataset.fieldColor;
-      el.id = `${scope}-${name}Color`;
-      colors[name] = el;
-    }
-
-    mountEl.append(frag);
-    return { scope, rootEl, fields, nums, colors, swatches, hudOnly, universalOnly, customFontWrap, mediaGlowWrap };
+    const slider = make('input', { id, type: 'range', min: spec.min, max: spec.max, step: 1 });
+    const number = make('input', { type: 'number', class: 'num-input', min: spec.min, max: spec.max, step: 1, 'aria-label': `${title}, exact value` });
+    const clamp = raw => Math.max(spec.min, Math.min(spec.max, Math.round(raw)));
+    slider.addEventListener('input', () => { number.value = slider.value; change(Number(slider.value)); });
+    // While typing only a number inside the range counts; leaving the field corrects the rest.
+    number.addEventListener('input', () => {
+      const raw = Number(number.value);
+      if (number.value !== '' && raw >= spec.min && raw <= spec.max) change(clamp(raw));
+    });
+    number.addEventListener('change', () => {
+      const value = number.value !== '' && Number.isFinite(Number(number.value)) ? clamp(Number(number.value)) : Number(slider.value);
+      number.value = String(value);
+      change(value);
+    });
+    node.classList.add('slider-row');
+    node.append(reset, make('span', { class: 'num-wrap' }, number, ...(spec.unit ? [make('span', { class: 'unit' }, spec.unit)] : [])), slider);
+    return finish([slider, number], value => {
+      slider.value = String(value);
+      if (document.activeElement !== number) number.value = String(value);
+    });
   }
 
-  const generalEditor = mountEditor($('generalEditorMount'), 'general');
-  const siteEditor = mountEditor($('siteEditorMount'), 'site');
+  function buildSection(id, title, controls, extra) {
+    const undo = make('button', { type: 'button', class: 'btn-ghost btn-mini' }, 'Reset section');
+    const node = make('section', { class: 'group', data: { section: id, title } },
+      make('div', { class: 'group-head' }, make('h2', {}, title), undo),
+      ...(extra ? [extra] : []),
+      make('div', { class: 'grid' }, ...controls.map(control => control.node)));
+    return { id, title, node, controls, undo };
+  }
 
-  function switchPanel(nextPanel) {
-    activePanel = nextPanel === 'site' ? 'site' : 'general';
+  // === The theme editor, once for Universal Websites and once for This Site ===
+
+  function mountEditor(mount, scope) {
+    const built = sections.map(section => {
+      const controls = section.items.map(name => buildControl(`${scope}-${name}`, name, W24.themeFields[name] || { value: '' }, labels[name], value => {
+        const patch = name === 'customFont' ? { fontPreset: 'custom', customFont: value } : { [name]: value };
+        applyThemePatch(scope, patch, `${labels[name][0]} saved${scope === 'site' ? ' for ' + activeHost : ''}.`);
+      }));
+      let looks;
+      if (section.id === 'look') {
+        looks = make('div', { class: 'presets', data: { search: '' } }, make('span', { class: 'label' }, 'Presets', make('small', {}, 'Start from a look, then change what you like. Your accent and font stay.')),
+          make('div', { class: 'buttons' }, ...Object.entries(presets).map(([name, patch]) => {
+            const button = make('button', { type: 'button', class: 'btn-ghost', data: { preset: name } }, name === 'oled' ? 'OLED' : name === 'system24' ? 'system24' : name[0].toUpperCase() + name.slice(1));
+            button.addEventListener('click', () => {
+              const start = Object.fromEntries(W24.themeKeys.filter(key => !presetKeeps.includes(key)).map(key => [key, W24.defaults[key]]));
+              applyThemePatch(scope, { ...start, ...patch }, `${button.textContent} preset applied.`);
+            });
+            return button;
+          })));
+      }
+      const out = buildSection(section.id, section.title, controls, looks);
+      out.hud = Boolean(section.hud);
+      out.presets = looks ? [...looks.querySelectorAll('button')] : [];
+      out.undo.addEventListener('click', () => {
+        const base = baseFor(scope);
+        applyThemePatch(scope, Object.fromEntries(section.items.map(name => [name, base[name]])), `${section.title} reset.`);
+      });
+      mount.append(out.node);
+      return out;
+    });
+    return { scope, sections: built };
+  }
+
+  // What a reset goes back to: the defaults, or for one site the Universal theme.
+  const baseFor = scope => (scope === 'site' ? W24.extractTheme(settings) : W24.defaults);
+
+  function renderEditor(editor, theme, editable, app) {
+    const isHud = theme.style === 'hud';
+    const base = baseFor(editor.scope);
+    const works = name => (!needs[name] || (Boolean(theme[needs[name]]) && works(needs[name]))) && !(theme.saveResources && offWhenSaving.includes(name));
+    for (const section of editor.sections) {
+      let any = false;
+      for (const control of section.controls) {
+        const name = control.name;
+        const usable = W24.supports(name, app) && (isHud || (!section.hud && !hudOnly.includes(name))) && (name !== 'customFont' || theme.fontPreset === 'custom');
+        control.node.dataset.unused = usable ? '' : 'true';
+        any ||= usable;
+        control.show(theme[name], base[name], editable && works(name));
+      }
+      section.undo.disabled = !editable;
+      for (const button of section.presets) button.disabled = !editable;
+      section.node.dataset.unused = any ? '' : 'true';
+    }
+  }
+
+  // === The dedicated themes' own settings ===
+
+  function mountApps(mount, scope) {
+    return Object.entries(W24.appFields).map(([app, fields]) => {
+      const title = W24.bundledAppLabels[app].replace(' // system24', '');
+      const set = (name, value) => save({ ...settings, appOptions: { ...settings.appOptions, [app]: { ...settings.appOptions[app], [name]: value } } }, `${title}: ${apps[app][name][0]} saved.`);
+      const controls = Object.keys(apps[app]).map(name => buildControl(`${scope}-app-${app}-${name}`, name, fields[name], apps[app][name], value => set(name, value)));
+      let extra;
+      if (app === 'ytmusic' && scope === 'site') {
+        const toggle = make('button', { type: 'button', class: 'btn-accent', id: 'app-ytmusic-toggleMedia' }, 'Switch the media-only view');
+        toggle.addEventListener('click', toggleMediaView);
+        extra = make('div', { class: 'buttons section-extra' }, toggle);
+      }
+      const out = buildSection('app-' + app, title, controls, extra);
+      out.app = app;
+      out.undo.addEventListener('click', () => save({ ...settings, appOptions: { ...settings.appOptions, [app]: W24.appDefaults[app] } }, `${title} settings reset.`));
+      mount.append(out.node);
+      return out;
+    });
+  }
+
+  async function toggleMediaView() {
+    if (!activeTab) return;
+    try {
+      const res = await chrome.tabs.sendMessage(activeTab.id, { action: 'm24-toggle-media' });
+      setStatus((res && res.message) || 'Switched the media-only view.');
+    } catch {
+      setStatus('Refresh the YouTube Music tab once to use the media-only view.');
+    }
+  }
+
+  function renderApps(list, enabled) {
+    for (const section of list) {
+      for (const control of section.controls) control.show(settings.appOptions[section.app][control.name], W24.appDefaults[section.app][control.name], enabled);
+      section.undo.disabled = !enabled;
+    }
+  }
+
+  const editors = { universal: mountEditor($('universalEditorMount'), 'universal'), site: mountEditor($('siteEditorMount'), 'site') };
+  const appSections = { universal: mountApps($('universalApps'), 'universal'), site: mountApps($('siteApps'), 'site') };
+
+  // === Section list and search ===
+
+  const panelOf = scope => $(scope === 'site' ? 'panelSite' : 'panelUniversal');
+
+  function showSections() {
+    const panel = panelOf(activePanel);
+    const query = $('search').value.trim().toLowerCase();
+    const groups = [...panel.querySelectorAll('.group')];
+    const usable = groups.filter(group => group.dataset.unused !== 'true');
+    if (!usable.some(group => group.dataset.section === activeSection[activePanel])) activeSection[activePanel] = usable[0] ? usable[0].dataset.section : '';
+
+    let found = false;
+    for (const group of groups) {
+      const inTitle = group.dataset.title.toLowerCase().includes(query);
+      let any = false;
+      for (const item of group.querySelectorAll('[data-search]')) {
+        const match = !query || inTitle || item.textContent.toLowerCase().includes(query);
+        item.hidden = item.dataset.unused === 'true' || !match;
+        any ||= !item.hidden;
+      }
+      group.hidden = !usable.includes(group) || (query ? !any && !inTitle : group.dataset.section !== activeSection[activePanel]);
+      found ||= !group.hidden;
+    }
+    $('noResults').hidden = !query || found;
+    document.body.classList.toggle('searching', Boolean(query));
+
+    const nav = $('sectionNav');
+    const wanted = usable.map(group => group.dataset.section).join();
+    if (nav.dataset.shown !== activePanel + wanted) {
+      nav.dataset.shown = activePanel + wanted;
+      nav.replaceChildren(...usable.map(group => {
+        const button = make('button', { type: 'button', class: 'nav-item', data: { target: group.dataset.section } }, group.dataset.title);
+        button.addEventListener('click', () => openSection(button.dataset.target));
+        return button;
+      }));
+      const firstApp = nav.querySelector('[data-target^="app-"]');
+      if (firstApp) firstApp.before(make('span', { class: 'nav-title' }, activePanel === 'site' ? 'Dedicated theme' : 'Dedicated themes'));
+      const after = [...nav.querySelectorAll('[data-target^="app-"]')].at(-1);
+      if (after && after.nextSibling) after.after(make('span', { class: 'nav-title' }, activePanel === 'site' ? 'Theme' : 'Extension'));
+    }
+    for (const item of nav.querySelectorAll('.nav-item')) {
+      if (!query && item.dataset.target === activeSection[activePanel]) item.setAttribute('aria-current', 'true');
+      else item.removeAttribute('aria-current');
+    }
+  }
+
+  function openSection(id) {
+    activeSection[activePanel] = id;
+    $('search').value = '';
+    showSections();
+    $('content').scrollTop = 0;
+    if (isPage) scrollTo(0, 0);
+  }
+
+  function switchPanel(next) {
+    activePanel = next === 'site' ? 'site' : 'universal';
     const isSite = activePanel === 'site';
-    $('tabGeneral').setAttribute('aria-selected', String(!isSite));
+    $('tabUniversal').setAttribute('aria-selected', String(!isSite));
     $('tabSite').setAttribute('aria-selected', String(isSite));
-    $('panelGeneral').hidden = isSite;
+    $('panelUniversal').hidden = isSite;
     $('panelSite').hidden = !isSite;
-    applyPopupAccent(currentSiteState());
+    applyPopupAccent(siteState());
+    showSections();
+    $('content').scrollTop = 0;
   }
 
-  function applyPopupAccent(siteState) {
-    const shown = activePanel === 'site' && siteState
-      ? siteState.effective.accent
-      : settings.accent;
+  function applyPopupAccent(state) {
+    const shown = activePanel === 'site' && state ? state.effective.accent : settings.accent;
     const custom = W24.isHex(shown);
     document.documentElement.setAttribute('data-w24-accent', custom ? 'custom' : shown);
     if (custom) document.documentElement.style.setProperty('--w24-custom', shown);
     else document.documentElement.style.removeProperty('--w24-custom');
   }
 
-  function renderEditor(ed, themeValues, editable, hideUniversalOnly) {
-    ed.rootEl.classList.toggle('locked', !editable);
+  // === The strip about the current tab, and the site's banners ===
 
-    const calm = Boolean(themeValues.saveResources);
-    const motionActive = editable && Boolean(themeValues.motion) && !calm;
-    const cursorActive = editable && Boolean(themeValues.cursor) && !calm;
-    const isHud = themeValues.style === 'hud';
+  const offReasons = {
+    'global-off': ['[OFF]', 'Turn on Active in the top right corner to use the theme again.'],
+    schedule: ['[SCHEDULED OFF]', 'The schedule under Sites & schedule has the theme off right now.'],
+    sibling: ['[OTHER EXTENSION]', 'Another system24 extension is themeing this tab.'],
+    'site-off': ['[SITE OFF]', 'Off for this site only.'],
+    'not-chosen': ['[NOT CHOSEN]', 'Only sites you choose are themed. Check "Theme this site" to add it.'],
+    dedicated: ['[OWN HUD]', 'This site already looks like this. Check "Theme this site" to theme it anyway.']
+  };
 
-    for (const node of ed.hudOnly) {
-      node.hidden = !isHud;
-    }
-    for (const node of ed.universalOnly) {
-      node.hidden = Boolean(hideUniversalOnly);
-    }
-
-    // Accent select + color picker + swatches
-    const accVal = themeValues.accent;
-    const accCustom = W24.isHex(accVal);
-    ed.fields.accent.value = accCustom ? 'custom' : accVal;
-    ed.fields.accent.disabled = !editable;
-    ed.colors.accent.value = W24.hex(accVal);
-    ed.colors.accent.disabled = !editable;
-    for (const btn of ed.swatches) {
-      btn.disabled = !editable;
-      btn.dataset.active = String(accVal === btn.dataset.swatch);
-    }
-
-    // Style & mode selects
-    ed.fields.style.value = themeValues.style;
-    ed.fields.style.disabled = !editable;
-    ed.fields.mode.value = themeValues.mode;
-    ed.fields.mode.disabled = !editable;
-
-    // Font family preset + custom font name input
-    const fontOn = editable && Boolean(themeValues.monospace);
-    ed.fields.fontPreset.value = themeValues.fontPreset || 'system24';
-    ed.fields.fontPreset.disabled = !fontOn;
-    const isCustomFont = themeValues.fontPreset === 'custom';
-    if (ed.customFontWrap) ed.customFontWrap.hidden = !isCustomFont;
-    if (document.activeElement !== ed.fields.customFont) {
-      ed.fields.customFont.value = themeValues.customFont || '';
-    }
-    ed.fields.customFont.disabled = !fontOn;
-
-    // Light color select + color picker
-    const lightVal = themeValues.lightColor || '';
-    const lightCustom = W24.isHex(lightVal);
-    ed.fields.lightColor.value = lightCustom ? 'custom' : lightVal;
-    ed.fields.lightColor.disabled = !motionActive;
-    ed.colors.lightColor.value = lightVal ? W24.hex(lightVal) : W24.hex(accVal);
-    ed.colors.lightColor.disabled = !motionActive;
-
-    // Booleans
-    for (const flag of boolKeys) {
-      const el = ed.fields[flag];
-      el.checked = Boolean(themeValues[flag]);
-      el.disabled = !editable;
-    }
-    ed.fields.motion.disabled = !editable || calm;
-    ed.fields.unfocused.disabled = !motionActive;
-    ed.fields.cursor.disabled = !editable || calm;
-    ed.fields.clickRipple.disabled = !cursorActive;
-    ed.fields.linkGlow.disabled = !editable || calm;
-    ed.fields.mediaGlow.disabled = !editable || calm;
-    ed.fields.textGlow.disabled = !editable || calm;
-
-    if (ed.mediaGlowWrap) {
-      ed.mediaGlowWrap.hidden = !themeValues.mediaGlow;
-    }
-
-    // Precision sliders + synced exact numeric inputs
-    const disabledRanges = {
-      lightBrightness: !motionActive,
-      lightSpeed: !motionActive,
-      beamCount: !motionActive,
-      particleCount: !motionActive,
-      panelGlow: !editable || calm,
-      trailLength: !cursorActive,
-      borderRadius: !editable || !themeValues.square,
-      mediaGlowStrength: !editable || calm || !themeValues.mediaGlow
+  function renderSiteStrip(state) {
+    const show = (host, badge, badgeState, note, dot) => {
+      $('siteHost').textContent = host;
+      $('siteBadge').textContent = badge;
+      $('siteBadge').dataset.state = badgeState;
+      $('siteNote').textContent = note;
+      $('tabSiteDot').hidden = !dot;
+      $('tabSiteDot').style.backgroundColor = dot;
     };
-
-    for (const key of rangeKeys) {
-      const slider = ed.fields[key];
-      const num = ed.nums[key];
-      const val = String(themeValues[key]);
-      const isDisabled = !editable || Boolean(disabledRanges[key]);
-      slider.value = val;
-      slider.disabled = isDisabled;
-      if (num) {
-        if (document.activeElement !== num) num.value = val;
-        num.disabled = isDisabled;
-      }
-    }
-  }
-
-  function renderSiteHeader(state) {
-    const hostEl = $('siteHost');
-    const badgeEl = $('siteBadge');
-    const noteEl = $('siteNote');
-    const quickEl = $('siteQuickControls');
-    const tabSub = $('tabSiteSub');
-    const tabDot = $('tabSiteDot');
-
-    if (!activeSupported || !activeHost || !state) {
-      if (activeIsNewTab) {
-        hostEl.textContent = 'system24 New Tab';
-        badgeEl.textContent = '[NEW TAB]';
-        badgeEl.dataset.state = 'active';
-        noteEl.textContent = 'Built-in system24 New Tab page is active. Press Ctrl+, on the page or open its settings below.';
-        quickEl.hidden = true;
-        tabSub.textContent = 'New Tab';
-        tabDot.hidden = false;
-        tabDot.style.backgroundColor = W24.hex(settings.accent);
-        return;
-      }
-      hostEl.textContent = activeHost || 'Browser page';
-      badgeEl.textContent = '[RESTRICTED]';
-      badgeEl.dataset.state = 'off';
-      noteEl.textContent = 'Browser internal pages, extension pages, and web stores cannot be themed.';
-      quickEl.hidden = true;
-      tabSub.textContent = 'Restricted';
-      tabDot.hidden = true;
+    $('siteQuickControls').hidden = !state;
+    if (!state) {
+      if (activeIsNewTab) show('system24 New Tab', '[NEW TAB]', 'active', 'This page has its own settings: press Ctrl+, on it, or open them under This Site.', W24.hex(settings.accent));
+      else show(activeHost || 'Browser page', '[NOT THEMED]', 'off', 'Extensions cannot change browser pages, web stores, or other extensions.', '');
       return;
     }
 
-    quickEl.hidden = false;
-    hostEl.textContent = activeHost;
-    tabSub.textContent = activeHost;
-
-    const eff = state.effective;
-    const isCustom = state.customActive;
-    const hasSaved = state.hasSavedCustom;
-
-    let badgeText = '[USING GENERAL]';
-    let badgeState = 'active';
-    let note = '';
-
-    if (state.reason === 'global-off') {
-      badgeText = '[GLOBAL OFF]';
-      badgeState = 'off';
-      note = 'Turn on Active in the top right to resume.';
-    } else if (state.reason === 'sibling') {
-      badgeText = '[SIBLING]';
-      badgeState = 'off';
-      note = 'A standalone sibling system24 extension is active on this tab.';
-    } else if (state.reason === 'site-off') {
-      badgeText = '[SITE OFF]';
-      badgeState = 'off';
-      note = 'Paused for this site only.';
-    } else if (state.reason === 'dedicated') {
-      badgeText = '[NATIVE HUD]';
-      badgeState = 'off';
-      note = 'Skipped because this site already uses system24 natively. Toggle above to force theming.';
+    const { effective, customActive: isCustom } = state;
+    const accentDot = (isCustom || state.useBundled) && state.active ? W24.hex(effective.accent) : '';
+    if (!state.active) {
+      const [badge, note] = offReasons[state.reason] || ['[OFF]', ''];
+      show(activeHost, badge, 'off', note, '');
     } else if (state.useBundled) {
-      const label = W24.bundledAppLabels[state.bundledApp] || state.bundledApp;
-      badgeText = isCustom ? `[${state.bundledApp.toUpperCase()} · CUSTOM]` : `[BUILT-IN · ${state.bundledApp.toUpperCase()}]`;
-      badgeState = isCustom ? 'custom' : 'active';
-      note = `${label} built-in dedicated theme is active.`;
+      show(activeHost, isCustom ? '[DEDICATED · CUSTOM]' : '[DEDICATED]', isCustom ? 'custom' : 'active', `Uses the dedicated ${W24.bundledAppLabels[state.bundledApp].replace(' // system24', '')} theme.`, accentDot);
     } else if (isCustom) {
-      badgeText = '[CUSTOM THEME]';
-      badgeState = 'custom';
-      note = eff.profile ? `Custom site theme + ${eff.profile} polish.` : '';
+      show(activeHost, '[CUSTOM]', 'custom', 'Has its own theme.', accentDot);
     } else {
-      badgeText = '[USING GENERAL]';
-      badgeState = 'active';
-      note = eff.accentSource === 'auto'
-        ? `Using General theme (auto accent: ${eff.accent}).`
-        : (eff.profile ? `Using General theme + ${eff.profile} polish.` : '');
+      show(activeHost, '[UNIVERSAL]', 'active', effective.accentSource === 'auto' ? `Follows Universal Websites, with a ${effective.accent} accent picked for it.` : 'Follows Universal Websites.', '');
     }
-
-    badgeEl.textContent = badgeText;
-    badgeEl.dataset.state = badgeState;
-    noteEl.textContent = note;
 
     $('siteEnabled').checked = state.active;
-    $('siteEnabled').disabled = !settings.enabled || state.reason === 'sibling';
-
-    const canCustomize = settings.enabled && state.active;
+    $('siteEnabled').disabled = ['global-off', 'sibling', 'schedule'].includes(state.reason);
     $('siteCustom').checked = isCustom;
-    $('siteCustom').disabled = !canCustomize;
+    $('siteCustom').disabled = !state.active;
     $('siteCustomRow').dataset.checked = String(isCustom);
-    $('siteCustomHint').textContent = isCustom
-      ? 'Checked = using specific saved theme for this site'
-      : (hasSaved
-        ? 'Unchecked = using General (saved site theme preserved)'
-        : 'Unchecked = uses General Websites theme');
-
-    if ((isCustom || state.useBundled) && state.active) {
-      tabDot.hidden = false;
-      tabDot.style.backgroundColor = W24.hex(eff.accent);
-    } else {
-      tabDot.hidden = true;
-    }
-  }
-
-  function renderBundledAppCard(state) {
-    const card = $('bundledAppCard');
-    if (!state || !state.bundledApp) {
-      card.hidden = true;
-      return;
-    }
-    card.hidden = false;
-    const app = state.bundledApp;
-    const label = W24.bundledAppLabels[app] || app;
-    $('bundledAppTitle').textContent = label;
-    $('siteEngine').value = state.useBundled ? 'bundled' : 'universal';
-    $('siteEngine').disabled = !settings.enabled || !state.active || !settings.useBundledThemes;
-
-    const appOpts = (settings.appOptions && settings.appOptions[app]) || W24.appDefaults[app] || {};
-    const body = $('bundledAppBody');
-    body.hidden = !state.useBundled;
-
-    for (const block of body.querySelectorAll('[data-app-opts]')) {
-      block.hidden = block.dataset.appOpts !== app;
-    }
-
-    const enabled = settings.enabled && state.active && state.useBundled;
-    if (app === 'discord') {
-      $('app-discord-horizontal').checked = Boolean(appOpts.horizontal);
-      $('app-discord-labels').checked = Boolean(appOpts.labels);
-      $('app-discord-glow').checked = Boolean(appOpts.glow);
-      for (const id of ['app-discord-horizontal', 'app-discord-labels', 'app-discord-glow']) $(id).disabled = !enabled;
-    } else if (app === 'gmail') {
-      $('app-gmail-darkMail').checked = Boolean(appOpts.darkMail);
-      $('app-gmail-darkMail').disabled = !enabled;
-    } else if (app === 'keep') {
-      $('app-keep-titles').checked = Boolean(appOpts.titles);
-      $('app-keep-titles').disabled = !enabled;
-    } else if (app === 'spotify') {
-      $('app-spotify-transparentCards').checked = appOpts.transparentCards !== false;
-      $('app-spotify-transparentHeaders').checked = appOpts.transparentHeaders !== false;
-      $('app-spotify-bannerPhotos').checked = appOpts.bannerPhotos !== false;
-      $('app-spotify-cardBorders').checked = Boolean(appOpts.cardBorders);
-      $('app-spotify-sectionBorders').checked = appOpts.sectionBorders !== false;
-      $('app-spotify-panelBorders').checked = appOpts.panelBorders !== false;
-      $('app-spotify-panelLabels').checked = appOpts.panelLabels !== false;
-      $('app-spotify-borderHover').checked = appOpts.borderHover !== false;
-      $('app-spotify-glow').checked = Boolean(appOpts.glow);
-      for (const id of [
-        'app-spotify-transparentCards', 'app-spotify-transparentHeaders', 'app-spotify-bannerPhotos', 'app-spotify-cardBorders',
-        'app-spotify-sectionBorders', 'app-spotify-panelBorders', 'app-spotify-panelLabels',
-        'app-spotify-borderHover', 'app-spotify-glow'
-      ]) $(id).disabled = !enabled;
-    } else if (app === 'ytmusic') {
-      $('app-ytmusic-shelfLegends').checked = Boolean(appOpts.shelfLegends);
-      $('app-ytmusic-glow').checked = Boolean(appOpts.glow);
-      $('app-ytmusic-mediaFill').checked = Boolean(appOpts.mediaFill);
-      if (document.activeElement !== $('app-ytmusic-mediaHideDelay')) {
-        $('app-ytmusic-mediaHideDelay').value = String(appOpts.mediaHideDelay || 2);
-      }
-      for (const id of ['app-ytmusic-shelfLegends', 'app-ytmusic-glow', 'app-ytmusic-mediaFill', 'app-ytmusic-mediaHideDelay', 'app-ytmusic-toggleMedia']) $(id).disabled = !enabled;
-    }
   }
 
   function renderSitePanel(state) {
-    const restrictedBanner = $('siteRestrictedBanner');
-    const inheritedBanner = $('siteInheritedBanner');
-    const activeBanner = $('siteActiveBanner');
-
-    if (!activeSupported || !activeHost || !state) {
-      restrictedBanner.hidden = false;
+    $('siteRestrictedBanner').hidden = Boolean(state);
+    $('siteEditorMount').hidden = !state;
+    $('bundledAppCard').hidden = !state || !state.bundledApp;
+    $('siteInheritedBanner').hidden = !state || state.customActive;
+    $('siteActiveBanner').hidden = !state || !state.customActive;
+    for (const section of appSections.site) section.node.dataset.unused = state && state.useBundled && state.bundledApp === section.app ? '' : 'true';
+    if (!state) {
+      for (const section of editors.site.sections) section.node.dataset.unused = 'true';
       $('siteRestrictedTitle').textContent = activeIsNewTab ? 'system24 New Tab' : 'Browser page';
       $('siteRestrictedText').textContent = activeIsNewTab
-        ? 'Your built-in system24 New Tab has its own full layout, panels, flavors, clock, bookmarks, tasks, and HUD dock.'
-        : 'Browser internal pages, extension pages, and web stores cannot be themed. Switch to General Websites to edit your default theme.';
+        ? 'The New Tab page has its own settings for its layout, panels, colors, clock, and shortcuts.'
+        : 'Extensions cannot change browser pages, web stores, or other extensions. Universal Websites holds your theme for everything else.';
       $('siteNewTabActions').hidden = !activeIsNewTab;
-      $('bundledAppCard').hidden = true;
-      inheritedBanner.hidden = true;
-      activeBanner.hidden = true;
-      $('siteEditorMount').hidden = true;
       return;
     }
 
-    $('siteEditorMount').hidden = false;
-    restrictedBanner.hidden = true;
-    renderBundledAppCard(state);
-
-    const isCustom = state.customActive;
     // Dedicated sites are editable right away: the first change starts a theme for that site.
     // A remembered theme that is switched off stays locked, so an edit cannot overwrite it.
-    const canEdit = settings.enabled && state.active && (isCustom || (state.useBundled && !state.hasSavedCustom));
-    inheritedBanner.hidden = isCustom;
-    activeBanner.hidden = !isCustom;
-
-    if (isCustom) {
-      $('siteActiveTitle').textContent = `Custom theme: ${activeHost}`;
-      $('siteCopyGeneral').disabled = !canEdit;
-      $('siteForget').disabled = !settings.enabled;
-    } else {
-      $('siteInheritedText').textContent = state.hasSavedCustom
-        ? `${activeHost} currently follows your General Websites theme. Check "Custom theme for this site" to restore its remembered custom theme.`
-        : state.useBundled
-        ? `${activeHost} currently follows your General Websites theme. Change any setting below to give it its own; General stays as it is.`
-        : `${activeHost} currently follows your General Websites theme. Check "Custom theme for this site" above to give it its own colors, font, and settings.`;
-      $('siteEnableCustomBtn').disabled = !settings.enabled || !state.active;
+    const editable = state.active && (state.customActive || (state.useBundled && !state.hasSavedCustom));
+    if (state.bundledApp) {
+      $('bundledAppTitle').textContent = `${W24.bundledAppLabels[state.bundledApp].replace(' // system24', '')} has a dedicated theme`;
+      $('siteEngine').value = state.useBundled ? 'bundled' : 'universal';
+      $('siteEngine').disabled = !state.active || !settings.useBundledThemes;
     }
+    $('siteActiveTitle').textContent = `${activeHost} has its own theme. Changes here only affect this site.`;
+    $('siteCopyUniversal').disabled = !editable;
+    $('siteForget').disabled = !settings.enabled;
+    $('siteInheritedText').textContent = state.hasSavedCustom
+      ? `${activeHost} follows Universal Websites. Its own theme is still remembered.`
+      : state.useBundled
+      ? `${activeHost} follows the colors of Universal Websites. Change a setting under Theme to give it its own.`
+      : `${activeHost} follows Universal Websites. Give it a custom theme to change these settings for this site only.`;
+    $('siteEnableCustomBtn').textContent = state.hasSavedCustom ? 'Use its own theme again' : 'Use a custom theme';
+    $('siteEnableCustomBtn').disabled = !state.active;
 
-    renderEditor(siteEditor, W24.extractTheme(state.effective), canEdit, state.useBundled);
+    renderEditor(editors.site, W24.extractTheme(state.effective), editable, state.useBundled ? state.bundledApp : '');
+    renderApps(appSections.site, state.active && state.useBundled);
   }
 
   function renderRulesList() {
-    const entries = Object.entries(settings.siteRules || {});
+    const entries = Object.entries(settings.siteRules).sort((a, b) => a[0].localeCompare(b[0]));
     $('rulesCount').textContent = String(entries.length);
     $('clearAllRules').hidden = entries.length < 2;
-    const list = $('rulesList');
-    list.textContent = '';
-
-    if (!entries.length) {
-      const li = document.createElement('li');
-      const span = document.createElement('span');
-      span.className = 'rule-meta';
-      span.textContent = 'No customized or paused sites yet.';
-      li.append(span);
-      list.append(li);
-      return;
-    }
-
-    for (const [host, rule] of entries.sort((a, b) => a[0].localeCompare(b[0]))) {
-      const li = document.createElement('li');
-      const info = document.createElement('span');
-      info.className = 'rule-info';
-
-      if (rule.accent) {
-        const dot = document.createElement('span');
-        dot.className = 'rule-dot';
-        dot.style.backgroundColor = W24.hex(rule.accent);
-        dot.title = `Remembered accent: ${rule.accent}`;
-        info.append(dot);
-      }
-
-      const hostSpan = document.createElement('span');
-      hostSpan.className = 'rule-host';
-      hostSpan.textContent = host;
-      info.append(hostSpan);
-
-      const summary = [];
-      if (rule.enabled === false) summary.push('paused');
-      else if (rule.enabled === true) summary.push('forced on');
-      if (rule.engine === 'universal') summary.push('universal');
-      if (rule.custom === true) summary.push('custom');
-      else if (W24.hasThemeFields(rule)) summary.push('saved/off');
-      if (rule.accent) summary.push(rule.accent);
-      if (rule.style) summary.push(rule.style);
-      const meta = document.createElement('span');
-      meta.className = 'rule-meta';
-      meta.textContent = `[${summary.join(' · ') || 'rule'}]`;
-      info.append(meta);
-
-      const del = document.createElement('button');
-      del.type = 'button';
-      del.className = 'btn-mini btn-ghost';
-      del.textContent = 'Remove';
-      del.addEventListener('click', () => {
-        const nextRules = { ...settings.siteRules };
-        delete nextRules[host];
-        save({ ...settings, siteRules: nextRules }, `Removed saved theme for ${host}.`);
+    $('rulesList').replaceChildren(...entries.map(([host, rule]) => {
+      const facts = [];
+      if (rule.enabled === false) facts.push('off');
+      else if (rule.enabled === true) facts.push('always on');
+      if (rule.engine === 'universal') facts.push('universal engine');
+      if (rule.custom === true) facts.push('custom theme');
+      else if (W24.hasThemeFields(rule)) facts.push('custom theme, not in use');
+      const dot = make('span', { class: 'rule-dot' });
+      if (rule.accent) dot.style.backgroundColor = W24.hex(rule.accent);
+      const forget = make('button', { type: 'button', class: 'btn-mini btn-ghost', 'aria-label': `Forget ${host}` }, 'Forget');
+      forget.addEventListener('click', () => {
+        const siteRules = { ...settings.siteRules };
+        delete siteRules[host];
+        save({ ...settings, siteRules }, `Forgot ${host}.`);
       });
-
-      li.append(info, del);
-      list.append(li);
-    }
+      return make('li', {}, make('span', { class: 'rule-info' }, dot, make('span', { class: 'rule-host' }, host), make('span', { class: 'rule-meta' }, facts.join(', '))), forget);
+    }));
+    if (!entries.length) $('rulesList').append(make('li', { class: 'rule-meta' }, 'None yet. Sites you customize or turn off show up here.'));
   }
+
+  const globalSwitches = ['autoVaryAccent', 'useBundledThemes', 'siteProfiles', 'autoYield', 'onlyChosen', 'themeFrames'];
 
   function render() {
-    const siteState = currentSiteState();
-    applyPopupAccent(siteState);
-
+    const state = siteState();
     const on = settings.enabled;
+    applyPopupAccent(state);
     $('enabled').checked = on;
-    $('autoVaryAccent').checked = Boolean(settings.autoVaryAccent);
-    $('autoVaryAccent').disabled = !on;
-    $('useBundledThemes').checked = Boolean(settings.useBundledThemes);
-    $('useBundledThemes').disabled = !on;
-    $('siteProfiles').checked = Boolean(settings.siteProfiles);
-    $('siteProfiles').disabled = !on;
-    $('autoYield').checked = Boolean(settings.autoYield);
-    $('autoYield').disabled = !on;
+    for (const id of globalSwitches) {
+      $(id).checked = settings[id];
+      $(id).disabled = !on;
+    }
+    $('schedule').value = settings.schedule;
+    $('schedule').disabled = !on;
+    $('nightHours').dataset.unused = settings.schedule === 'night' ? '' : 'true';
+    for (const id of ['nightFrom', 'nightTo']) if (document.activeElement !== $(id)) $(id).value = String(settings[id]);
 
-    renderSiteHeader(siteState);
-    renderEditor(generalEditor, W24.extractTheme(settings), on, false);
-    renderSitePanel(siteState);
+    renderSiteStrip(state);
+    renderEditor(editors.universal, W24.extractTheme(settings), on, '');
+    renderApps(appSections.universal, on && settings.useBundledThemes);
+    renderSitePanel(state);
     renderRulesList();
+    showSections();
   }
+
+  // === Saving ===
 
   async function save(next, message) {
     settings = W24.normalize(next);
     render();
     try {
       await chrome.storage.local.set({ [W24.key]: settings });
-      setStatus(message || 'Saved. Applied to open tabs.');
+      setStatus(message || 'Saved.');
     } catch {
-      setStatus('Could not save preferences. Try again.');
+      setStatus('Could not save. Try again.');
     }
   }
 
   function updateSiteRule(patch, message) {
     if (!activeHost) return;
-    const prev = settings.siteRules[activeHost] || {};
-    const merged = { ...prev, ...patch };
-    for (const [k, v] of Object.entries(merged)) {
-      if (v === null || v === undefined) delete merged[k];
-    }
-    const nextRules = { ...settings.siteRules };
+    const merged = { ...settings.siteRules[activeHost], ...patch };
+    for (const [name, value] of Object.entries(merged)) if (value === null || value === undefined) delete merged[name];
+    const siteRules = { ...settings.siteRules };
     const clean = W24.normalizeSiteRule(merged);
-    if (clean) nextRules[activeHost] = clean;
-    else delete nextRules[activeHost];
-    save({ ...settings, siteRules: nextRules }, message);
-  }
-
-  function updateAppOption(app, key, value, message) {
-    const nextApps = {
-      ...settings.appOptions,
-      [app]: { ...(settings.appOptions[app] || W24.appDefaults[app]), [key]: value }
-    };
-    save({ ...settings, appOptions: nextApps }, message || `Updated ${W24.bundledAppLabels[app] || app}.`);
-  }
-
-  function toggleSiteCustom(wantCustom) {
-    if (!activeHost || !activeSupported) return;
-    const siteState = currentSiteState();
-    const prev = settings.siteRules[activeHost] || {};
-
-    if (wantCustom) {
-      const seeded = W24.hasThemeFields(prev)
-        ? { ...prev, custom: true }
-        : { ...prev, ...W24.extractTheme(siteState ? siteState.effective : settings), custom: true };
-      const msg = W24.hasThemeFields(prev)
-        ? `Restored remembered custom theme for ${activeHost}.`
-        : `Custom theme enabled for ${activeHost}.`;
-      activePanel = 'site';
-      updateSiteRule(seeded, msg);
-      switchPanel('site');
-    } else {
-      activePanel = 'general';
-      updateSiteRule({ custom: false }, `${activeHost} now uses General Websites theme.`);
-      switchPanel('general');
-    }
+    if (clean) siteRules[activeHost] = clean;
+    else delete siteRules[activeHost];
+    save({ ...settings, siteRules }, message);
   }
 
   function applyThemePatch(scope, patch, message) {
-    if (scope === 'general') {
-      save({ ...settings, ...patch }, message || 'Saved General Websites theme.');
-      return;
-    }
+    if (scope === 'universal') return save({ ...settings, ...patch }, message);
     if (!activeHost) return;
-    const prev = settings.siteRules[activeHost] || {};
-    const base = W24.hasThemeFields(prev)
-      ? prev
-      : { ...prev, ...W24.extractTheme(currentSiteState()?.effective || settings) };
-    updateSiteRule({ ...base, ...patch, custom: true }, message || `Saved custom theme for ${activeHost}.`);
+    const saved = settings.siteRules[activeHost] || {};
+    const start = W24.hasThemeFields(saved) ? saved : { ...saved, ...W24.extractTheme(siteState()?.effective || settings) };
+    updateSiteRule({ ...start, ...patch, custom: true }, message);
   }
 
-  function wireEditor(ed) {
-    const scope = ed.scope;
-
-    for (const btn of ed.swatches) {
-      btn.addEventListener('click', () => {
-        const chosen = btn.dataset.swatch;
-        applyThemePatch(scope, { accent: chosen }, scope === 'site'
-          ? `Remembered ${chosen} accent for ${activeHost}.`
-          : `General accent set to ${chosen}.`);
-      });
+  function toggleSiteCustom(want) {
+    const state = siteState();
+    if (!state) return;
+    const saved = settings.siteRules[activeHost] || {};
+    if (want) {
+      const remembered = W24.hasThemeFields(saved);
+      updateSiteRule({ ...(remembered ? {} : W24.extractTheme(state.effective)), custom: true }, remembered ? `${activeHost} uses its own theme again.` : `${activeHost} now has its own theme.`);
+    } else {
+      updateSiteRule({ custom: false }, `${activeHost} follows Universal Websites. Its own theme is remembered.`);
     }
+    switchPanel(want ? 'site' : 'universal');
+  }
 
-    ed.fields.accent.addEventListener('change', () => {
-      const val = ed.fields.accent.value;
-      const chosen = val === 'custom' ? ed.colors.accent.value : val;
-      applyThemePatch(scope, { accent: chosen }, scope === 'site'
-        ? `Remembered ${chosen} accent for ${activeHost}.`
-        : `General accent set to ${chosen}.`);
-    });
-    ed.colors.accent.addEventListener('input', () => {
-      const chosen = ed.colors.accent.value;
-      applyThemePatch(scope, { accent: chosen }, scope === 'site'
-        ? `Remembered ${chosen} accent for ${activeHost}.`
-        : `General accent set to ${chosen}.`);
-    });
+  // === Backup ===
 
-    ed.fields.style.addEventListener('change', () => {
-      applyThemePatch(scope, { style: ed.fields.style.value });
-    });
-    ed.fields.mode.addEventListener('change', () => {
-      applyThemePatch(scope, { mode: ed.fields.mode.value });
-    });
+  function exportSettings() {
+    const text = JSON.stringify({ app: 'Universal // system24', version: chrome.runtime.getManifest().version, settings }, null, 2);
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    make('a', { href: url, download: 'universal-system24-settings.json' }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    setStatus('Saved your settings to a file.');
+  }
 
-    ed.fields.fontPreset.addEventListener('change', () => {
-      const preset = ed.fields.fontPreset.value;
-      applyThemePatch(scope, { fontPreset: preset }, preset === 'custom'
-        ? 'Type your custom font name below.'
-        : `Font set to ${preset}.`);
-    });
-    ed.fields.customFont.addEventListener('input', () => {
-      applyThemePatch(scope, { fontPreset: 'custom', customFont: ed.fields.customFont.value }, 'Custom font updated.');
-    });
-
-    ed.fields.lightColor.addEventListener('change', () => {
-      const val = ed.fields.lightColor.value;
-      applyThemePatch(scope, { lightColor: val === 'custom' ? ed.colors.lightColor.value : val });
-    });
-    ed.colors.lightColor.addEventListener('input', () => {
-      applyThemePatch(scope, { lightColor: ed.colors.lightColor.value });
-    });
-
-    for (const flag of boolKeys) {
-      ed.fields[flag].addEventListener('change', () => {
-        applyThemePatch(scope, { [flag]: ed.fields[flag].checked });
-      });
-    }
-
-    // 1-unit precision sliders + synced exact numeric inputs
-    for (const key of rangeKeys) {
-      const slider = ed.fields[key];
-      const num = ed.nums[key];
-      slider.addEventListener('input', () => {
-        const v = Number(slider.value);
-        if (num) num.value = String(v);
-        applyThemePatch(scope, { [key]: v });
-      });
-      if (num) {
-        num.addEventListener('input', () => {
-          if (num.value === '' || num.value === '-') return;
-          const raw = Number(num.value);
-          if (!Number.isFinite(raw)) return;
-          const spec = W24.ranges[key];
-          if (raw >= spec.min && raw <= spec.max) {
-            const rounded = Math.round(raw);
-            slider.value = String(rounded);
-            applyThemePatch(scope, { [key]: rounded });
-          }
-        });
-        num.addEventListener('change', () => {
-          const spec = W24.ranges[key];
-          const fallback = Number(slider.value);
-          const clamped = Number.isFinite(Number(num.value))
-            ? Math.max(spec.min, Math.min(spec.max, Math.round(Number(num.value))))
-            : fallback;
-          num.value = String(clamped);
-          slider.value = String(clamped);
-          applyThemePatch(scope, { [key]: clamped });
-        });
-      }
+  async function importSettings(file) {
+    try {
+      const data = JSON.parse(await file.text());
+      const found = data && data.settings;
+      if (!found || typeof found !== 'object' || !W24.themeKeys.some(name => Object.hasOwn(found, name))) throw new Error('not a backup');
+      await save(found, `Loaded the settings from ${file.name}.`);
+    } catch {
+      setStatus(`${file.name} is not a backup of these settings, so nothing was changed.`);
     }
   }
 
-  function wireBundledAppEvents() {
-    $('siteEngine').addEventListener('change', () => {
-      const engine = $('siteEngine').value;
-      updateSiteRule({ engine: engine === 'bundled' ? null : 'universal' }, engine === 'bundled'
-        ? `Switched ${activeHost} to built-in dedicated theme.`
-        : `Switched ${activeHost} to universal engine.`);
-    });
+  const openPage = hash => chrome.tabs.create({ url: chrome.runtime.getURL(`popup.html?tab=${activeTab ? activeTab.id : ''}${hash || ''}`) });
 
-    $('app-discord-horizontal').addEventListener('change', () => updateAppOption('discord', 'horizontal', $('app-discord-horizontal').checked));
-    $('app-discord-labels').addEventListener('change', () => updateAppOption('discord', 'labels', $('app-discord-labels').checked));
-    $('app-discord-glow').addEventListener('change', () => updateAppOption('discord', 'glow', $('app-discord-glow').checked));
-    $('app-gmail-darkMail').addEventListener('change', () => updateAppOption('gmail', 'darkMail', $('app-gmail-darkMail').checked));
-    $('app-keep-titles').addEventListener('change', () => updateAppOption('keep', 'titles', $('app-keep-titles').checked));
-    $('app-spotify-transparentCards').addEventListener('change', () => updateAppOption('spotify', 'transparentCards', $('app-spotify-transparentCards').checked));
-    $('app-spotify-transparentHeaders').addEventListener('change', () => updateAppOption('spotify', 'transparentHeaders', $('app-spotify-transparentHeaders').checked));
-    $('app-spotify-bannerPhotos').addEventListener('change', () => updateAppOption('spotify', 'bannerPhotos', $('app-spotify-bannerPhotos').checked));
-    $('app-spotify-cardBorders').addEventListener('change', () => updateAppOption('spotify', 'cardBorders', $('app-spotify-cardBorders').checked));
-    $('app-spotify-sectionBorders').addEventListener('change', () => updateAppOption('spotify', 'sectionBorders', $('app-spotify-sectionBorders').checked));
-    $('app-spotify-panelBorders').addEventListener('change', () => updateAppOption('spotify', 'panelBorders', $('app-spotify-panelBorders').checked));
-    $('app-spotify-panelLabels').addEventListener('change', () => updateAppOption('spotify', 'panelLabels', $('app-spotify-panelLabels').checked));
-    $('app-spotify-borderHover').addEventListener('change', () => updateAppOption('spotify', 'borderHover', $('app-spotify-borderHover').checked));
-    $('app-spotify-glow').addEventListener('change', () => updateAppOption('spotify', 'glow', $('app-spotify-glow').checked));
-    $('app-ytmusic-shelfLegends').addEventListener('change', () => updateAppOption('ytmusic', 'shelfLegends', $('app-ytmusic-shelfLegends').checked));
-    $('app-ytmusic-glow').addEventListener('change', () => updateAppOption('ytmusic', 'glow', $('app-ytmusic-glow').checked));
-    $('app-ytmusic-mediaFill').addEventListener('change', () => updateAppOption('ytmusic', 'mediaFill', $('app-ytmusic-mediaFill').checked));
-    $('app-ytmusic-mediaHideDelay').addEventListener('change', () => {
-      const v = Math.max(1, Math.min(6, Math.round(Number($('app-ytmusic-mediaHideDelay').value) || 2)));
-      $('app-ytmusic-mediaHideDelay').value = String(v);
-      updateAppOption('ytmusic', 'mediaHideDelay', v);
-    });
-    $('app-ytmusic-toggleMedia').addEventListener('click', async () => {
-      if (!activeTab) return;
-      try {
-        const res = await chrome.tabs.sendMessage(activeTab.id, { action: 'm24-toggle-media' });
-        setStatus((res && res.message) || 'Toggled YT Music media view.');
-      } catch {
-        setStatus('Refresh the YouTube Music tab once to use Media-Only view.');
-      }
-    });
+  // === New Tab page and diagnostics ===
+
+  const openNewTab = () => chrome.tabs.create({ url: chrome.runtime.getURL('newtab/newtab.html#settings') });
+
+  async function syncNewTab() {
+    try {
+      const stored = await chrome.storage.local.get('settings');
+      const page = stored.settings && typeof stored.settings === 'object' ? { ...stored.settings } : {};
+      const color = W24.hex(settings.accent);
+      page.colors = { ...(page.colors && typeof page.colors === 'object' ? page.colors : {}), accent1: color, accent2: color };
+      page.flavor = W24.accents.includes(settings.accent) ? 'shadow-' + settings.accent : 'custom';
+      page.version ??= 3;
+      await chrome.storage.local.set({ settings: page });
+      setStatus('The New Tab page now has your Universal accent.');
+    } catch {
+      setStatus('Could not change the New Tab page.');
+    }
+  }
+
+  async function diagnose() {
+    const out = $('diagOut');
+    if (!out.hidden) { out.hidden = true; return; }
+    out.hidden = false;
+    $('content').scrollTop = 0;
+    const state = siteState();
+    if (!state) { out.textContent = 'The current tab is not a website.'; return; }
+    try {
+      const info = await chrome.tabs.sendMessage(activeTab.id, { type: 'w24-diagnose' });
+      if (!info) throw new Error('no answer');
+      out.textContent = [
+        `host: ${info.host} (${state.customActive ? 'custom theme' : 'universal theme'})`,
+        `engine: ${info.bundledApp ? 'dedicated ' + info.bundledApp : 'universal'}`,
+        `active: ${info.active} (${info.style || '-'} / ${info.mode || '-'}), reason: ${state.reason}`,
+        `accent: ${info.accent || '-'}`,
+        `font: ${info.font || '-'}`,
+        `marked: ${info.markedElements} | frames: ${info.framedPanels}`,
+        `icon fonts protected: ${info.iconFontsProtected}`,
+        `shadow roots: ${info.shadowRoots}`,
+        `other system24 extensions: ${info.siblingsDetected.length ? info.siblingsDetected.join(', ') : 'none'}`
+      ].join('\n');
+      setStatus('Read from the tab. No page text is included.');
+    } catch {
+      out.textContent = 'The tab did not answer. Refresh it once after installing or updating the extension.';
+    }
   }
 
   function wireEvents() {
-    $('tabGeneral').addEventListener('click', () => switchPanel('general'));
+    $('tabUniversal').addEventListener('click', () => switchPanel('universal'));
     $('tabSite').addEventListener('click', () => switchPanel('site'));
-
-    $('enabled').addEventListener('change', () => {
-      save({ ...settings, enabled: $('enabled').checked }, $('enabled').checked ? 'Extension enabled.' : 'Extension paused everywhere.');
-    });
-
-    $('autoVaryAccent').addEventListener('change', () => {
-      const on = $('autoVaryAccent').checked;
-      save({ ...settings, autoVaryAccent: on }, on
-        ? 'Uncustomized websites now auto-vary accents per domain.'
-        : 'Uncustomized websites now share the General accent.');
-    });
-
-    $('useBundledThemes').addEventListener('change', () => {
-      const on = $('useBundledThemes').checked;
-      save({ ...settings, useBundledThemes: on }, on
-        ? 'Built-in Discord, Gmail, Keep, Spotify & YT Music themes enabled.'
-        : 'Built-in dedicated themes disabled (using universal engine).');
-    });
-
-    $('siteProfiles').addEventListener('change', () => {
-      save({ ...settings, siteProfiles: $('siteProfiles').checked });
-    });
-    $('autoYield').addEventListener('change', () => {
-      save({ ...settings, autoYield: $('autoYield').checked });
-    });
+    $('search').addEventListener('input', () => { showSections(); $('content').scrollTop = 0; });
+    $('openFull').addEventListener('click', () => { openPage(); close(); });
+    $('enabled').addEventListener('change', () => save({ ...settings, enabled: $('enabled').checked }, $('enabled').checked ? 'On.' : 'Off everywhere.'));
+    for (const id of globalSwitches) $(id).addEventListener('change', () => save({ ...settings, [id]: $(id).checked }));
+    $('schedule').append(...Object.entries(W24.schedules).map(([value, title]) => make('option', { value }, title)));
+    $('schedule').addEventListener('change', () => save({ ...settings, schedule: $('schedule').value }));
+    for (const id of ['nightFrom', 'nightTo']) $(id).addEventListener('change', () => save({ ...settings, [id]: $(id).value }));
 
     $('siteEnabled').addEventListener('change', () => {
       const want = $('siteEnabled').checked;
-      const isDed = W24.isDedicatedHost(activeHost);
-      if (want && !isDed) {
-        updateSiteRule({ enabled: null }, `Enabled on ${activeHost}.`);
-      } else {
-        updateSiteRule({ enabled: want }, `${want ? 'Enabled' : 'Paused'} on ${activeHost}.`);
-      }
+      // A site is only marked as on when it would otherwise be skipped.
+      const skipped = settings.onlyChosen || W24.isDedicatedHost(activeHost);
+      updateSiteRule({ enabled: want ? (skipped ? true : null) : false }, `${want ? 'On' : 'Off'} for ${activeHost}.`);
     });
-
-    $('siteCustom').addEventListener('change', () => {
-      toggleSiteCustom($('siteCustom').checked);
-    });
-    $('siteEnableCustomBtn').addEventListener('click', () => {
-      toggleSiteCustom(true);
-    });
-    $('siteGoGeneralBtn').addEventListener('click', () => {
-      switchPanel('general');
-    });
-
-    $('siteCopyGeneral').addEventListener('click', () => {
-      if (!activeHost) return;
-      const prev = settings.siteRules[activeHost] || {};
-      const copied = {
-        ...(typeof prev.enabled === 'boolean' ? { enabled: prev.enabled } : {}),
-        ...(prev.engine ? { engine: prev.engine } : {}),
-        ...W24.extractTheme(settings),
-        custom: true
-      };
-      updateSiteRule(copied, `Copied General Websites theme into ${activeHost}.`);
-    });
-
+    $('siteCustom').addEventListener('change', () => toggleSiteCustom($('siteCustom').checked));
+    $('siteEnableCustomBtn').addEventListener('click', () => toggleSiteCustom(true));
+    $('siteEngine').addEventListener('change', () => updateSiteRule({ engine: $('siteEngine').value === 'bundled' ? null : 'universal' }, `Changed the theme for ${activeHost}.`));
+    $('siteCopyUniversal').addEventListener('click', () => updateSiteRule({ ...W24.extractTheme(settings), custom: true }, `Copied Universal Websites to ${activeHost}.`));
     $('siteForget').addEventListener('click', () => {
-      if (!activeHost) return;
-      const prev = settings.siteRules[activeHost];
-      const nextRules = { ...settings.siteRules };
-      const kept = {};
-      if (prev && typeof prev.enabled === 'boolean') kept.enabled = prev.enabled;
-      if (prev && prev.engine) kept.engine = prev.engine;
-      if (Object.keys(kept).length) nextRules[activeHost] = kept;
-      else delete nextRules[activeHost];
-      activePanel = 'general';
-      save({ ...settings, siteRules: nextRules }, `Forgot custom theme for ${activeHost}.`);
-      switchPanel('general');
+      const { enabled, engine } = settings.siteRules[activeHost] || {};
+      const siteRules = { ...settings.siteRules };
+      const kept = W24.normalizeSiteRule({ enabled, engine });
+      if (kept) siteRules[activeHost] = kept;
+      else delete siteRules[activeHost];
+      save({ ...settings, siteRules }, `Forgot the theme of ${activeHost}.`);
+      switchPanel('universal');
     });
-
-    const openNewTab = () => {
-      if (chrome.tabs && typeof chrome.tabs.create === 'function') {
-        const url = chrome.runtime.getURL('newtab/newtab.html#settings');
-        chrome.tabs.create({ url }).catch(() => {});
-      }
-    };
-    const syncNewTab = async () => {
-      try {
-        const stored = await chrome.storage.local.get('settings');
-        const nt = stored && stored.settings && typeof stored.settings === 'object' ? { ...stored.settings } : {};
-        const acc = settings.accent;
-        const accHex = W24.hex(acc);
-        const colors = nt.colors && typeof nt.colors === 'object' ? { ...nt.colors } : {};
-        colors.accent1 = accHex;
-        colors.accent2 = accHex;
-        nt.colors = colors;
-        nt.flavor = W24.accents.includes(acc) ? 'shadow-' + acc : 'custom';
-        nt.version ??= 3;
-        await chrome.storage.local.set({ settings: nt });
-        setStatus(`Synced New Tab accent to ${acc}.`);
-      } catch {
-        setStatus('Could not sync New Tab accent.');
-      }
-    };
 
     $('openNewTabSettings').addEventListener('click', openNewTab);
-    $('syncNewTabAccent').addEventListener('click', syncNewTab);
     $('siteOpenNewTabBtn').addEventListener('click', openNewTab);
+    $('syncNewTabAccent').addEventListener('click', syncNewTab);
     $('siteSyncNewTabBtn').addEventListener('click', syncNewTab);
-
-    $('clearAllRules').addEventListener('click', () => {
-      save({ ...settings, siteRules: {} }, 'Cleared all remembered site themes.');
+    $('exportSettings').addEventListener('click', exportSettings);
+    // A file dialog can close the popup, so loading happens on the full page.
+    $('importSettings').addEventListener('click', () => { if (isPage) $('importFile').click(); else openPage('#backup'); });
+    $('importFile').addEventListener('change', () => {
+      const [file] = $('importFile').files;
+      $('importFile').value = '';
+      if (file) importSettings(file);
     });
 
-    $('resetAll').addEventListener('click', () => {
-      save(W24.defaults, 'Restored all General & site defaults.');
-    });
+    // Both remove a lot at once, so they ask for a second click.
+    for (const [id, action] of [['clearAllRules', () => save({ ...settings, siteRules: {} }, 'Forgot every site.')], ['resetAll', () => save(W24.defaults, 'Everything is back to the defaults.')]]) {
+      const button = $(id), text = button.textContent;
+      let timer = 0;
+      const calm = () => { clearTimeout(timer); timer = 0; button.textContent = text; };
+      button.addEventListener('click', () => {
+        if (timer) { calm(); return action(); }
+        button.textContent = 'Click again to confirm';
+        timer = setTimeout(calm, 4000);
+      });
+    }
+    $('diagnose').addEventListener('click', diagnose);
 
-    $('diagnose').addEventListener('click', async () => {
-      const out = $('diagOut');
-      if (!activeTab || !activeSupported) {
-        out.hidden = false;
-        out.textContent = 'Current tab is not an HTTP(S) page.';
-        return;
-      }
-      try {
-        const info = await chrome.tabs.sendMessage(activeTab.id, { type: 'w24-diagnose' });
-        if (!info) throw new Error('no response');
-        const siteState = currentSiteState();
-        const lines = [
-          `host: ${info.host} (${siteState && siteState.customActive ? 'custom site theme' : 'general theme'})`,
-          `engine: ${info.bundledApp ? 'built-in ' + info.bundledApp : 'universal'}`,
-          `active: ${info.active} (${info.style || '-'} / ${info.mode || '-'})`,
-          `accent: ${info.accent || '-'}`,
-          `font: ${info.font || '-'}`,
-          `marked: ${info.markedElements} | frames: ${info.framedPanels}`,
-          `icon-fonts protected: ${info.iconFontsProtected}`,
-          `shadow roots: ${info.shadowRoots}`,
-          `external siblings: ${info.siblingsDetected.length ? info.siblingsDetected.join(', ') : 'none'}`
-        ];
-        out.hidden = false;
-        out.textContent = lines.join('\n');
-        setStatus('Diagnostics collected (no page content read).');
-      } catch {
-        out.hidden = false;
-        out.textContent = 'Content script not reachable. Refresh the tab once after installing or reloading.';
-      }
+    // Changes made in another window, or by the full page next to the popup.
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== 'local' || !changes[W24.key]) return;
+      const next = W24.normalize(changes[W24.key].newValue);
+      if (JSON.stringify(next) === JSON.stringify(settings)) return;
+      settings = next;
+      render();
     });
+  }
 
-    wireEditor(generalEditor);
-    wireEditor(siteEditor);
-    wireBundledAppEvents();
+  // The first start after the extension was renamed moves the settings to their new key.
+  async function loadSettings() {
+    const stored = await chrome.storage.local.get([W24.key, W24.oldKey]);
+    settings = await W24.load();
+    if (stored[W24.oldKey] === undefined) return;
+    if (stored[W24.key] === undefined) await chrome.storage.local.set({ [W24.key]: settings });
+    await chrome.storage.local.remove(W24.oldKey);
+  }
+
+  async function findTab() {
+    if (isPage) {
+      const id = Number(new URLSearchParams(location.search).get('tab'));
+      return id ? chrome.tabs.get(id).catch(() => null) : null;
+    }
+    const tabs = await chrome.tabs.query({ active: true, currentWindow: true }).catch(() => []);
+    return tabs[0] || null;
   }
 
   async function init() {
     try {
-      const [tabs, stored] = await Promise.all([
-        chrome.tabs.query({ active: true, currentWindow: true }).catch(() => []),
-        chrome.storage.local.get(W24.key)
-      ]);
-      settings = W24.normalize(stored[W24.key]);
-      activeTab = tabs[0] || null;
+      [activeTab] = await Promise.all([findTab(), loadSettings()]);
       if (activeTab && typeof activeTab.url === 'string') {
         try {
-          const parsed = new URL(activeTab.url);
-          activeIsNewTab = (parsed.protocol === 'chrome-extension:' && parsed.pathname.endsWith('/newtab/newtab.html')) ||
-            activeTab.url === 'chrome://newtab/' || activeTab.url === 'edge://newtab/';
-          activeSupported = (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
-            !['chromewebstore.google.com', 'microsoftedge.microsoft.com'].includes(parsed.hostname);
-          activeHost = W24.normalizeHost(parsed.hostname) || parsed.protocol.replace(':', '');
+          const url = new URL(activeTab.url);
+          activeIsNewTab = (url.protocol === 'chrome-extension:' && url.pathname.endsWith('/newtab/newtab.html')) || ['chrome://newtab/', 'edge://newtab/'].includes(activeTab.url);
+          activeSupported = ['http:', 'https:'].includes(url.protocol) && !['chromewebstore.google.com', 'microsoftedge.microsoft.com'].includes(url.hostname);
+          activeHost = activeSupported ? W24.normalizeHost(url.hostname) : '';
         } catch {
           activeSupported = false;
         }
       }
-      if (activeTab && activeSupported) {
+      if (activeSupported) {
         try {
           const info = await chrome.tabs.sendMessage(activeTab.id, { type: 'w24-diagnose' });
-          if (info && Array.isArray(info.siblingsDetected) && info.siblingsDetected.length > 0) {
-            activeHasSibling = true;
-          }
+          activeHasSibling = Boolean(info && Array.isArray(info.siblingsDetected) && info.siblingsDetected.length);
         } catch {
-          // Tab may need refresh; harmless.
+          // The tab was open before the extension was; it answers after a refresh.
         }
       }
-      const initialSite = currentSiteState();
-      if (activeTab && initialSite && initialSite.bundledApp === 'ytmusic' && chrome.tabs && typeof chrome.tabs.connect === 'function') {
+      const state = siteState();
+      if (state && state.bundledApp === 'ytmusic' && !isPage) {
         try {
           const port = chrome.tabs.connect(activeTab.id, { name: 'm24-popup' });
           port.onDisconnect.addListener(() => void chrome.runtime.lastError);
         } catch {
-          // Harmless when tab needs refresh.
+          // Same here: it needs a refresh.
         }
       }
-      activePanel = initialSite && (initialSite.customActive || initialSite.useBundled) ? 'site' : 'general';
-      render();
-      switchPanel(activePanel);
+      if (state && state.useBundled) activeSection.site = 'app-' + state.bundledApp;
       wireEvents();
-    } catch {
-      setStatus('Could not read preferences. Reopen the popup and try again.');
+      render();
+      switchPanel(state && (state.customActive || state.useBundled) ? 'site' : 'universal');
+      if (location.hash === '#backup') { switchPanel('universal'); openSection('backup'); }
+      $('openFull').hidden = isPage;
+    } catch (error) {
+      console.error(error);
+      setStatus('Could not read your settings. Open this again.');
     }
   }
 

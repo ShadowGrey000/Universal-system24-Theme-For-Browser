@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.7.0
+
+- **Renamed from General // system24 to Universal // system24.** Your settings carry over. If you have a `General-system24` folder, keep it where it is and with that name: the install command updates it in place.
+- **Spotify:** the cookie banner and its preference center are dark and readable now.
+- **New popup**, wider and taller, with sections on the left, a search box, a reset button for each setting and section, and a full-page version.
+- **More settings:** 83 for the look of all websites, each of them also per site, up from 32. New are panel, line, text, heading and link colors, wallpapers, vignette, scanlines, light and particle shapes, pointer trail and ripples, text spacing and weight, reading width, picture color, contrast, blur and corners, a page dimmer, warmth, focus outline, scrollbars and more.
+- **81 settings for the five dedicated themes**, which are now available from any page: sizes and spacing, things to hide, round avatars and covers, note titles, message rows, lyrics size and others.
+- **Presets:** Classic, Calm, Neon, OLED, Soft, Reader and Night.
+- **Schedule:** theme pages always, between two hours, or while the system is dark. **Only theme sites I choose** leaves every other site alone.
+- **Backup:** save and load all settings as a file.
+- **Browser theme:** the `theme` folder is included. Load it at `chrome://extensions`, and recolor it from the New Tab page's **browser theme** section. Updating keeps the one you saved.
+
 ## 1.6.0
 
 - **Glow around videos & photos** no longer draws a border, only the glow.
@@ -10,7 +22,7 @@
 ## 1.5.0
 
 - **YouTube:** removed the black and grey boxes around the video on Shorts and watch pages (default and theater view). In the HUD style, YouTube's ambient light is hidden so the grid runs up to the picture. Fullscreen bars are plain black.
-- **Discord, Gmail, Keep, Spotify and YT Music** now follow every **General Websites** theme setting, including light color, brightness and speed, grid, panel glow, beams, particles, trail length, click ripples, darkness, image brightness, text size, border thickness, corner radius, brackets and text glow. **Engine mode** is the exception: it only applies to the universal theme, and the popup now hides it on these sites.
+- **Discord, Gmail, Keep, Spotify and YT Music** now follow every **Universal Websites** theme setting, including light color, brightness and speed, grid, panel glow, beams, particles, trail length, click ripples, darkness, image brightness, text size, border thickness, corner radius, brackets and text glow. **Engine mode** is the exception: it only applies to the universal theme, and the popup now hides it on these sites.
 - **This Site** can be edited right away on those five sites. The first change starts a custom theme for that site only.
 - YT Music draws about a third of the chosen number of beams, to keep playback smooth.
 - Discord panels show corner brackets when **Panel corner brackets** is on, which is the default. HUD panels in Gmail, Keep and Spotify have a faint glow; set **Panel glow** to 0 to remove it.
@@ -30,8 +42,8 @@
 
 ## 1.3.0
 
-- Bundled all five dedicated system24 themes directly inside `General // system24` under `themes/` (**Discord**, **Gmail**, **Google Keep**, **Spotify**, and **YouTube Music**) with a unified `themes/bridge.js` + `themes/bridge.css` layer and per-app signature controls inside the **This Site** panel.
-- Added customizable fonts (`fontPreset` with 10 curated presets plus a `customFont` text input for any installed font) across both **General Websites**, **This Site**, Shadow DOM, and all five bundled dedicated apps.
+- Bundled all five dedicated system24 themes directly inside `Universal // system24` under `themes/` (**Discord**, **Gmail**, **Google Keep**, **Spotify**, and **YouTube Music**) with a unified `themes/bridge.js` + `themes/bridge.css` layer and per-app signature controls inside the **This Site** panel.
+- Added customizable fonts (`fontPreset` with 10 curated presets plus a `customFont` text input for any installed font) across both **Universal Websites**, **This Site**, Shadow DOM, and all five bundled dedicated apps.
 - Added **Link glow on hover (no underline)** (`linkGlow`), removing underlines when hovering links and adding an accent text glow.
 - Added **Glow around videos & photos** (`mediaGlow` + 1% **Video & photo glow strength** `10–150%`), framing photos, videos, and clipped media containers without adding boxes around tiny icons, logos, or doodles.
 - Fixed flat dark-gray matte rectangles behind Google Doodles and dark-mode logos (`#22242a` / `#202124`) by clearing CSS `background-color` on image/sprite containers and applying an automatic GPU SVG `<filter>` matte keyer so the HUD grid shines cleanly behind the artwork.
@@ -39,7 +51,7 @@
 ## 1.2.0
 
 - Removed all injected pseudo-element text and glyphs from websites (`[` `]` brackets on ARIA tabs and blinking heading cursors), keeping typography strictly font-only without adding characters to page content.
-- Separated the entire extension popup into two main panels: **General Websites** (for all uncustomized sites) and **This Site** (controlled by checking or unchecking **Custom theme for this site**), with full independent per-site theme profiles, persistent remembered site settings, **Copy from General**, and **Forget site theme**.
+- Separated the entire extension popup into two main panels: **Universal Websites** (for all uncustomized sites) and **This Site** (controlled by checking or unchecking **Custom theme for this site**), with full independent per-site theme profiles, persistent remembered site settings, **Copy from General**, and **Forget site theme**.
 - Upgraded the universal surface engine (`surfaces.js`, `theme.css`, `hud.css`, `shadow.js`, `sites.css`) to override dark charcoal and blue-gray panels, sidebars, composer boxes, action toolbars, citation chips, buttons, borders, and dark-gray gradient fades (such as Google Search AI Overview cards and similar dark-mode web app widgets) onto translucent system24 surfaces with crisp 1px hairlines and no nested alpha double-stacking.
 
 ## 1.1.0
@@ -50,7 +62,7 @@
 
 ## 1.0.0
 
-- Initial release of General // system24.
+- Initial release of Universal // system24.
 - Universal `smart`, `overlay`, and `filter` modes with both `HUD` and `Classic` styles.
 - Five preset accents (Cyan, Red, Green, Purple, Amber) plus custom `#rrggbb` accent and independent HUD light color, brightness, speed, and panel transparency.
 - Frame-budgeted computed-style surface/text/border/SVG/icon-font engine (`surfaces.js`) and CSP-safe open Shadow DOM stylesheet sync (`shadow.js`).

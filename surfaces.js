@@ -1,5 +1,5 @@
 // Universal computed-style surface, text, border, icon, media, doodle matte-keying,
-// and landmark engine for General // system24. Budgeted per frame with batched reads
+// and landmark engine for Universal // system24. Budgeted per frame with batched reads
 // before writes, open Shadow DOM traversal, icon-font protection, dark/gray panel override,
 // photo/video glow framing, and clean teardown on disable. Never injects text onto pages.
 (() => {
@@ -307,7 +307,7 @@
   }
 
   function tagPhoto(node, w, h, isDoodle, isSvgSrc, writes) {
-    if (!root.hasAttribute('data-w24-media-glow') && !root.hasAttribute('data-w24-media-border')) return;
+    if (!['data-w24-media-glow', 'data-w24-media-border', 'data-w24-media-radius'].some(attr => root.hasAttribute(attr))) return;
     if (isDoodle || isSvgSrc || w < 96 || h < 64) return;
     if (node.hasAttribute('data-w24-doodle')) return;
     if (node.closest('header, nav, [role="banner"]') && h <= 104) return;
@@ -891,6 +891,7 @@
       root.hasAttribute('data-w24-brackets'),
       root.hasAttribute('data-w24-media-glow'),
       root.hasAttribute('data-w24-media-border'),
+      root.hasAttribute('data-w24-media-radius'),
       root.hasAttribute('data-w24-square')
     ].join('|');
 
@@ -902,7 +903,7 @@
       rescanAll();
     }).observe(root, {
       attributes: true,
-      attributeFilter: ['data-w24', 'data-w24-mode', 'data-w24-style', 'data-w24-mono', 'data-w24-brackets', 'data-w24-media-glow', 'data-w24-media-border', 'data-w24-square']
+      attributeFilter: ['data-w24', 'data-w24-mode', 'data-w24-style', 'data-w24-mono', 'data-w24-brackets', 'data-w24-media-glow', 'data-w24-media-border', 'data-w24-media-radius', 'data-w24-square']
     });
 
     if (root.hasAttribute('data-w24')) {

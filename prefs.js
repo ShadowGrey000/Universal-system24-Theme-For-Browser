@@ -14,7 +14,6 @@
 
   const host = location.hostname;
   let currentSettings = W24.defaults;
-  let loaded = false;
 
   function hasExternalSibling() {
     // Attributes placed by our own bundled dedicated theme bridge are NOT external siblings.
@@ -27,7 +26,7 @@
 
   function sync(settings) {
     currentSettings = settings;
-    const state = W24.resolve(settings, host, { hasSibling: hasExternalSibling() });
+    const state = W24.resolve(settings, host, { hasSibling: hasExternalSibling(), isTop });
     W24.apply(root, state, isTop);
   }
 
@@ -39,15 +38,5 @@
     sync(currentSettings);
   }).observe(root, { attributes: true, attributeFilter: [...W24.siblingAttrs, 'data-w24-bundled'] });
 
-  if (typeof chrome !== 'undefined' && chrome.storage) {
-    chrome.storage.onChanged.addListener((changes, area) => {
-      if (area !== 'local' || !changes[W24.key]) return;
-      loaded = true;
-      sync(W24.normalize(changes[W24.key].newValue));
-    });
-
-    chrome.storage.local.get(W24.key).then(values => {
-      if (!loaded) sync(W24.normalize(values[W24.key]));
-    }).catch(() => {});
-  }
+  W24.follow(sync);
 })();

@@ -3,150 +3,343 @@
 Install steps are in the [README](../README.md#install). This page explains what each control does.
 
 - [How the popup is organized](#how-the-popup-is-organized)
-- [Look](#look)
-- [HUD lights and cursor](#hud-lights-and-cursor)
-- [Fonts, glow, media and geometry](#fonts-glow-media-and-geometry)
-- [Built-in themes and site memory](#built-in-themes-and-site-memory)
-- [Settings for each built-in theme](#settings-for-each-built-in-theme)
+- [Theme settings](#theme-settings)
+- [Sites and schedule](#sites-and-schedule)
+- [Settings of each dedicated theme](#settings-of-each-dedicated-theme)
+- [Backup and reset](#backup-and-reset)
 - [New tab page](#new-tab-page)
-- [Resetting](#resetting)
 
 ## How the popup is organized
 
-![The settings popup from top to bottom](preview/popup-general.webp)
+![Four sections of the settings popup: look, moving lights, pictures and video, sites and schedule](preview/popup-universal.webp)
 
-**Active**, at the top right, pauses the extension everywhere.
+At the top are two tabs with the same theme settings:
 
-Below it, a card shows the site you are on and which theme it uses:
+- **Universal Websites** is the look for every site without its own theme.
+- **This Site** is only for the site you are on.
+
+On the left is the list of sections, with a search box that looks through all of them. Every setting you have changed shows a **↺** that puts it back. **Reset section** does that for the whole section.
+
+**Active**, at the top right, pauses the extension everywhere. **Full page** opens the same settings in a tab, with more room:
+
+![The settings as a full page](preview/popup-full.webp)
+
+The strip below shows the site you are on and which theme it uses:
 
 | Badge | Meaning |
 | --- | --- |
-| `[USING GENERAL]` | The site follows **General Websites** |
-| `[CUSTOM THEME]` | The site has its own theme |
-| `[BUILT-IN · DISCORD]` and similar | One of the five built-in themes is running |
-| `[SITE OFF]`, `[GLOBAL OFF]` | Paused here, or paused everywhere |
-| `[SIBLING]` | A separate system24 extension is handling this site |
-| `[NATIVE HUD]` | The site already has this look, so it is skipped |
+| `[UNIVERSAL]` | The site follows **Universal Websites** |
+| `[CUSTOM]` | The site has its own theme |
+| `[DEDICATED]` | One of the five dedicated themes is running |
+| `[DEDICATED · CUSTOM]` | A dedicated theme with its own colors and settings |
+| `[SITE OFF]`, `[OFF]` | Paused here, or paused everywhere |
+| `[SCHEDULED OFF]` | The schedule has the theme off right now |
+| `[NOT CHOSEN]` | **Only theme sites I choose** is on, and this site isn't one of them |
+| `[OTHER EXTENSION]` | A separate system24 extension is handling this site |
+| `[OWN HUD]` | The site already has this look, so it is skipped |
 | `[NEW TAB]` | You are on the system24 new tab page |
-| `[RESTRICTED]` | A browser page or store that extensions can't change |
-
-Then there are two tabs with the same controls:
-
-- **General Websites** is the look for every site without its own theme.
-- **This Site** is only for the site you are on.
+| `[NOT THEMED]` | A browser page or store that extensions can't change |
 
 ### Giving a site its own theme
 
-<img src="preview/popup-site.webp" alt="The popup on github.com with a custom green theme" width="300">
+<img src="preview/popup-site.webp" alt="The popup on github.com with a custom green theme" width="700">
 
 1. Open the site, then the popup.
 2. Check **Custom theme for this site**. It starts as a copy of what you see now.
 3. Change anything. Only this site is affected.
 
-Uncheck the box to follow **General Websites** again. The site's theme is remembered, and checking the box brings it back. **Copy from General** starts it over from your general look, and **Forget site theme** deletes it.
+Uncheck the box to follow **Universal Websites** again. The site's theme is remembered, and checking the box brings it back. **Copy from Universal** starts it over from your universal look, and **Forget** deletes it.
 
-On Discord, Gmail, Keep, Spotify and YouTube Music you can skip step 2: the first change creates the site's theme.
+On Discord, Gmail, Keep, Spotify and YouTube Music you can skip step 2: the first change to a theme setting creates the site's theme.
 
-## Look
+## Theme settings
 
-| Setting | What it does |
-| --- | --- |
-| **Auto-vary accent per uncustomized site** | Gives each site one of the five accents. A site always gets the same one. Only under **General Websites**. |
-| **Accent color** | Cyan, red, green, purple, amber, or any color from the picker. |
-| **Style** | **HUD** has the grid, lights and accent cursor. **Classic** is flat and still. |
-| **Engine mode** | How websites are recolored; see below. The built-in themes don't use it. |
-| **Panel transparency** | How much of the grid shows through panels. 0% is solid. HUD only. |
-| **Save resources (calm mode)** | Turns off movement, the accent cursor, click ripples and every glow at once. Your choices come back when you turn it off. |
+These are in both tabs. Drag a slider, or type an exact number in the box beside it. A setting that can't do anything on a dedicated theme is hidden there, and one that needs another setting is dimmed until that one is on.
 
-### Engine modes
+### Look
 
-- **Smart system24** (default) recolors each part of the page: backgrounds, text, borders, buttons and icons.
-- **Overlay only** keeps the site's own colors and adds the font, corners, cursor and glow. Use it when Smart makes a site hard to read.
-- **Filter fallback** inverts the whole page and turns photos and videos back to their real colors. It is cruder, but handles pages Smart can't.
+**Presets** set a whole look with one click: system24 (the default), Classic, Calm, Neon, OLED, Soft, Reader and Night. They keep your accent, font and engine mode.
 
-## HUD lights and cursor
+**Engine mode** decides how websites are recolored. The dedicated themes don't use it.
 
-These appear only in the HUD style.
+- **Smart** (default) recolors each part of the page: backgrounds, text, borders, buttons and icons.
+- **Overlay** keeps the site's own colors and adds the font, corners, pointer and glow. Use it when Smart makes a site hard to read.
+- **Filter** inverts the whole page and turns photos and videos back to their real colors. It is cruder, but handles pages Smart can't.
 
-| Setting | Range | Default |
-| --- | --- | --- |
-| **Moving grid & beams** | on or off | on |
-| **Keep moving unfocused**: continue while you use another window | on or off | off |
-| **Light color**: follow the accent, or use another color | any | follow accent |
-| **Light brightness** | 0–150% | 75% |
-| **Light speed** | 5–400% | 100% |
-| **Grid & scanlines**: how visible they are | 0–100% | 100% |
-| **Panel glow** | 0–100% | 20% |
-| **Light beams**: how many | 0–24 | 11 |
-| **Particles**: how many | 0–80 | 32 |
-| **Accent cursor & trail** | on or off | on |
-| **Square click ripples** | on or off | on |
-| **Cursor trail length** | 0–45 | 26 |
+| Setting | Note | Values | Default |
+| --- | --- | --- | --- |
+| **Accent color** | Links, buttons, lights | any color | Cyan |
+| **Style** | HUD is lit, Classic is flat | HUD, Classic | HUD |
+| **Engine mode** | Try Filter where Smart fails | Smart, Overlay, Filter | Smart |
+| **Save resources** | Turns off all movement and glow | on or off | off |
 
-YouTube Music draws about a third of the chosen number of beams, to keep playback smooth.
+### Panels & lines
 
-Drag a slider, or type an exact number in the box beside it.
+**Panel transparency** only counts in the HUD style.
 
-## Fonts, glow, media and geometry
+| Setting | Note | Values | Default |
+| --- | --- | --- | --- |
+| **Panel transparency** | How much of the background shows through | 0 to 100% | 22% |
+| **Darkness** | From pure black to charcoal | 0 to 100% | 50% |
+| **Panel color** | Tints the greys | any color | the theme's own |
+| **Panel color strength** |  | 0 to 100% | 60% |
+| **Panel glow** |  | 0 to 100% | 20% |
+| **Line color** | Borders and dividers | any color | the theme's own |
+| **Line thickness** |  | 0 to 4 px | 1 px |
+| **Main buttons** |  | Outlined, Solid, No outline | Outlined |
+| **Set corner radius** | Off keeps each site's own corners | on or off | on |
+| **Corner radius** |  | 0 to 16 px | 0 px |
+| **Corner brackets** | Accent marks on the main panels | on or off | on |
+| **Bracket length** |  | 4 to 48 px | 14 px |
+| **Bracket thickness** |  | 1 to 6 px | 2 px |
+
+### Background
+
+Only in the HUD style.
+
+| Setting | Note | Values | Default |
+| --- | --- | --- | --- |
+| **Wallpaper** | The pattern behind the panels | Circuit grid, Plain grid, Dots, Crosses, None | Circuit grid |
+| **Wallpaper strength** |  | 0 to 100% | 100% |
+| **Wallpaper blur** |  | 0 to 24 px | 0 px |
+| **Dark edges** | Fades the wallpaper toward the sides | 0 to 160% | 100% |
+| **Scanlines** | Fine horizontal lines | 0 to 800% | 100% |
+| **Corner glow** | The two large soft lights | 0 to 400% | 100% |
+
+### Moving lights
+
+Only in the HUD style. YouTube Music draws about a third of the chosen number of beams, to keep playback smooth.
+
+| Setting | Note | Values | Default |
+| --- | --- | --- | --- |
+| **Moving lights** | Beams and particles | on or off | on |
+| **Keep moving in the background** | Also while another window is in front | on or off | off |
+| **Light color** |  | any color | the accent |
+| **Frame limit** | Lower uses less power | Display speed, 15 a second, 30 a second, 60 a second | Display speed |
+| **Light brightness** |  | 0 to 150% | 75% |
+| **Light speed** |  | 5 to 400% | 100% |
+| **Beams** |  | 0 to 24 | 11 |
+| **Beam length** |  | 20 to 400% | 100% |
+| **Beam thickness** |  | 50 to 500% | 100% |
+| **Beam direction** |  | Both ways, Horizontal, Vertical | Both ways |
+| **Particles** |  | 0 to 80 | 32 |
+| **Particle size** |  | 50 to 500% | 100% |
+| **Particle shape** |  | Squares, Dots | Squares |
+
+### Pointer
+
+Only in the HUD style.
+
+| Setting | Note | Values | Default |
+| --- | --- | --- | --- |
+| **Accent pointer and trail** |  | on or off | on |
+| **Click ripples** |  | on or off | on |
+| **Trail length** |  | 0 to 45 | 26 |
+| **Ripple size** |  | 25 to 300% | 100% |
+| **Trail thickness** |  | 20 to 300% | 100% |
+| **Ripple shape** |  | Square, Circle | Square |
+| **Trail fade speed** | Also how fast ripples end | 25 to 300% | 100% |
+
+### Text
+
+Icons keep their own font. If a font isn't installed, the next similar one is used.
+
+| Setting | Note | Values | Default |
+| --- | --- | --- | --- |
+| **Override website font** |  | on or off | on |
+| **Font** | Must be installed | ten choices, or a custom one | System24 Mono |
+| **Custom font name** |  | any installed font | none |
+| **Text size** |  | 80 to 130% | 100% |
+| **Text color** |  | any color | the theme's own |
+| **Text weight** |  | Default, Light, Regular, Medium, Semibold, Bold | Default |
+| **Line spacing** |  | Default, Tight, Normal, Relaxed, Double | Default |
+| **Letter spacing** |  | -5 to 25% | 0% |
+| **Word spacing** |  | 0 to 60% | 0% |
+| **Longest text line** | In characters; 0 leaves it to the site | 0 to 140 characters | off |
+| **Ligatures** | Joined signs such as => in code fonts | on or off | on |
+| **Italics** |  | on or off | on |
+
+### Headings & links
+
+| Setting | Note | Values | Default |
+| --- | --- | --- | --- |
+| **Heading color** |  | any color | the theme's own |
+| **Heading weight** |  | Default, Light, Regular, Medium, Semibold, Bold | Default |
+| **Heading letters** |  | Default, UPPERCASE, lowercase, Capitalized | Default |
+| **Heading size** |  | 60 to 160% | 100% |
+| **Link color** |  | any color | the theme's own |
+| **Underline links** |  | Default, Always, On hover, Never | Default |
+| **Link glow on hover** | Replaces the underline | on or off | on |
+| **Text glow on hover** | Buttons, tabs, and headings | on or off | off |
+
+### Pictures & video
+
+| Setting | Note | Values | Default |
+| --- | --- | --- | --- |
+| **Brightness** | Pictures and videos | 50 to 100% | 100% |
+| **Color** | 0 is black and white | 0 to 200% | 100% |
+| **Contrast** |  | 50 to 150% | 100% |
+| **Blur** | Hides pictures on a shared screen | 0 to 40 px | 0 px |
+| **Original on hover** | Undoes the four above under the pointer | on or off | on |
+| **Picture corner radius** |  | 0 to 48 px | 0 px |
+| **Borders** |  | on or off | off |
+| **Glow** |  | on or off | off |
+| **Glow strength** |  | 10 to 150% | 65% |
+
+### Page & comfort
+
+**Dim the page** and **Warmth** sit on top of the whole page and let every click through.
+
+| Setting | Note | Values | Default |
+| --- | --- | --- | --- |
+| **Dim the page** | Darkens everything, also pictures | 0 to 80% | 0% |
+| **Warmth** | Less blue light in the evening | 0 to 100% | 0% |
+| **Selected text** |  | Accent, Soft accent, White, Browser default | Accent |
+| **Keyboard focus outline** |  | Thin, Thick, Glowing, Browser default | Thin |
+| **Scrollbars** |  | Default, Thin, Hidden | Default |
+| **Accent scrollbars** |  | on or off | off |
+| **Smooth scrolling** | For jumps inside a page | on or off | off |
+| **Stop page animations** | The site's own, not the theme's | on or off | off |
+| **Fade pinned bars** | Bars that follow you, until hovered | on or off | off |
+| **Striped tables** |  | on or off | off |
+| **Wrap long code lines** |  | on or off | off |
+
+## Sites and schedule
+
+These are for the extension as a whole, under **Universal Websites**.
 
 | Setting | What it does | Default |
 | --- | --- | --- |
-| **Override website font** | Uses your font instead of the site's. Icons are left alone. | on |
-| **Font family** | Ten choices, or **Custom font...** with the name of any font installed on your computer. If a font isn't installed, the next similar one is used. | System24 Mono |
-| **Link glow on hover (no underline)** | Links glow under the mouse instead of getting an underline. | on |
-| **Glow around videos & photos** | An accent glow around media, but not small icons or logos. Turning it on shows a strength slider, 10–150%. | off |
-| **Borders around videos & photos** | A thin accent line around media, using **Border thickness**. | off |
-| **Text glow on hover** | Headings and controls glow under the mouse. | off |
-| **Darkness (OLED → Charcoal)** | 0% is pure black, 100% is dark gray. | 50% |
-| **Image & video brightness** | Dims media, 50–100%. | 100% |
-| **Text size scale** | 80–130%. | 100% |
-| **Border thickness** | 0–4 px. | 1 px |
-| **Corner radius** | 0–16 px. Works while **Override corner radius** is on. | 0 px |
-| **Override corner radius** | Uses your corner radius everywhere. Off keeps each site's own corners. | on |
-| **Panel corner brackets** | The small accent corners on panels. | on |
+| **Vary the accent per site** | Each site without its own theme gets one of the five accents, always the same one. | off |
+| **Dedicated themes** | Off treats Discord, Gmail, Keep, Spotify and YouTube Music like any other website. | on |
+| **Extra polish for popular sites** | Fixes for GitHub, Google, YouTube, Wikipedia, Reddit, Stack Overflow, MDN and Hacker News. | on |
+| **Step aside for other system24 extensions** | Leaves a site alone while a separate system24 extension runs there. | on |
+| **Only theme sites I choose** | Other sites keep their own look. Open a site and check **Theme this site** to add it. The dedicated themes stay on. | off |
+| **Theme embedded frames** | Also themes players, comments and other pages inside a page. | on |
+| **When to theme** | Always, between two hours of the day, or while your system is in dark mode. | Always |
+| **New Tab settings** | Opens the new tab page's settings. | |
+| **Copy my accent to it** | Copies your universal accent to the new tab page once. | |
+| **Remembered sites** | Every site with its own theme or that you turned off. **Forget** removes one. | |
 
-## Built-in themes and site memory
+## Settings of each dedicated theme
 
-At the bottom of **General Websites**:
+![The popup on each of the five sites with a dedicated theme, and a search for glow](preview/popup-apps.webp)
 
-| Setting | What it does |
-| --- | --- |
-| **Built-in Discord, Gmail, Keep, Spotify, YTMusic** | Off treats those five like any other website. |
-| **Built-in top-site polish** | Extra fixes for GitHub, Google, YouTube, Wikipedia, Reddit, Stack Overflow, MDN and Hacker News. |
-| **Yield to standalone sibling themes** | Steps aside on a site where a separate system24 extension is running. |
-| **New Tab settings** | Opens the new tab page's settings. |
-| **Sync New Tab accent** | Copies your general accent to the new tab page once. |
-| **Remembered sites** | Every site with its own theme or that you paused. **Remove** forgets one, **Clear all remembered sites** forgets them all. |
+They are under **Universal Websites** at any time, and under **This Site** while you are on the site. There, the menu beside the theme's name switches between **Dedicated theme** and **Universal engine**, which treats the site like any other.
 
-## Settings for each built-in theme
+### Discord
 
-![The popup on each of the five built-in themes](preview/popup-apps.webp)
+| Setting | Note | Values | Default |
+| --- | --- | --- | --- |
+| **Server bar along the top** |  | on or off | on |
+| **Panel labels** |  | on or off | on |
+| **Glow on buttons** |  | on or off | off |
+| **Space between panels** |  | 0 to 32 px | 12 px |
+| **Server icon size** |  | 24 to 64 px | 40 px |
+| **Space between messages** |  | 0 to 48 px | 17 px |
+| **Unread line thickness** |  | 0 to 8 px | 4 px |
+| **Title in the top bar** |  | Centered, Left, Hidden | Centered |
+| **Loading screen** |  | Discord, system24 text, Cats | Discord |
+| **Small user panel** |  | on or off | off |
+| **ASCII channel titles** |  | on or off | off |
+| **Round avatars** |  | on or off | off |
+| **Hide avatar decorations** |  | on or off | off |
+| **Hide the member list** |  | on or off | off |
+| **Hide Active Now** |  | on or off | off |
+| **Hide Nitro, Shop, and Quests** | In the direct message list | on or off | off |
+| **Hide who is typing** |  | on or off | off |
 
-Open the site, then the popup. The menu beside the theme's name switches between **Dedicated theme** and **Universal engine**, which treats the site like any other.
+### Gmail
 
-**Discord**
-- **Top horizontal server bar:** servers along the top instead of the left side.
-- **Panel labels:** the small names on panel frames.
-- **Accent button glow**
+| Setting | Note | Values | Default |
+| --- | --- | --- | --- |
+| **Dark email bodies** | Off shows messages on white | on or off | on |
+| **[Brackets] on category tabs** |  | on or off | on |
+| **Blinking cursor after subjects** |  | on or off | on |
+| **Striped message list** |  | on or off | off |
+| **Extra row height** |  | 0 to 14 px | 0 px |
+| **Unread mark thickness** |  | 0 to 10 px | 2 px |
+| **Read message strength** | Lower makes unread mail stand out | 30 to 100% | 100% |
+| **Subject size** | In an open conversation | 14 to 36 px | 20 px |
+| **Hide message previews** |  | on or off | off |
+| **Hide attachment chips** |  | on or off | off |
+| **Hide category tabs** |  | on or off | off |
+| **Hide the right side panel** |  | on or off | off |
+| **Hide the footer** |  | on or off | off |
 
-**Gmail**
-- **Dark email bodies:** darkens the emails themselves. Turn it off to read an email in its original colors.
+### Google Keep
 
-**Google Keep**
-- **Title-only notes (hover to reveal):** blurs notes until you point at them, which helps when others can see your screen.
+| Setting | Note | Values | Default |
+| --- | --- | --- | --- |
+| **Only show note titles** | The note appears on hover | on or off | on |
+| **Show notes on hover** | Off: only when opened | on or off | on |
+| **Mark untitled notes** |  | on or off | on |
+| **Accent fill on hover** |  | on or off | on |
+| **Title position** |  | Centered, Top, Left | Centered |
+| **Title size** |  | 11 to 26 px | 15 px |
+| **Blur behind titles** |  | 0 to 20 px | 7 px |
+| **Cover behind titles** |  | 0 to 100% | 55% |
+| **Note color strength** |  | 0 to 100% | 100% |
+| **Note picture strength** |  | 0 to 60% | 12% |
 
-**Spotify**
-- **Transparent fill around song thumbnails** and **Transparent profile & page headers:** remove Spotify's colored boxes and header washes.
-- **Artist & playlist banner photos**
-- **Song & card lines**, **Section / shelf lines**, **Main panel frame lines:** which outlines are drawn.
-- **Panel labels**, **Accent border on hover**, **Accent text glow**
+### Spotify
 
-**YouTube Music**
-- **Shelf legends:** puts each shelf's title on its frame.
-- **Accent glow**
-- **Toggle Media-Only View:** shows only the video or cover. Press `Escape` to leave.
-- **Fill window in media view:** fills the whole window instead of fitting inside it.
-- **Media controls hide delay:** 1–6 seconds.
+| Setting | Note | Values | Default |
+| --- | --- | --- | --- |
+| **See-through cards** | Around song and album covers | on or off | on |
+| **See-through page headers** |  | on or off | on |
+| **Artist and playlist photos** |  | on or off | on |
+| **Photo darkness** |  | 0 to 100% | 55% |
+| **Lines around songs and cards** |  | on or off | off |
+| **Lines around sections** |  | on or off | on |
+| **Lines around panels** |  | on or off | on |
+| **Panel labels** | [Main], [Nav], [Library] | on or off | on |
+| **Accent lines on hover** |  | on or off | on |
+| **Accent text on hover** |  | on or off | on |
+| **Strong text glow** |  | on or off | off |
+| **Round play buttons** |  | on or off | off |
+| **Round artist pictures** |  | on or off | off |
+| **Space between panels** |  | 0 to 32 px | 16 px |
+| **Section width** |  | 50 to 100% | 100% |
+| **Space between sections** |  | 0 to 64 px | 24 px |
+| **Space inside sections** |  | 0 to 32 px | 12 px |
+| **Player bar padding** |  | 0 to 28 px | 12 px |
+| **Progress bar height** |  | 2 to 14 px | 4 px |
+| **Lyrics size** |  | 50 to 160% | 100% |
+| **Hide "Install app"** |  | on or off | off |
+| **Hide the page footer** |  | on or off | off |
+
+### YouTube Music
+
+Under **This Site** there is also **Switch the media-only view**, which shows only the video or cover. Press `Escape` to leave it.
+
+| Setting | Note | Values | Default |
+| --- | --- | --- | --- |
+| **Titles on section frames** |  | on or off | on |
+| **Accent glow** |  | on or off | off |
+| **Accent glow size** |  | 0 to 40 px | 12 px |
+| **Page width** |  | 800 to 2600 px | 1600 px |
+| **Space around sections** |  | 0 to 48 px | 20 px |
+| **Section title size** |  | 12 to 36 px | 18 px |
+| **Queue width** |  | 300 to 900 px | 520 px |
+| **Queue height** |  | 40 to 95% of the window | 85% of the window |
+| **Space under the queue** |  | 0 to 64 px | 24 px |
+| **Library columns** |  | 2 to 14 | 9 |
+| **Library spacing** |  | 0 to 48 px | 18 px |
+| **Space above the library** |  | 0 to 64 px | 16 px |
+| **Media view fills the window** |  | on or off | off |
+| **Hide media controls after** |  | 1 to 6 s | 2 s |
+| **Instrument rails** | The panels at the edges in HUD style | on or off | on |
+| **Pointer sparks** |  | on or off | on |
+| **Box around the pointer** | Over things you can click | on or off | on |
+| **Round artist pictures** |  | on or off | off |
+| **Hide the mood buttons** |  | on or off | off |
+
+## Backup and reset
+
+- **Save to a file** and **Load from a file**, under **Backup**, move every setting in the popup, including the ones for single sites. Loading opens the full page first, because a popup closes when you pick a file.
+- **Reset everything**, at the bottom, returns every setting to its default and forgets all remembered sites. It asks you to click twice.
+- The new tab page isn't affected by either. **Reset all settings** under its own **backup** section resets that page. Shortcuts, tasks and notes are kept, and **Undo** brings the settings back.
 
 ## New tab page
 
@@ -184,11 +377,6 @@ Drag a panel by its label to move it. Drag the edge below a panel or beside a si
 | **custom css** | Your own styles |
 | **backup** | Save or restore settings, shortcuts, tasks, notes and the background image as one file |
 
-**Browser theme needs one more folder.** It saves into a `theme` folder that this extension doesn't include. Get it from the ZIP in the [New Tab releases](https://github.com/ShadowGrey000/NewTab-system24-Theme-For-Browser/releases/latest), then follow the two steps in that section.
+**Browser theme** colors Chrome's own tabs and toolbar; the folder for it is included. In that section, press **Save to theme folder** and pick the `theme` folder inside this extension's folder. Then open `chrome://extensions`, click **Load unpacked** and pick that same `theme` folder. To use the default colors, skip the first step. Updating with the install command keeps the theme you saved.
 
 **If custom CSS hides the page:** on `chrome://extensions`, open this extension's **Details**, then **Extension options**. Custom CSS is skipped there, so you can fix it.
-
-## Resetting
-
-- **Reset all** in the popup returns every website setting to its default and forgets all remembered sites. It happens at once, without asking. The new tab page is not affected.
-- **Reset all settings** under **backup** on the new tab page resets that page. Shortcuts, tasks and notes are kept, and **Undo** brings the settings back.

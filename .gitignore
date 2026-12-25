@@ -2,3 +2,6 @@
 Thumbs.db
 *.zip
 node_modules/
+
+# Chrome writes this when the browser theme is loaded.
+theme/Cached Theme.pak

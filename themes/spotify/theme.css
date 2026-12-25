@@ -190,7 +190,7 @@ html[data-s24][data-s24-transparent-headers="true"] #main-view .main-view-contai
   background-image: none !important;
 }
 html[data-s24][data-s24-transparent-headers="true"] #main-view .before-scroll-node [data-testid="background-image"] + div {
-  background: linear-gradient(rgb(var(--w24-bg-rgb, 12 12 12) / .2), rgb(var(--w24-bg-rgb, 12 12 12) / .55) 60%, rgb(var(--w24-bg-rgb, 12 12 12) / .9)) !important;
+  background: linear-gradient(rgb(var(--w24-bg-rgb, 12 12 12) / calc(var(--s24-banner-shade, 55%) * .36)), rgb(var(--w24-bg-rgb, 12 12 12) / var(--s24-banner-shade, 55%)) 60%, rgb(var(--w24-bg-rgb, 12 12 12) / calc(var(--s24-banner-shade, 55%) * 1.64))) !important;
 }
 html[data-s24][data-s24-transparent-headers="true"] #main-view .before-scroll-node [data-testid="background-image"] + div::after { background: none !important; }
 html[data-s24][data-s24-transparent-headers="true"] #main-view[data-s24-genre] .before-scroll-node,
@@ -257,7 +257,7 @@ html[data-s24] :is(button[data-testid="control-button-playpause"], button[data-t
   color: #111 !important;
 }
 html[data-s24] :is(button[data-testid="control-button-playpause"], button[data-testid="play-button"], [data-testid="play-button"] button) svg { color: #111 !important; fill: currentColor; }
-html[data-s24] [data-testid="now-playing-bar"] { padding: 12px 10px 6px !important; position: relative; }
+html[data-s24] [data-testid="now-playing-bar"] { padding: var(--s24-player-padding, 12px) 10px calc(var(--s24-player-padding, 12px) / 2) !important; position: relative; }
 html[data-s24] [data-testid="progress-bar"] {
   --fg-color: var(--s24-accent);
   --is-active-fg-color: var(--s24-accent);
@@ -283,6 +283,39 @@ html[data-s24] [data-testid="signup-bar"] {
   border-top: 1px solid var(--s24-border) !important;
 }
 html[data-s24] [data-s24-banner-art] { display: none !important; margin: 0 !important; padding: 0 !important; }
+
+/* The cookie banner and its preference center (OneTrust), which bring their own light colors. */
+html[data-s24] #onetrust-consent-sdk :is(#onetrust-banner-sdk, #onetrust-pc-sdk) {
+  background: var(--s24-bg) !important;
+  color: var(--s24-text) !important;
+  border: 1px solid var(--s24-border) !important;
+  box-shadow: 0 0 42px rgb(0 0 0 / .8) !important;
+}
+html[data-s24] #onetrust-consent-sdk :is(#onetrust-banner-sdk, #onetrust-pc-sdk) :is(div, section, ul, li, p, span, label, table, tr, td):not(.ot-switch-nob, .onetrust-pc-dark-filter, .ot-switch-nob *) {
+  background-color: transparent !important;
+  border-color: var(--s24-border) !important;
+  color: var(--s24-text) !important;
+}
+html[data-s24] #onetrust-consent-sdk [role="dialog"] { border: 0 !important; box-shadow: none !important; }
+html[data-s24] #onetrust-consent-sdk :is(h1, h2, h3, h4, h5, strong, b) { background: transparent !important; color: #ededed !important; }
+html[data-s24] #onetrust-consent-sdk :is(a, button.ot-link-btn) { background: transparent !important; color: var(--s24-accent) !important; }
+html[data-s24] #onetrust-consent-sdk button:is([id$="-handler"], .save-preference-btn-handler, .ot-pc-refuse-all-handler):not(#close-pc-btn-handler) {
+  background: color-mix(in srgb, var(--s24-accent) 16%, var(--s24-bg)) !important;
+  color: var(--s24-accent) !important;
+  border: 1px solid var(--s24-accent) !important;
+}
+html[data-s24] #onetrust-consent-sdk button#onetrust-pc-btn-handler {
+  background: transparent !important;
+  color: var(--s24-text) !important;
+  border-color: var(--s24-border) !important;
+}
+html[data-s24] #onetrust-consent-sdk button[id$="-handler"]:is(:hover, :focus-visible):not(#close-pc-btn-handler) { background: var(--s24-accent) !important; color: #0c0c0c !important; text-shadow: none !important; }
+html[data-s24] #onetrust-consent-sdk :is(#close-pc-btn-handler, .ot-close-icon, .ot-arw, .ot-pc-logo) { filter: invert(1) !important; }
+/* Inverted with the button, so this shows as light grey. */
+html[data-s24] #onetrust-consent-sdk #close-pc-btn-handler { border-color: transparent !important; outline-color: #323232 !important; }
+html[data-s24] #onetrust-consent-sdk .ot-switch-nob { background-color: #4a4a4a !important; border-color: #4a4a4a !important; }
+html[data-s24] #onetrust-consent-sdk .ot-switch-nob::before { background-color: #cecece !important; }
+html[data-s24] #onetrust-consent-sdk input:checked + .ot-switch .ot-switch-nob { background-color: var(--s24-accent) !important; }
 
 /* Frame individual shelves across Home, Artist, Profile, Search, Album, and Library. */
 html[data-s24] :is(#main-view, #Desktop_LeftSidebar_Id, [data-s24-frame="Sidebar"]) { min-width: 0; min-height: 0; }
@@ -422,7 +455,7 @@ html[data-s24] #main-view [data-s24-shelf-header] > :not([data-s24-legend]):not(
 }
 
 /* Hover feedback belongs to the lettering, without underlines. */
-html[data-s24] :is(a, button, span, p, label, input, textarea, select, h1, h2, h3, h4, h5, h6, small, strong, em, b, time, [data-encore-id="text"], [class*="encore-text"], [data-s24-legend]):hover {
+html[data-s24][data-w24-app-hover-text] :is(a, button, span, p, label, input, textarea, select, h1, h2, h3, h4, h5, h6, small, strong, em, b, time, [data-encore-id="text"], [class*="encore-text"], [data-s24-legend]):hover {
   color: var(--s24-accent) !important;
   text-shadow: 0 0 4px color-mix(in srgb, var(--s24-accent) 65%, transparent), 0 0 10px color-mix(in srgb, var(--s24-accent) 35%, transparent) !important;
   text-decoration: none !important;

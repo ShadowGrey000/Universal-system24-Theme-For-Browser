@@ -1,5 +1,5 @@
 // Unified runtime bridge driving all five bundled dedicated system24 themes
-// (Discord, Gmail, Keep, Spotify, YT Music) directly from General // system24 settings.
+// (Discord, Gmail, Keep, Spotify, YT Music) directly from Universal // system24 settings.
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -32,13 +32,31 @@
   if (externalClaim()) return;
 
   let currentSettings = W24.defaults;
-  let loaded = false;
   let ytPauseWhenAway = false;
   let ytPauseTimer = 0;
   let ytPopups = 0;
   let keepNoteSize = '';
 
+  // Settings that only this theme has (appFields in settings.js), as attributes and CSS properties.
+  const optionAttr = name => 'data-w24-app-' + name.replace(/[A-Z]/g, letter => '-' + letter.toLowerCase());
+  function applyOptions(opts) {
+    for (const [name, spec] of Object.entries(W24.appFields[app])) {
+      const value = opts ? opts[name] : undefined;
+      if (typeof spec === 'boolean') {
+        root.toggleAttribute(optionAttr(name), value === true);
+      } else if (spec.options) {
+        if (opts && value !== spec.value) root.setAttribute(optionAttr(name), value);
+        else root.removeAttribute(optionAttr(name));
+      } else if (spec.css) {
+        // At its default a number stays unset, so the theme's own value counts.
+        if (opts && value !== spec.value) root.style.setProperty(spec.css, spec.bare ? String(value) : value + spec.unit);
+        else root.style.removeProperty(spec.css);
+      }
+    }
+  }
+
   function clearAppAttrs() {
+    applyOptions(null);
     root.removeAttribute('data-w24-bundled');
     root.removeAttribute('data-w24-bundled-style');
     if (app === 'discord') {
@@ -80,7 +98,8 @@
     const saver = Boolean(eff.saveResources);
     const customAccent = W24.isHex(eff.accent);
     const accentAttr = customAccent ? 'custom' : eff.accent;
-    const opts = (settings.appOptions && settings.appOptions[app]) || W24.appDefaults[app] || {};
+    const opts = settings.appOptions[app];
+    applyOptions(opts);
 
     root.setAttribute('data-w24-bundled', app);
     root.setAttribute('data-w24-bundled-style', eff.style);
@@ -101,7 +120,6 @@
       root.style.setProperty('--d24-custom', customAccent ? eff.accent : '');
       root.style.setProperty('--d24-border-width', eff.borderWidth + 'px');
       root.style.setProperty('--d24-font-size', Math.max(12, Math.min(18, Math.round(14 * (eff.fontScale / 100)))) + 'px');
-      root.style.setProperty('--d24-spacing', '12px');
     } else if (app === 'gmail') {
       root.toggleAttribute('data-g24', true);
       root.setAttribute('data-g24-accent', accentAttr);
@@ -119,7 +137,7 @@
       root.toggleAttribute('data-k24-cursor', eff.cursor && !saver);
       root.toggleAttribute('data-k24-titles', opts.titles !== false);
       // Keep places notes by their measured height, so have it measure again after a size change.
-      const noteSize = `${eff.fontScale}/${eff.borderWidth}`;
+      const noteSize = [eff.fontScale, eff.borderWidth, eff.letterSpacing, eff.wordSpacing, eff.fontWeight].join('/');
       if (keepNoteSize && keepNoteSize !== noteSize) requestAnimationFrame(() => dispatchEvent(new Event('resize')));
       keepNoteSize = noteSize;
     } else if (app === 'spotify') {
@@ -141,10 +159,6 @@
       root.style.setProperty('--s24-section-border-color', eff.style === 'hud' ? '#323232' : '#505050');
       root.style.setProperty('--s24-section-border-width', eff.borderWidth + 'px');
       root.style.setProperty('--s24-font-size', Math.max(11, Math.min(16, fontPx)) + 'px');
-      root.style.setProperty('--s24-spacing', '16px');
-      root.style.setProperty('--s24-section-width', '100%');
-      root.style.setProperty('--s24-section-gap', '24px');
-      root.style.setProperty('--s24-section-padding', '12px');
     } else if (app === 'ytmusic') {
       root.toggleAttribute('data-m24', true);
       root.toggleAttribute('data-m24-saver', saver);
@@ -159,17 +173,7 @@
       root.style.setProperty('--m24-border-width', eff.borderWidth + 'px');
       root.style.setProperty('--m24-radius', eff.borderRadius + 'px');
       root.style.setProperty('--m24-font-size', Math.max(11, Math.min(18, fontPx)) + 'px');
-      root.style.setProperty('--m24-heading-size', Math.max(14, Math.min(26, Math.round(18 * (eff.fontScale / 100)))) + 'px');
-      root.style.setProperty('--m24-glow-size', '12px');
-      root.style.setProperty('--m24-content-width', '1600px');
-      root.style.setProperty('--m24-spacing', '20px');
-      root.style.setProperty('--m24-queue-width', '520px');
-      root.style.setProperty('--m24-queue-height', '85dvh');
-      root.style.setProperty('--m24-bottom-gap', '24px');
-      root.style.setProperty('--m24-library-columns', '9');
-      root.style.setProperty('--m24-library-gap', '18px');
-      root.style.setProperty('--m24-library-top', '16px');
-      root.style.setProperty('--m24-media-hide-delay', String(opts.mediaHideDelay || 2));
+      root.style.setProperty('--m24-heading-size', Math.max(12, Math.min(40, Math.round(opts.headingSize * (eff.fontScale / 100)))) + 'px');
       ytPauseWhenAway = !eff.unfocused;
       updateYtPause();
     }
@@ -213,14 +217,5 @@
 
   applyApp(W24.defaults);
 
-  if (typeof chrome !== 'undefined' && chrome.storage) {
-    chrome.storage.onChanged.addListener((changes, area) => {
-      if (area !== 'local' || !changes[W24.key]) return;
-      loaded = true;
-      applyApp(W24.normalize(changes[W24.key].newValue));
-    });
-    chrome.storage.local.get(W24.key).then(values => {
-      if (!loaded) applyApp(W24.normalize(values[W24.key]));
-    }).catch(() => {});
-  }
+  W24.follow(applyApp);
 })();

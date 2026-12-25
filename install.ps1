@@ -1,8 +1,8 @@
 <#
 .SYNOPSIS
-  Downloads the latest General // system24 release into your home folder on Windows.
+  Downloads the latest Universal // system24 release into your home folder on Windows.
 .DESCRIPTION
-  irm https://raw.githubusercontent.com/ShadowGrey000/General-system24-Theme-For-Browser/main/install.ps1 | iex
+  irm https://raw.githubusercontent.com/ShadowGrey000/Universal-system24-Theme-For-Browser/main/install.ps1 | iex
 
   Browsers only let you add an unpacked extension by hand, so the first time it shows the clicks that are left.
   Running it again updates the files. Your settings are kept.
@@ -15,14 +15,17 @@ param([switch]$Uninstall)
 & {
     $ErrorActionPreference = 'Stop'
     $ProgressPreference = 'SilentlyContinue'
-    $releases = 'https://github.com/ShadowGrey000/General-system24-Theme-For-Browser/releases'
-    $folder = Join-Path $env:USERPROFILE 'General-system24'
+    $releases = 'https://github.com/ShadowGrey000/Universal-system24-Theme-For-Browser/releases'
+    $folder = Join-Path $env:USERPROFILE 'Universal-system24'
     function Get-Version($path) {
         $manifest = Join-Path $path 'manifest.json'
         if (!(Test-Path -LiteralPath $manifest)) { return }
         $data = [IO.File]::ReadAllText($manifest) | ConvertFrom-Json
-        if ($data.name -eq 'General // system24') { $data.version }
+        if ($data.name -in 'Universal // system24', 'General // system24') { $data.version }
     }
+    # Version 1.6.0 was called General. Moving its folder would make it a new extension without its settings.
+    $legacy = Join-Path $env:USERPROFILE 'General-system24'
+    if (!(Test-Path -LiteralPath $folder) -and (Get-Version $legacy)) { $folder = $legacy }
 
     $exists = Test-Path -LiteralPath $folder
     $current = Get-Version $folder
@@ -33,7 +36,7 @@ param([switch]$Uninstall)
         if (!$exists) { Write-Host "Not installed in $folder."; return }
         Remove-Item -LiteralPath $folder -Recurse -Force
         Write-Host "Removed $folder." -ForegroundColor Green
-        Write-Host 'Now open chrome://extensions, click Remove on the General // system24 card, and refresh your open tabs.'
+        Write-Host 'Now open chrome://extensions, click Remove on the Universal // system24 card, and refresh your open tabs.'
         return
     }
 
@@ -49,10 +52,16 @@ param([switch]$Uninstall)
     New-Item -ItemType Directory -Path $work | Out-Null
     try {
         $zip = Join-Path $work 'release.zip'
-        Invoke-WebRequest -UseBasicParsing -Uri "$releases/download/$tag/General-system24-$version.zip" -OutFile $zip
+        Invoke-WebRequest -UseBasicParsing -Uri "$releases/download/$tag/Universal-system24-$version.zip" -OutFile $zip
         Expand-Archive -LiteralPath $zip -DestinationPath $work
-        $new = Join-Path $work 'General-system24'
+        $new = Join-Path $work 'Universal-system24'
         if ((Get-Version $new) -ne $version) { throw 'The download is not complete. Run this again.' }
+        # The browser theme can be recolored from the new tab page, so an update keeps it.
+        $theme = Join-Path $folder 'theme'
+        if (Test-Path -LiteralPath (Join-Path $theme 'manifest.json')) {
+            Remove-Item -LiteralPath (Join-Path $new 'theme') -Recurse -Force
+            Copy-Item -LiteralPath $theme -Destination $new -Recurse
+        }
         $old = Join-Path $work 'old'
         if ($exists) {
             try { Move-Item -LiteralPath $folder -Destination $old }
@@ -64,7 +73,7 @@ param([switch]$Uninstall)
         Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
     }
 
-    Write-Host "General // system24 $version is in $folder" -ForegroundColor Green
+    Write-Host "Universal // system24 $version is in $folder" -ForegroundColor Green
     if ($current) {
         Write-Host "It was $current. Open chrome://extensions, click the reload icon on its card, and refresh your open tabs."
     } else {

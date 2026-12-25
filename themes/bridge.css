@@ -1,4 +1,4 @@
-/* Unified CSS bridge connecting General // system24 controls (custom hex accents,
+/* Unified CSS bridge connecting Universal // system24 controls (custom hex accents,
    custom fonts, panel transparency, link hover glow without underline, and video/photo
    glow) into all five bundled dedicated themes (Discord, Gmail, Keep, Spotify, YT Music). */
 
@@ -11,8 +11,8 @@ html[data-w24-bundled="gmail"][data-g24][data-g24-accent="custom"] {
 html[data-w24-bundled="gmail"][data-g24][data-g24-accent="custom"] [data-g24-backdrop] {
   background:
     linear-gradient(var(--w24-grid-fade, transparent) 0 0),
-    radial-gradient(circle at center, rgb(12 12 12 / .08), rgb(12 12 12 / .56)),
-    repeating-linear-gradient(0deg, rgb(255 255 255 / .015) 0 1px, transparent 1px 3px),
+    radial-gradient(circle at center, rgb(12 12 12 / calc(.08 * var(--w24-vignette, 1))), rgb(12 12 12 / calc(.56 * var(--w24-vignette, 1)))),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / calc(.015 * var(--w24-scanlines, 1))) 0 1px, transparent 1px 3px),
     linear-gradient(var(--g24-accent) 0 0),
     var(--g24-wallpaper) center / cover,
     var(--w24-bg, #0c0c0c);
@@ -30,8 +30,8 @@ html[data-w24-bundled="keep"][data-k24][data-k24-accent="custom"] {
 html[data-w24-bundled="keep"][data-k24][data-k24-style="hud"][data-k24-accent="custom"] [data-k24-backdrop] {
   background:
     linear-gradient(var(--w24-grid-fade, transparent) 0 0),
-    radial-gradient(circle at center, rgb(12 12 12 / .08), rgb(12 12 12 / .56)),
-    repeating-linear-gradient(0deg, rgb(255 255 255 / .015) 0 1px, transparent 1px 3px),
+    radial-gradient(circle at center, rgb(12 12 12 / calc(.08 * var(--w24-vignette, 1))), rgb(12 12 12 / calc(.56 * var(--w24-vignette, 1)))),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / calc(.015 * var(--w24-scanlines, 1))) 0 1px, transparent 1px 3px),
     linear-gradient(var(--k24-accent) 0 0),
     var(--k24-wallpaper) center / cover,
     var(--w24-bg, #0c0c0c);
@@ -49,8 +49,8 @@ html[data-w24-bundled="spotify"][data-s24][data-s24-accent="custom"] {
 html[data-w24-bundled="spotify"][data-s24][data-s24-style="hud"][data-s24-accent="custom"] [data-s24-backdrop] {
   background:
     linear-gradient(var(--w24-grid-fade, transparent) 0 0),
-    radial-gradient(circle at center, rgb(12 12 12 / .08), rgb(12 12 12 / .56)),
-    repeating-linear-gradient(0deg, rgb(255 255 255 / .015) 0 1px, transparent 1px 3px),
+    radial-gradient(circle at center, rgb(12 12 12 / calc(.08 * var(--w24-vignette, 1))), rgb(12 12 12 / calc(.56 * var(--w24-vignette, 1)))),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / calc(.015 * var(--w24-scanlines, 1))) 0 1px, transparent 1px 3px),
     linear-gradient(var(--s24-accent) 0 0),
     var(--s24-wallpaper) center / cover,
     var(--w24-bg, #0c0c0c);
@@ -216,13 +216,13 @@ html:is([data-w24-bundled="gmail"], [data-w24-bundled="keep"], [data-w24-bundled
   text-shadow: 0 0 10px color-mix(in srgb, var(--w24-bundled-accent) 60%, transparent) !important;
 }
 
-/* === Image & video brightness. Left out while Gmail copies a message or edits one,
+/* === Image & video brightness, color, contrast, and blur. Left out while Gmail copies a message or edits one,
    because Chrome writes matching styles into copied HTML. === */
 html[data-w24-bundled][data-w24-media-dim]:not([data-g24-copying]) body :is(img, video):not(:where(.editable *)) {
-  filter: brightness(var(--w24-media-brightness, 1));
+  filter: var(--w24-media-filter, none);
   transition: filter 120ms ease;
 }
-html[data-w24-bundled][data-w24-media-dim]:not([data-g24-copying]) body :is(img, video):not(:where(.editable *)):hover { filter: none; }
+html[data-w24-bundled][data-w24-media-dim]:not([data-g24-copying], [data-w24-media-hold]) body :is(img, video):not(:where(.editable *)):hover { filter: none; }
 /* Pictures in a recolored email already carry a filter, so theirs is dimmed from inside it. */
-html[data-w24-bundled="gmail"][data-w24-media-dim] body .a3s :is(img, video, canvas) { --g24-media-dim: var(--w24-media-brightness, 1); }
-html[data-w24-bundled="gmail"][data-w24-media-dim] body .a3s :is(img, video, canvas):hover { --g24-media-dim: 1; }
+html[data-w24-bundled="gmail"][data-w24-media-dim] body .a3s :is(img, video, canvas) { --g24-media-filter: var(--w24-media-filter); }
+html[data-w24-bundled="gmail"][data-w24-media-dim]:not([data-w24-media-hold]) body .a3s :is(img, video, canvas):hover { --g24-media-filter: brightness(1); }
