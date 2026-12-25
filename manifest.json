@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Universal // system24",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "minimum_chrome_version": "120",
   "description": "All-in-one system24 terminal & HUD suite: universal website theme, system24 New Tab page, plus built-in Discord, Gmail, Keep, Spotify, and YouTube Music themes.",
   "permissions": [

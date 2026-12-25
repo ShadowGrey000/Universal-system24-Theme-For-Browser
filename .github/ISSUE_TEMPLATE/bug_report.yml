@@ -27,6 +27,6 @@ body:
     id: version
     attributes:
       label: Extension and browser version
-      placeholder: Universal // system24 1.7.0, Chrome 159, Windows 11
+      placeholder: Universal // system24 1.7.1, Chrome 159, Windows 11
     validations:
       required: true
