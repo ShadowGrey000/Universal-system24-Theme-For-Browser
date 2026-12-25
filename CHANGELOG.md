@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1
+
+- **Discord:** calls use the theme's panel background instead of Discord's black, and the blue glow in voice channels you haven't joined is gone. Synced from **Discord // system24** 1.3.1.
+
 ## 1.7.0
 
 - **Renamed from General // system24 to Universal // system24.** Your settings carry over. If you have a `General-system24` folder, keep it where it is and with that name: the install command updates it in place.
