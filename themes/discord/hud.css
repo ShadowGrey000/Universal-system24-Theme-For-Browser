@@ -120,10 +120,16 @@ html[data-d24][data-d24-style='hud'] #app-mount :is(
   .guilds_pog62O, .sidebarList_pog62O, .panels_pog62O,
   .subtitleContainer_z_gUBg, .messagesWrapper_8AE1Qq, .channelTextArea_z_gUBg,
   .container_86es0b, .membersWrap_86es0b,
-  .container_zrUwGA > .container_ybUK7Z, .peopleColumn_zrUwGA, .nowPlayingColumn_zrUwGA
+  .container_zrUwGA > .container_ybUK7Z, .peopleColumn_zrUwGA, .nowPlayingColumn_zrUwGA,
+  .callContainer_hbKzX7
 ) {
   background-color: var(--d24-panel);
   box-shadow: 0 0 calc(42px * var(--w24-panel-glow-num, 20) / 20) color-mix(in srgb, var(--d24-accent) calc(8% * var(--w24-panel-glow-num, 20) / 20), transparent);
+}
+/* The title bar inside a call sits on the call panel, so it doesn't need its own. */
+html[data-d24][data-d24-style='hud'] #app-mount .topControls_rTsZa_ .subtitleContainer_z_gUBg {
+  background-color: transparent;
+  box-shadow: none;
 }
 
 /* Accent brackets on opposite corners of the main panels. */
