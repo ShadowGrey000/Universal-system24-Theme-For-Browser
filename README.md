@@ -212,4 +212,6 @@ Each of these is also available on its own:
 
 ## License and credits
 
-[Personal use terms](LICENSE). The look comes from refact0r's [system24](https://github.com/refact0r/system24). The Discord theme includes code from system24 and midnight; [THIRD_PARTY.md](THIRD_PARTY.md) has all credits and licenses. Not affiliated with any of the sites it themes.
+Copyright © 2026 ShadowGrey000. All Rights Reserved. Free for personal, non-commercial use. See [LICENSE](LICENSE) for details.
+
+The look comes from refact0r's [system24](https://github.com/refact0r/system24). The Discord theme includes code from system24 and midnight; [THIRD_PARTY.md](THIRD_PARTY.md) has all credits and licenses. Not affiliated with any of the sites it themes.
