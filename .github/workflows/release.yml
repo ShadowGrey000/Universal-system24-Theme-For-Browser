@@ -28,12 +28,14 @@ jobs:
           [ "$TAG" = "v$version" ] || { echo "Tag $TAG does not match manifest version $version"; exit 1; }
           # .gitattributes lists what stays out of the ZIP.
           git archive --prefix=Universal-system24/ -o "Universal-system24-$version.zip" HEAD
+          # The installers refuse a ZIP without this file.
+          sha256sum "Universal-system24-$version.zip" > "Universal-system24-$version.zip.sha256"
       - name: Publish
         run: |
           version=${TAG#v}
           awk -v h="## $version" '$0 == h { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > notes.md
           printf '\nTo install or update, see the [README](https://github.com/%s#install).\n' "$GITHUB_REPOSITORY" >> notes.md
-          gh release create "$TAG" "Universal-system24-$version.zip" --verify-tag --title "Universal // system24 $TAG" --notes-file notes.md
+          gh release create "$TAG" "Universal-system24-$version.zip" "Universal-system24-$version.zip.sha256" --verify-tag --title "Universal // system24 $TAG" --notes-file notes.md
 
   test-installers:
     needs: release
