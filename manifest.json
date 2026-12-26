@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Universal // system24",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "minimum_chrome_version": "120",
   "description": "All-in-one system24 terminal & HUD suite: universal website theme, system24 New Tab page, plus built-in Discord, Gmail, Keep, Spotify, and YouTube Music themes.",
   "permissions": [
@@ -51,8 +51,8 @@
     },
     {
       "matches": ["https://open.spotify.com/*"],
-      "css": ["themes/spotify/theme.css", "themes/spotify/hud.css", "themes/bridge.css", "themes/options.css"],
-      "js": ["settings.js", "themes/bridge.js", "themes/spotify/theme.js", "themes/spotify/hud.js"],
+      "css": ["themes/spotify/theme.css", "themes/spotify/hud.css", "themes/spotify/media.css", "themes/bridge.css", "themes/options.css"],
+      "js": ["settings.js", "themes/bridge.js", "themes/spotify/theme.js", "themes/spotify/hud.js", "themes/spotify/media.js"],
       "run_at": "document_start"
     },
     {

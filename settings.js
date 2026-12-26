@@ -80,6 +80,7 @@
       transparentCards: true, transparentHeaders: true, bannerPhotos: true, cardBorders: false,
       sectionBorders: true, panelBorders: true, panelLabels: true, borderHover: true, glow: false,
       hoverText: true, roundPlay: false, roundArtists: false, hideInstall: false, hideFooter: false,
+      mediaSource: { value: 'video', options: { video: 'Video when there is one', cover: 'Cover' } }, mediaFit: false,
       spacing: { min: 0, max: 32, value: 16, unit: 'px', css: '--s24-spacing' },
       sectionWidth: { min: 50, max: 100, value: 100, unit: '%', css: '--s24-section-width' },
       sectionGap: { min: 0, max: 64, value: 24, unit: 'px', css: '--s24-section-gap' },
