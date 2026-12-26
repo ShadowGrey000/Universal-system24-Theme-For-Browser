@@ -142,6 +142,7 @@ Click the extension's icon in the toolbar. Every change applies to your open tab
 | Save battery | **Save resources** under **Look** |
 | Find a setting | Type in **Search settings** |
 | Change Discord, Gmail, Keep, Spotify or YouTube Music | Its own section under **Dedicated themes** |
+| Fill the window with the Spotify video or cover | **Media only**, the framed play icon at the right end of the playing bar. `Esc` leaves it |
 | Change the new tab page | Press `Ctrl+,` on it |
 
 **[The guide](docs/guide.md)** explains every setting, the three engine modes and the new tab page.
