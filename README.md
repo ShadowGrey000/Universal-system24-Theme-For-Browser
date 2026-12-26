@@ -168,6 +168,8 @@ Details are in [SECURITY.md](SECURITY.md).
 
 Version 1.7.0 was checked in Chrome on Windows: every setting on a test page for each theme, and the main ones on Wikipedia, GitHub, Hacker News, Spotify and YouTube Music. A few settings act on things that need an account, such as Discord's loading screen or Spotify's lyrics, and were only checked for being applied. Other Chromium browsers have not been checked. Discord, Gmail and Keep were checked on sample pages, not in signed-in accounts.
 
+Version 1.7.1 changes only the backgrounds of Discord calls, brought over from Discord // system24 1.3.1. They have not been checked in a live call.
+
 ## For developers
 
 There is no build step: load this folder unpacked and edit the files.
