@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.0
+
+- **Spotify:** a **Media only** button at the right end of the playing bar. The music video or Canvas fills the window, or the cover is centered over the theme background when there is neither. The playing bar appears when you move the mouse, and the HUD pointer and trail work there too. Synced from **Spotify // system24** 1.4.0.
+- **Spotify:** two new settings, **Media only shows** and **Media only: fit whole video**, also as buttons in the playing bar. **This Site** has a button that switches the view.
+
 ## 1.7.1
 
 - **Discord:** calls use the theme's panel background instead of Discord's black, and the blue glow in voice channels you haven't joined is gone. Synced from **Discord // system24** 1.3.1.
