@@ -284,6 +284,10 @@ They are under **Universal Websites** at any time, and under **This Site** while
 
 ### Spotify
 
+**Media only** is the framed play icon at the right end of the playing bar. The music video or Canvas (Spotify's short looping clip) fills the window. If there is none, the cover is centered over the theme background. Move the mouse to show the playing bar, and press `Escape` or click the button again to leave. Under **This Site** there is also **Switch the media-only view**.
+
+The video comes from Spotify's Now Playing sidebar, so keep that open. For a music video, switch the track to video in Spotify first.
+
 | Setting | Note | Values | Default |
 | --- | --- | --- | --- |
 | **See-through cards** | Around song and album covers | on or off | on |
@@ -306,6 +310,8 @@ They are under **Universal Websites** at any time, and under **This Site** while
 | **Player bar padding** |  | 0 to 28 px | 12 px |
 | **Progress bar height** |  | 2 to 14 px | 4 px |
 | **Lyrics size** |  | 50 to 160% | 100% |
+| **Media only shows** |  | Video when there is one, Cover | Video when there is one |
+| **Media only: fit whole video** | Off fills the window and crops | on or off | off |
 | **Hide "Install app"** |  | on or off | off |
 | **Hide the page footer** |  | on or off | off |
 

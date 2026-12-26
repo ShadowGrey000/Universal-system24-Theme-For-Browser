@@ -151,6 +151,7 @@
       cardBorders: ['Lines around songs and cards', ''], sectionBorders: ['Lines around sections', ''], panelBorders: ['Lines around panels', ''], panelLabels: ['Panel labels', '[Main], [Nav], [Library]'], borderHover: ['Accent lines on hover', ''],
       hoverText: ['Accent text on hover', ''], glow: ['Strong text glow', ''], roundPlay: ['Round play buttons', ''], roundArtists: ['Round artist pictures', ''],
       spacing: ['Space between panels', ''], sectionWidth: ['Section width', ''], sectionGap: ['Space between sections', ''], sectionPadding: ['Space inside sections', ''], playerPadding: ['Player bar padding', ''], progressHeight: ['Progress bar height', ''], lyricsSize: ['Lyrics size', ''],
+      mediaSource: ['Media only shows', ''], mediaFit: ['Media only: fit whole video', 'Off fills the window and crops'],
       hideInstall: ['Hide "Install app"', ''], hideFooter: ['Hide the page footer', '']
     },
     ytmusic: {

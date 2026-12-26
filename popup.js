@@ -201,15 +201,17 @@
 
   // === The dedicated themes' own settings ===
 
+  const mediaActions = { spotify: 's24-toggle-media', ytmusic: 'm24-toggle-media' };
+
   function mountApps(mount, scope) {
     return Object.entries(W24.appFields).map(([app, fields]) => {
       const title = W24.bundledAppLabels[app].replace(' // system24', '');
       const set = (name, value) => save({ ...settings, appOptions: { ...settings.appOptions, [app]: { ...settings.appOptions[app], [name]: value } } }, `${title}: ${apps[app][name][0]} saved.`);
       const controls = Object.keys(apps[app]).map(name => buildControl(`${scope}-app-${app}-${name}`, name, fields[name], apps[app][name], value => set(name, value)));
       let extra;
-      if (app === 'ytmusic' && scope === 'site') {
-        const toggle = make('button', { type: 'button', class: 'btn-accent', id: 'app-ytmusic-toggleMedia' }, 'Switch the media-only view');
-        toggle.addEventListener('click', toggleMediaView);
+      if (mediaActions[app] && scope === 'site') {
+        const toggle = make('button', { type: 'button', class: 'btn-accent', id: `app-${app}-toggleMedia` }, 'Switch the media-only view');
+        toggle.addEventListener('click', () => toggleMediaView(app, title));
         extra = make('div', { class: 'buttons section-extra' }, toggle);
       }
       const out = buildSection('app-' + app, title, controls, extra);
@@ -220,13 +222,13 @@
     });
   }
 
-  async function toggleMediaView() {
+  async function toggleMediaView(app, title) {
     if (!activeTab) return;
     try {
-      const res = await chrome.tabs.sendMessage(activeTab.id, { action: 'm24-toggle-media' });
+      const res = await chrome.tabs.sendMessage(activeTab.id, { action: mediaActions[app] });
       setStatus((res && res.message) || 'Switched the media-only view.');
     } catch {
-      setStatus('Refresh the YouTube Music tab once to use the media-only view.');
+      setStatus(`Refresh the ${title} tab once to use the media-only view.`);
     }
   }
 
