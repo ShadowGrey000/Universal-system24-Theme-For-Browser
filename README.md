@@ -14,9 +14,9 @@ It works in Chrome, Edge, Brave, Vivaldi and other Chromium browsers, version 12
 - **Five hand-made themes.** Discord, Gmail, Keep, Spotify and YouTube Music each have their own layout work, such as a server bar along the top of Discord.
 - **A new tab page** with a clock, search, shortcuts, bookmarks, tasks and notes.
 - **Two styles.** *HUD* has the moving grid, light beams and a glowing cursor. *Classic* is flat and still.
-- **Lots of settings, per site.** 83 for the look of every website and 81 more for the five hand-made themes. Choose one look for everything, then give any site its own.
+- **Lots of settings, per site.** 83 for the look of every website and 83 more for the five hand-made themes. Choose one look for everything, then give any site its own.
 - **A theme for the browser itself.** The [`theme`](theme) folder colors Chrome's tabs and toolbar to match.
-- **Private.** No account, no tracking, and no network requests on the sites you visit. See [Privacy](#privacy).
+- **Private.** No account, no tracking, and no network requests on the sites you visit, apart from a larger cover on Spotify. See [Privacy](#privacy).
 
 ## Install
 
@@ -157,7 +157,7 @@ Click the extension's icon in the toolbar. Every change applies to your open tab
 
 ## Privacy
 
-- It has no background process and makes no network requests on the sites you visit. Your settings stay in your browser.
+- It has no background process and makes no network requests on the sites you visit, except that **Media only** on Spotify loads the current cover from Spotify in a larger size. Your settings stay in your browser.
 - It runs on all `http` and `https` pages because it has to recolor them. It never saves or sends page text, form input or history.
 - `bookmarks`, `topSites`, `sessions`, `tabs`, `favicon` and `search` are only for the new tab page. `storage` keeps your settings, and `activeTab` lets the popup see which site you are on.
 - The one exception is off until you turn it on: **Show live Discord status** on the new tab page asks `api.lanyard.rest` for the Discord ID you entered.
@@ -169,6 +169,8 @@ Details are in [SECURITY.md](SECURITY.md).
 Version 1.7.0 was checked in Chrome on Windows: every setting on a test page for each theme, and the main ones on Wikipedia, GitHub, Hacker News, Spotify and YouTube Music. A few settings act on things that need an account, such as Discord's loading screen or Spotify's lyrics, and were only checked for being applied. Other Chromium browsers have not been checked. Discord, Gmail and Keep were checked on sample pages, not in signed-in accounts.
 
 Version 1.7.1 changes only the backgrounds of Discord calls, brought over from Discord // system24 1.3.1. They have not been checked in a live call.
+
+Version 1.8.0 adds **Media only** on Spotify. It was checked on a sample page, not in a signed-in account.
 
 ## For developers
 
@@ -194,7 +196,7 @@ checks the manifest, scripts, styles, settings logic and documentation links. Gi
 | [theme/](theme/) | The theme for the browser's own tabs and toolbar |
 | [install.ps1](install.ps1), [install.sh](install.sh) | The install command, tested by [test-install.sh](test-install.sh) |
 
-To release: update the version in `manifest.json`, add a section to [CHANGELOG.md](CHANGELOG.md), and push a tag such as `v1.7.1`. GitHub builds the ZIP, publishes it and tests both installers.
+To release: update the version in `manifest.json`, add a section to [CHANGELOG.md](CHANGELOG.md), and push a tag such as `v1.8.0`. GitHub builds the ZIP, publishes it and tests both installers.
 
 ## Related themes
 

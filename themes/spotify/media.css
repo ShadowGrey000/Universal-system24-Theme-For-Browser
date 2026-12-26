@@ -1,0 +1,106 @@
+/* Media only: media.js lifts these nodes into the top layer, above the page.
+   They keep their place in Spotify's DOM, so page styles need overriding. */
+html[data-s24] :is([data-s24-media-button], [data-s24-media-fit-button], [data-s24-media-source-button]) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--s24-muted);
+  cursor: pointer;
+}
+html[data-s24] :is([data-s24-media-button], [data-s24-media-fit-button], [data-s24-media-source-button]) svg { width: 16px; height: 16px; fill: currentColor; }
+html[data-s24] :is([data-s24-media-button], [data-s24-media-fit-button], [data-s24-media-source-button]):is(:hover, [aria-pressed="true"]) { color: var(--s24-accent); }
+html[data-s24]:not([data-s24-media]) [data-s24-media-source-button],
+html[data-s24]:not([data-s24-media-video]) [data-s24-media-fit-button] { display: none; }
+html[data-s24] [data-s24-media-source-button]:disabled { color: var(--s24-muted); opacity: .4; cursor: default; }
+
+/* The page is hidden rather than covered, so the theme's background shows through.
+   Nodes in the top layer are not affected by the opacity of their ancestors. */
+html[data-s24-media] body { visibility: hidden !important; opacity: 0 !important; }
+
+html[data-s24-media] :is([data-s24-media-layer="stage"], [data-s24-media-layer="video"]) {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: 0 !important;
+  transform: none !important;
+  overflow: hidden !important;
+}
+html[data-s24-media] [data-s24-media-layer="stage"] {
+  display: grid;
+  place-items: center;
+  background: transparent !important;
+}
+html[data-s24-media] [data-s24-media-layer="video"] {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  object-fit: cover !important;
+  background: transparent !important;
+  pointer-events: none !important;
+}
+/* The shared glow, border and corner settings are for media inside the page. The ids only outrank their rules. */
+html[data-s24-media] [data-s24-media-layer="video"]:is(video, #s24-a #s24-b #s24-c #s24-d #s24-e #s24-f) {
+  border-radius: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+html[data-w24-media-dim] [data-s24-media-stage] img { filter: var(--w24-media-filter, none); }
+[data-s24-media-stage] img {
+  width: min(58vh, 86vw);
+  height: min(58vh, 86vw);
+  object-fit: contain;
+  box-shadow: 0 24px 60px rgb(0 0 0 / .55);
+}
+html[data-s24-media][data-w24-app-media-fit] [data-s24-media-layer="video"] { object-fit: contain !important; }
+[data-s24-media-stage] img:not([src]), html[data-s24-media-video] [data-s24-media-stage] img { display: none; }
+
+html[data-s24-media] [data-s24-media-layer="bar"] {
+  position: fixed !important;
+  inset: auto 12px 12px !important;
+  width: auto !important;
+  height: auto !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  border: 0 !important;
+  overflow: visible !important;
+  visibility: visible !important;
+  color: var(--s24-text) !important;
+  background-color: rgb(12 12 12 / .82) !important;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+html[data-s24-media][data-s24-media-ui] [data-s24-media-layer="bar"] { opacity: 1; pointer-events: auto; }
+html[data-s24][data-s24-style="hud"][data-s24-cursor][data-s24-media-ui] [data-s24-media-stage] { cursor: var(--s24-pointer, auto) !important; }
+/* The browser gives popovers a border, padding and a white background. */
+html[data-s24-media] [data-s24-media-layer="trail"] {
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: transparent;
+}
+html[data-s24-media]:not([data-s24-media-ui]) [data-s24-media-stage] { cursor: none !important; }
+/* These open panels in the page, which is covered. */
+html[data-s24-media] [data-s24-media-layer="bar"] :is([data-testid="control-button-npv"], [data-testid="lyrics-button"], [data-testid="control-button-queue"]) { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  html[data-s24-media] [data-s24-media-layer="bar"] { transition: none; }
+}

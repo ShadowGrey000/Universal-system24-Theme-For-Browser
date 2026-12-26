@@ -269,7 +269,7 @@ for (const [app, fields] of Object.entries(W24.appFields)) {
     assert(bridge.includes('opts.' + name) || uses(spec.css || attr), `nothing uses the ${app} setting ${name}`);
   }
 }
-assert(!/:has\(/.test(read('themes/spotify/theme.css').replace(/\/\*[\s\S]*?\*\//g, '')), ':has() in Spotify CSS restyles the whole page on every hover');
+for (const name of ['theme', 'media']) assert(!/:has\(/.test(read(`themes/spotify/${name}.css`).replace(/\/\*[\s\S]*?\*\//g, '')), ':has() in Spotify CSS restyles the whole page on every hover');
 
 // New Tab page: files exist, scripts parse, and only the opt-in Discord status goes online.
 for (const page of [manifest.chrome_url_overrides.newtab, manifest.options_page]) {
