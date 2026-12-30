@@ -5,7 +5,7 @@
   'use strict';
 
   const $ = id => document.getElementById(id);
-  const { labels, sections, hudOnly, needs, offWhenSaving, presetKeeps, presets, apps } = W24Controls;
+  const { labels, sections, hudOnly, needs, feedLayouts, offWhenSaving, presetKeeps, presets, apps } = W24Controls;
   const isPage = new URLSearchParams(location.search).has('tab');
   const swatchColors = { ...W24.swatches, blue: '#6aa8ff', pink: '#ff6ac1', lime: '#b6e354', orange: '#ff7a3d', white: '#e4e4e4' };
   $('version').textContent = 'v' + chrome.runtime.getManifest().version;
@@ -17,11 +17,14 @@
   let activeSupported = false;
   let activeIsNewTab = false;
   let activeHasSibling = false;
+  let activeSocialSite = '';
+  let activeLayout = '';
   let activePanel = 'universal'; // 'universal' | 'site'
   const activeSection = { universal: 'look', site: 'look' };
 
   const setStatus = message => { $('status').textContent = message; $('status').title = message; };
   const siteState = () => (activeSupported && activeHost ? W24.resolve(settings, activeHost, { hasSibling: activeHasSibling }) : null);
+  const nativeFeed = () => W24.detectSocialSite(activeHost) || (activeSocialSite === 'generic' ? '' : activeSocialSite);
 
   function make(tag, props, ...children) {
     const node = document.createElement(tag);
@@ -71,6 +74,7 @@
       return finish([box], value => { box.checked = value; });
     }
     if (kind === 'choice') {
+      if (name === 'socialLayout') node.classList.add('wide');
       // JavaScript lists number-like keys first, so the default goes to the top by hand.
       const keys = Object.keys(spec.options);
       if (keys.some(key => /^\d/.test(key))) keys.sort((a, b) => (b === spec.value) - (a === spec.value) || a - b);
@@ -165,6 +169,7 @@
           })));
       }
       const out = buildSection(section.id, section.title, controls, looks);
+      if (scope === 'site' && section.id === 'social') out.node.querySelector('.grid').prepend($('siteSocialRow'));
       out.hud = Boolean(section.hud);
       out.presets = looks ? [...looks.querySelectorAll('button')] : [];
       out.undo.addEventListener('click', () => {
@@ -180,20 +185,25 @@
   // What a reset goes back to: the defaults, or for one site the Universal theme.
   const baseFor = scope => (scope === 'site' ? W24.extractTheme(settings) : W24.defaults);
 
-  function renderEditor(editor, theme, editable, app) {
+  function renderEditor(editor, theme, editable, app, state) {
     const isHud = theme.style === 'hud';
     const base = baseFor(editor.scope);
-    const works = name => (!needs[name] || (Boolean(theme[needs[name]]) && works(needs[name]))) && !(theme.saveResources && offWhenSaving.includes(name));
+    const hasNeed = key => (Object.hasOwn(W24.choices, key) ? theme[key] !== W24.choices[key].value : Boolean(theme[key]));
+    const works = name => (!needs[name] || (hasNeed(needs[name]) && works(needs[name]))) && !(theme.saveResources && offWhenSaving.includes(name));
     for (const section of editor.sections) {
-      let any = false;
+      const siteFeed = editor.scope === 'site' && section.id === 'social';
+      const hideSiteSocial = siteFeed && (!$('siteSocialEnabled').checked || Boolean(app));
+      const canEdit = siteFeed ? !hideSiteSocial && state.active && (editable || !state.hasSavedCustom) : editable;
+      let any = siteFeed;
       for (const control of section.controls) {
         const name = control.name;
-        const usable = W24.supports(name, app) && (isHud || (!section.hud && !hudOnly.includes(name))) && (name !== 'customFont' || theme.fontPreset === 'custom');
+        const xOnly = siteFeed && name === 'socialTopNav' && nativeFeed() !== 'x';
+        const usable = !hideSiteSocial && !xOnly && (!feedLayouts[name] || feedLayouts[name].includes(theme.socialLayout)) && W24.supports(name, app) && (isHud || (!section.hud && !hudOnly.includes(name))) && (name !== 'customFont' || theme.fontPreset === 'custom');
         control.node.dataset.unused = usable ? '' : 'true';
         any ||= usable;
-        control.show(theme[name], base[name], editable && works(name));
+        control.show(theme[name], base[name], canEdit && works(name));
       }
-      section.undo.disabled = !editable;
+      section.undo.disabled = !canEdit;
       for (const button of section.presets) button.disabled = !editable;
       section.node.dataset.unused = any ? '' : 'true';
     }
@@ -399,7 +409,17 @@
     $('siteEnableCustomBtn').textContent = state.hasSavedCustom ? 'Use its own theme again' : 'Use a custom theme';
     $('siteEnableCustomBtn').disabled = !state.active;
 
-    renderEditor(editors.site, W24.extractTheme(state.effective), editable, state.useBundled ? state.bundledApp : '');
+    const feeds = $('siteSocialEnabled');
+    feeds.checked = state.rule?.socialEnabled ?? Boolean(nativeFeed());
+    feeds.disabled = !state.active || state.useBundled;
+    $('siteSocialHint').textContent = state.useBundled ? 'Select Universal engine above to use feed layouts.'
+      : !feeds.checked ? 'Look for repeated posts and cards on this website.'
+      : state.hasSavedCustom && !state.customActive ? 'Enable your saved custom theme to edit its layout.'
+      : state.effective.socialLayout === 'rail' && activeLayout === 'grid' ? 'This site only shows posts while you scroll down, so it uses the grid.'
+      : !state.customActive ? 'Changing a layout setting starts a custom theme for this site.'
+      : nativeFeed() ? 'Apply the selected layout to supported feeds.'
+      : 'Pages without a recognizable feed keep their layout.';
+    renderEditor(editors.site, W24.extractTheme(state.effective), editable, state.useBundled ? state.bundledApp : '', state);
     renderApps(appSections.site, state.active && state.useBundled);
   }
 
@@ -412,6 +432,7 @@
       if (rule.enabled === false) facts.push('off');
       else if (rule.enabled === true) facts.push('always on');
       if (rule.engine === 'universal') facts.push('universal engine');
+      if (rule.socialEnabled !== undefined) facts.push(rule.socialEnabled ? 'social feeds on' : 'social feeds off');
       if (rule.custom === true) facts.push('custom theme');
       else if (W24.hasThemeFields(rule)) facts.push('custom theme, not in use');
       const dot = make('span', { class: 'rule-dot' });
@@ -554,6 +575,7 @@
         `active: ${info.active} (${info.style || '-'} / ${info.mode || '-'}), reason: ${state.reason}`,
         `accent: ${info.accent || '-'}`,
         `font: ${info.font || '-'}`,
+        ...(info.socialSite ? [`social: ${info.socialSite} (${info.socialLayout || 'site'} / ${info.socialView || '-'})`] : []),
         `marked: ${info.markedElements} | frames: ${info.framedPanels}`,
         `icon fonts protected: ${info.iconFontsProtected}`,
         `shadow roots: ${info.shadowRoots}`,
@@ -583,13 +605,18 @@
       updateSiteRule({ enabled: want ? (skipped ? true : null) : false }, `${want ? 'On' : 'Off'} for ${activeHost}.`);
     });
     $('siteCustom').addEventListener('change', () => toggleSiteCustom($('siteCustom').checked));
+    $('siteSocialEnabled').addEventListener('change', () => {
+      const want = $('siteSocialEnabled').checked;
+      const socialEnabled = want === Boolean(nativeFeed()) ? null : want;
+      updateSiteRule({ socialEnabled }, `Social feeds ${want ? 'enabled' : 'disabled'} for ${activeHost}.`);
+    });
     $('siteEnableCustomBtn').addEventListener('click', () => toggleSiteCustom(true));
     $('siteEngine').addEventListener('change', () => updateSiteRule({ engine: $('siteEngine').value === 'bundled' ? null : 'universal' }, `Changed the theme for ${activeHost}.`));
     $('siteCopyUniversal').addEventListener('click', () => updateSiteRule({ ...W24.extractTheme(settings), custom: true }, `Copied Universal Websites to ${activeHost}.`));
     $('siteForget').addEventListener('click', () => {
-      const { enabled, engine } = settings.siteRules[activeHost] || {};
+      const { enabled, engine, socialEnabled } = settings.siteRules[activeHost] || {};
       const siteRules = { ...settings.siteRules };
-      const kept = W24.normalizeSiteRule({ enabled, engine });
+      const kept = W24.normalizeSiteRule({ enabled, engine, socialEnabled });
       if (kept) siteRules[activeHost] = kept;
       else delete siteRules[activeHost];
       save({ ...settings, siteRules }, `Forgot the theme of ${activeHost}.`);
@@ -667,6 +694,8 @@
         try {
           const info = await chrome.tabs.sendMessage(activeTab.id, { type: 'w24-diagnose' });
           activeHasSibling = Boolean(info && Array.isArray(info.siblingsDetected) && info.siblingsDetected.length);
+          activeSocialSite = (info && info.socialSite) || '';
+          activeLayout = (info && info.socialLayout) || '';
         } catch {
           // The tab was open before the extension was; it answers after a refresh.
         }

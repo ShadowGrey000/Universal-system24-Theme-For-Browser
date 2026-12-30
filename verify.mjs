@@ -127,6 +127,7 @@ for (const raw of extractSelectors(read('themes/keep/theme.css'))) {
 // Verify zero generated text / brackets / cursors are injected into the elements of other websites.
 assert(!/(^|[{;\s])content\s*:/m.test(read('theme.css')), 'theme.css must not inject generated pseudo-element content');
 assert(!/(^|[{;\s])content\s*:/m.test(read('sites.css')), 'sites.css must not inject generated pseudo-element content');
+assert(!/(^|[{;\s])content\s*:/m.test(read('social.css')), 'social.css must not inject generated pseudo-element content');
 assert(!/(^|[{;\s])content\s*:(?! "";)/m.test(read('tweaks.css')), 'tweaks.css must not inject text');
 assert(!/(^|[{;\s])content\s*:/m.test(read('shadow.js')), 'shadow.js must not inject generated pseudo-element content');
 assert(!/data-w24-badge|data-w24-heading|data-w24-blink/.test(read('surfaces.js')), 'surfaces.js must not inject badge/heading text marks');
@@ -218,6 +219,59 @@ assert.equal(rd.customActive, false);
 assert.equal(rd.hasSavedCustom, true);
 assert.equal(rd.effective.accent, 'cyan');
 assert.equal(rd.effective.fontPreset, 'jetbrains');
+
+// Social site detection & per-site social feed layout resolution
+for (const [host, expected] of [
+  ['x.com', 'x'],
+  ['twitter.com', 'x'],
+  ['www.reddit.com', 'reddit'],
+  ['bsky.app', 'bluesky'],
+  ['www.threads.net', 'threads'],
+  ['threads.com', 'threads'],
+  ['mastodon.social', 'mastodon'],
+  ['m.facebook.com', 'facebook'],
+  ['www.instagram.com', 'instagram'],
+  ['de.linkedin.com', 'linkedin'],
+  ['www.tumblr.com', 'tumblr'],
+  ['lemmy.world', 'lemmy'],
+  ['truthsocial.com', 'truth'],
+  ['es.quora.com', 'quora'],
+  ['dev.to', 'forem'],
+  ['9gag.com', 'ninegag'],
+  ['t.me', 'telegram'],
+  ['notfacebook.com', ''],
+  ['example.org', '']
+]) {
+  assert.equal(W24.detectSocialSite(host), expected, 'social host detection for ' + host);
+}
+const socialCfg = W24.normalize({
+  socialLayout: 'rail',
+  socialCardWidth: 460,
+  siteRules: {
+    'reddit.com': { custom: true, socialLayout: 'grid', socialColumns: 4, socialHideSidebars: true }
+  }
+});
+assert.equal(W24.resolve(socialCfg, 'x.com').effective.social, 'x');
+assert.equal(W24.resolve(socialCfg, 'x.com').effective.socialLayout, 'rail');
+assert.equal(W24.resolve(socialCfg, 'x.com').effective.socialCardWidth, 460);
+assert.equal(W24.resolve(socialCfg, 'reddit.com').effective.socialLayout, 'grid');
+assert.equal(W24.resolve(socialCfg, 'reddit.com').effective.socialColumns, 4);
+assert.equal(W24.resolve(socialCfg, 'reddit.com').effective.socialHideSidebars, true);
+const opted = W24.normalize({ socialLayout: 'grid', siteRules: {
+  'example.org': { socialEnabled: true },
+  'x.com': { socialEnabled: false, custom: true, socialCompact: true }
+} });
+assert.equal(W24.resolve(opted, 'www.example.org').effective.social, 'generic');
+assert.equal(W24.resolve(opted, 'example.org').customActive, false);
+assert.equal(W24.resolve(opted, 'elsewhere.org').effective.social, '');
+assert.equal(W24.resolve(opted, 'x.com').effective.social, '');
+assert.equal(W24.resolve(opted, 'x.com').effective.socialCompact, true);
+assert.equal(W24.defaults.socialCompact, false);
+assert.equal(W24.normalize({ socialLayout: 'gallery', socialColumns: 99, socialRows: 0 }).socialColumns, 8);
+assert.equal(W24.normalize({ socialRows: 0 }).socialRows, 1);
+assert.equal(W24.normalize({ socialLayout: 'gallery' }).socialLayout, 'gallery');
+assert.equal(W24.normalize({ socialMedia: 'nonsense' }).socialMedia, 'show');
+assert.equal(W24.normalizeSiteRule({ socialEnabled: 'yes' }), null);
 
 // Native HUD site skipped by default; sibling yields; global off wins everywhere
 assert.equal(W24.resolve(base, 'shadowgrey000.vercel.app').reason, 'dedicated');

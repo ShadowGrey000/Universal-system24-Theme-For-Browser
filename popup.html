@@ -62,7 +62,7 @@
           <div class="grid">
             <label class="row" data-search><span class="label">Vary the accent per site<small>Each site without its own theme gets one of the five colors</small></span><input id="autoVaryAccent" type="checkbox"></label>
             <label class="row" data-search><span class="label">Dedicated themes<small>Discord, Gmail, Keep, Spotify, YouTube Music</small></span><input id="useBundledThemes" type="checkbox"></label>
-            <label class="row" data-search><span class="label">Extra polish for popular sites<small>GitHub, YouTube, Wikipedia, Reddit, and more</small></span><input id="siteProfiles" type="checkbox"></label>
+            <label class="row" data-search><span class="label">Extra polish for popular sites<small>GitHub, YouTube, X, Reddit, Bluesky, and more</small></span><input id="siteProfiles" type="checkbox"></label>
             <label class="row" data-search><span class="label">Step aside for other system24 extensions</span><input id="autoYield" type="checkbox"></label>
             <label class="row" data-search><span class="label">Only theme sites I choose<small>With "Theme this site" at the top. Dedicated themes stay on.</small></span><input id="onlyChosen" type="checkbox"></label>
             <label class="row" data-search><span class="label">Theme embedded frames<small>Players, comments, and other pages inside a page</small></span><input id="themeFrames" type="checkbox"></label>
@@ -125,6 +125,10 @@
           </select>
         </div>
         <div id="siteApps"></div>
+        <label id="siteSocialRow" class="row wide" data-search hidden>
+          <span class="label">Use social feeds on this site<small id="siteSocialHint"></small></span>
+          <input id="siteSocialEnabled" type="checkbox">
+        </label>
         <div id="siteEditorMount"></div>
       </div>
       <p id="noResults" class="hint" hidden>No setting matches.</p>

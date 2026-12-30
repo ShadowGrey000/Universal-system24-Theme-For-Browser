@@ -175,7 +175,17 @@
     mediaBlur: { min: 0, max: 40, value: 0, unit: 'px' },
     mediaRadius: { min: 0, max: 48, value: 0, unit: 'px', css: '--w24-media-radius', as: px, attr: 'data-w24-media-radius' },
     pageDim: { min: 0, max: 80, value: 0, unit: '%' },
-    warmth: { min: 0, max: 100, value: 0, unit: '%' }
+    warmth: { min: 0, max: 100, value: 0, unit: '%' },
+    socialColumns: { min: 2, max: 8, value: 3, unit: '', css: '--w24-social-cols', only: [U] },
+    socialMinWidth: { min: 200, max: 640, value: 352, unit: 'px', css: '--w24-social-min-w', as: px, only: [U] },
+    socialCardWidth: { min: 280, max: 640, value: 420, unit: 'px', css: '--w24-social-card-w', as: px, only: [U] },
+    socialRows: { min: 1, max: 3, value: 1, unit: '', css: '--w24-social-rows', attr: 'data-w24-social-rows', only: [U] },
+    socialReadWidth: { min: 480, max: 1600, value: 860, unit: 'px', css: '--w24-social-read-w', as: px, only: [U] },
+    socialGap: { min: 0, max: 48, value: 16, unit: 'px', css: '--w24-social-gap', as: px, attr: 'data-w24-social-gap', only: [U] },
+    socialPadding: { min: 0, max: 40, value: 0, unit: 'px', css: '--w24-social-pad', as: px, attr: 'data-w24-social-pad', only: [U] },
+    socialZoom: { min: 60, max: 160, value: 100, unit: '%', css: '--w24-social-zoom', as: ratio, attr: 'data-w24-social-zoom', only: [U] },
+    socialCardHeight: { min: 0, max: 1600, value: 0, unit: 'px', css: '--w24-social-card-h', as: v => Math.max(160, v) + 'px', attr: 'data-w24-social-card-h', only: [U] },
+    socialWheelSpeed: { min: 25, max: 400, value: 100, unit: '%', css: '--w24-social-wheel', as: ratio, only: [U] }
   };
 
   // Pick-one settings.
@@ -197,7 +207,10 @@
     buttonStyle: { value: 'outline', options: { outline: 'Outlined', solid: 'Solid', quiet: 'No outline' }, attr: 'data-w24-buttons', only: [U] },
     selection: { value: 'accent', options: { accent: 'Accent', soft: 'Soft accent', invert: 'White', browser: 'Browser default' }, attr: 'data-w24-selection' },
     focusRing: { value: 'thin', options: { thin: 'Thin', thick: 'Thick', glow: 'Glowing', browser: 'Browser default' }, attr: 'data-w24-focus' },
-    scrollbar: { value: 'theme', options: { theme: 'Default', thin: 'Thin', none: 'Hidden' }, attr: 'data-w24-scrollbar' }
+    scrollbar: { value: 'theme', options: { theme: 'Default', thin: 'Thin', none: 'Hidden' }, attr: 'data-w24-scrollbar' },
+    socialLayout: { value: 'site', options: { site: 'Default', rail: 'Horizontal stream', grid: 'Multi-column grid', gallery: 'Picture wall', deck: 'Split deck' }, attr: 'data-w24-social-layout', only: [U] },
+    socialCardStyle: { value: 'frame', options: { frame: 'Framed', fill: 'Filled', edge: 'Accent edge', plain: 'Plain' }, attr: 'data-w24-social-cards', only: [U] },
+    socialMedia: { value: 'show', options: { show: 'Shown', dim: 'Dimmed', blur: 'Blurred', hide: 'Hidden' }, attr: 'data-w24-social-pics', only: [U] }
   };
   const styles = Object.keys(choices.style.options);
   const modes = Object.keys(choices.mode.options);
@@ -234,7 +247,15 @@
     stillPage: { value: false, attr: 'data-w24-still' },
     fadeBars: { value: false, attr: 'data-w24-fade-bars', only: [U] },
     tableStripes: { value: false, attr: 'data-w24-stripes', only: [U] },
-    wrapCode: { value: false, attr: 'data-w24-wrap-code', only: [U, D] }
+    wrapCode: { value: false, attr: 'data-w24-wrap-code', only: [U, D] },
+    socialCompact: { value: false, attr: 'data-w24-social-compact', only: [U] },
+    socialTopNav: { value: true, attr: 'data-w24-no-social-top-nav', only: [U] },
+    socialHideSidebars: { value: false, attr: 'data-w24-social-clean', only: [U] },
+    socialHideMenu: { value: false, attr: 'data-w24-no-social-menu', only: [U] },
+    socialHideAds: { value: false, attr: 'data-w24-no-social-ads', only: [U] },
+    socialFocus: { value: false, attr: 'data-w24-social-focus', only: [U] },
+    socialSnap: { value: false, attr: 'data-w24-social-snap', only: [U] },
+    socialWheelScroll: { value: true, attr: 'data-w24-no-social-wheel', only: [U] }
   };
 
   const themeBoolKeys = Object.keys(bools);
@@ -349,6 +370,7 @@
     if (!rule || typeof rule !== 'object') return null;
     const out = {};
     if (typeof rule.enabled === 'boolean') out.enabled = rule.enabled;
+    if (typeof rule.socialEnabled === 'boolean') out.socialEnabled = rule.socialEnabled;
     if (rule.engine === 'bundled' || rule.engine === 'universal') out.engine = rule.engine;
 
     for (const name of themeKeys) {
@@ -400,13 +422,51 @@
     return blockedFramePattern.test(host) || blockedFramePath.test(pathname || '');
   }
 
+  // Feeds social.js knows, by host. Entries starting with a dot also cover subdomains. Self-hosted
+  // servers that aren't listed here are recognized by their markup once the page is up.
+  const socialHosts = {
+    x: 'x.com twitter.com mobile.x.com mobile.twitter.com',
+    reddit: 'reddit.com old.reddit.com sh.reddit.com new.reddit.com',
+    bluesky: 'bsky.app deer.social blacksky.community',
+    threads: 'threads.net threads.com',
+    mastodon: 'mastodon.social mastodon.online mstdn.social fosstodon.org hachyderm.io infosec.exchange mas.to mastodon.world techhub.social',
+    facebook: '.facebook.com',
+    instagram: 'instagram.com',
+    linkedin: '.linkedin.com',
+    tumblr: 'tumblr.com',
+    lemmy: 'lemmy.world lemmy.ml lemmy.ca lemmy.zip lemmy.dbzer0.com sh.itjust.works beehaw.org programming.dev feddit.org',
+    mbin: 'fedia.io kbin.earth',
+    misskey: 'misskey.io',
+    truth: 'truthsocial.com',
+    gab: 'gab.com',
+    primal: 'primal.net',
+    substack: 'substack.com',
+    medium: 'medium.com',
+    forem: 'dev.to',
+    quora: '.quora.com',
+    digg: 'digg.com',
+    ninegag: '9gag.com',
+    telegram: 't.me',
+    vk: 'vk.com vk.ru',
+    ok: 'ok.ru'
+  };
+
+  function detectSocialSite(host) {
+    const clean = normalizeHost(host);
+    for (const [kind, hosts] of Object.entries(socialHosts)) {
+      if (hosts.split(' ').some(name => name[0] === '.' ? ('.' + clean).endsWith(name) : name === clean)) return kind;
+    }
+    return '';
+  }
+
   function detectSiteProfile(host) {
     const clean = normalizeHost(host);
     if (clean === 'github.com' || clean.endsWith('.github.com')) return 'github';
     if (clean === 'google.com' || /^google\.[a-z.]{2,6}$/.test(clean)) return 'google';
     if (clean === 'youtube.com' || clean === 'm.youtube.com') return 'youtube';
     if (clean.endsWith('.wikipedia.org') || clean === 'wikipedia.org') return 'wikipedia';
-    if (clean === 'reddit.com' || clean === 'old.reddit.com' || clean === 'sh.reddit.com') return 'reddit';
+    const social = detectSocialSite(clean);
+    if (social) return social;
     if (clean === 'stackoverflow.com' || clean.endsWith('.stackexchange.com') || clean === 'superuser.com' || clean === 'serverfault.com') return 'stack';
     if (clean === 'developer.mozilla.org') return 'mdn';
     if (clean === 'news.ycombinator.com') return 'hn';
@@ -459,6 +519,7 @@
       ...settings,
       host,
       profile: settings.siteProfiles ? detectSiteProfile(host) : '',
+      social: rule?.socialEnabled === false ? '' : detectSocialSite(host) || (rule?.socialEnabled ? 'generic' : ''),
       bundledApp,
       useBundled
     };
@@ -517,7 +578,7 @@
     'data-w24-mono', 'data-w24-square', 'data-w24-brackets',
     'data-w24-link-glow', 'data-w24-media-glow', 'data-w24-media-border', 'data-w24-text-glow',
     'data-w24-media-dim', 'data-w24-font-scaled', 'data-w24-tone',
-    'data-w24-site', 'data-w24-frame', 'data-w24-base', 'data-w24-veil',
+    'data-w24-site', 'data-w24-social', 'data-w24-social-view', 'data-w24-no-social', 'data-w24-frame', 'data-w24-base', 'data-w24-veil',
     ...Object.values(themeFields).filter(spec => spec.attr).map(spec => spec.attr)
   ];
 
@@ -667,6 +728,9 @@
     }
 
     const saver = Boolean(eff.saveResources);
+    root.toggleAttribute('data-w24-no-social', top && state.rule?.socialEnabled === false);
+    if (eff.social && top && universalActive) root.setAttribute('data-w24-social', eff.social);
+    else root.removeAttribute('data-w24-social');
     applySharedVars(root, eff, state, saver);
     applyFields(root, eff, bundledOwned ? state.bundledApp : '');
     applyVeil(root, eff, top);
@@ -777,6 +841,7 @@
     normalize,
     isDedicatedHost,
     isBlockedFrame,
+    detectSocialSite,
     detectSiteProfile,
     resolve,
     apply,

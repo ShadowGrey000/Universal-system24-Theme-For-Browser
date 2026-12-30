@@ -1,0 +1,644 @@
+/* Layout markers follow one visible feed. Keep native controls and loaders in place. */
+html[data-w24][data-w24-social-layout][data-w24-social-view="feed"] body [data-w24-social-wide] {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+}
+
+html[data-w24][data-w24-social-layout][data-w24-social-clean] body [data-w24-social-side="right"] {
+  display: none !important;
+}
+
+/* Size to the space left by the site's navigation and sidebars. The requested
+   count is a ceiling. auto-fill keeps a partial final row aligned. */
+html[data-w24]:is([data-w24-social-layout="grid"], [data-w24-social-layout="gallery"]) body [data-w24-social-track],
+html[data-w24][data-w24-social-layout="deck"] body [data-w24-social-track="threads"] {
+  --w24-gap: var(--w24-social-gap, 16px);
+  --w24-cell: calc((100% + var(--w24-gap)) / var(--w24-social-cols, 3) - var(--w24-gap));
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--w24-social-min-w, 352px), var(--w24-cell))), 1fr)) !important;
+  align-items: start !important;
+}
+
+html[data-w24][data-w24-social-layout="deck"] body [data-w24-social-track="threads"] {
+  --w24-social-cols: 2;
+}
+
+html[data-w24][data-w24-social-layout="rail"] body [data-w24-social-track] {
+  display: flex !important;
+  flex-flow: row nowrap !important;
+  align-items: stretch !important;
+  overflow: auto hidden !important;
+  overscroll-behavior-x: contain;
+  scroll-padding-inline: 16px;
+  scrollbar-color: var(--w24-accent) var(--w24-panel);
+}
+
+html[data-w24]:is([data-w24-social-layout="grid"], [data-w24-social-layout="gallery"], [data-w24-social-layout="rail"]) body [data-w24-social-track],
+html[data-w24][data-w24-social-layout="deck"] body [data-w24-social-track="threads"] {
+  box-sizing: border-box !important;
+  width: calc(100% - var(--w24-social-inset-start, 0px) - var(--w24-social-inset-end, 0px)) !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 0 !important;
+  gap: var(--w24-social-gap, 16px) !important;
+  margin: 0 var(--w24-social-inset-end, 0px) 0 var(--w24-social-inset-start, 0px) !important;
+  padding-inline: clamp(8px, 1.2vw, 20px) !important;
+  list-style: none !important;
+}
+
+html[data-w24]:is([data-w24-social-layout="grid"], [data-w24-social-layout="gallery"], [data-w24-social-layout="rail"]) body [data-w24-social-track]:not([data-w24-social-virtual]),
+html[data-w24][data-w24-social-layout="rail"] body [data-w24-social-track],
+html[data-w24][data-w24-social-layout="deck"] body [data-w24-social-track="threads"] {
+  padding-block: clamp(8px, 1.2vw, 20px) !important;
+}
+
+html[data-w24]:is([data-w24-social-layout="grid"], [data-w24-social-layout="gallery"], [data-w24-social-layout="rail"]) body [data-w24-social-card],
+html[data-w24][data-w24-social-layout="deck"][data-w24-social="threads"] body [data-w24-social-card] {
+  position: relative !important;
+  transform: none !important;
+  inset: auto !important;
+  float: none !important;
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+}
+
+html[data-w24]:is([data-w24-social-layout="grid"], [data-w24-social-layout="gallery"], [data-w24-social-layout="rail"]) body [data-w24-social-card="post"],
+html[data-w24][data-w24-social-layout="deck"][data-w24-social="threads"] body [data-w24-social-card="post"] {
+  background-color: color-mix(in srgb, var(--w24-surface) 85%, var(--w24-panel)) !important;
+  border: var(--w24-border-width, 1px) solid var(--w24-line) !important;
+  border-radius: var(--w24-radius, 0) !important;
+  overflow-wrap: break-word;
+  overflow-x: clip;
+}
+
+html[data-w24]:is([data-w24-social-layout="grid"], [data-w24-social-layout="gallery"], [data-w24-social-layout="rail"]) body [data-w24-social-card="post"]:is(:hover, :focus-within) {
+  border-color: var(--w24-accent) !important;
+}
+
+html[data-w24][data-w24-social-layout="rail"] body [data-w24-social-card="post"] {
+  flex: 0 0 min(100%, var(--w24-social-card-w, 420px)) !important;
+  width: min(100%, var(--w24-social-card-w, 420px)) !important;
+  max-height: min(var(--w24-social-card-h, 100dvh), max(280px, calc(100dvh - var(--w24-social-top, 180px)))) !important;
+  overflow: hidden auto !important;
+  align-content: start !important;
+  scrollbar-width: thin;
+}
+
+/* Two or three posts on top of each other, all the same height. */
+html[data-w24][data-w24-social-layout="rail"][data-w24-social-rows] body [data-w24-social-track] {
+  display: grid !important;
+  grid-auto-flow: column !important;
+  grid-auto-columns: min(100%, var(--w24-social-card-w, 420px)) !important;
+  grid-template-columns: none !important;
+  grid-template-rows: repeat(var(--w24-social-rows, 1), minmax(0, 1fr)) !important;
+  height: max(420px, calc(100dvh - var(--w24-social-top, 180px))) !important;
+}
+
+html[data-w24][data-w24-social-layout="rail"][data-w24-social-rows] body [data-w24-social-card="post"] {
+  max-height: 100% !important;
+}
+
+/* See gate() in social.js. */
+html[data-w24][data-w24-social-layout="rail"] body [data-w24-social-gate] {
+  margin-block-end: 600vh !important;
+}
+
+html[data-w24][data-w24-social-layout="rail"][data-w24-social-snap] body [data-w24-social-track] {
+  scroll-snap-type: x proximity !important;
+}
+
+html[data-w24][data-w24-social-layout="rail"][data-w24-social-snap] body [data-w24-social-card="post"] {
+  scroll-snap-align: start !important;
+}
+
+html[data-w24][data-w24-social-layout="rail"] body [data-w24-social-card="utility"] {
+  flex: 0 0 min(100%, 300px) !important;
+  align-self: center !important;
+}
+
+html[data-w24]:is([data-w24-social-layout="grid"], [data-w24-social-layout="gallery"]) body [data-w24-social-card="utility"],
+html[data-w24][data-w24-social-layout="deck"][data-w24-social="threads"] body [data-w24-social-card="utility"] {
+  grid-column: 1 / -1 !important;
+}
+
+/* Keep intersection targets measurable without allocating whole grid cells. */
+html[data-w24]:is([data-w24-social-layout="grid"], [data-w24-social-layout="gallery"], [data-w24-social-layout="rail"]) body [data-w24-social-card="spacer"] {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  inset: auto 0 0 auto !important;
+}
+
+/* Sideways, the end is on the right. Sites load more when this comes into view, so it stays in line. */
+html[data-w24][data-w24-social-layout="rail"] body [data-w24-social-card="spacer"]:last-child {
+  position: relative !important;
+  inset: auto !important;
+  flex: 0 0 1px !important;
+  grid-row: 1 / -1 !important;
+}
+
+html[data-w24]:is([data-w24-social-layout="grid"], [data-w24-social-layout="gallery"], [data-w24-social-layout="rail"]) body [data-w24-social-card="divider"] {
+  display: none !important;
+}
+
+/* Compact grid and picture wall. Each card spans as many 2px rows as its content needs. */
+html[data-w24][data-w24-social-layout] body [data-w24-social-packed] {
+  --w24-gap: var(--w24-social-gap, 12px);
+  grid-template-rows: none !important;
+  grid-auto-rows: 2px !important;
+  grid-auto-flow: row !important;
+  gap: 0 var(--w24-gap) !important;
+  align-content: start !important;
+}
+
+html[data-w24][data-w24-social-layout] body [data-w24-social-packed] :is([data-w24-social-card="post"], [data-w24-social-card="utility"], [data-w24-social-card="hold"]) {
+  grid-row: auto / span var(--w24-social-span, 160) !important;
+  align-self: start !important;
+}
+
+html[data-w24][data-w24-social-layout] body [data-w24-social-packed] [data-w24-social-card="post"] {
+  grid-column: auto !important;
+  height: auto !important;
+  border-block-width: 0 !important;
+}
+
+html[data-w24][data-w24-social-layout] body [data-w24-social-packed][data-w24-social-track="x"] > [data-w24-social-card="post"] > div {
+  border-block-width: 0 !important;
+}
+
+/* X. Keep a real right column when present and let the primary column shrink
+   inside it. Remove the separate 600px limit deeper inside the timeline. */
+html[data-w24][data-w24-social-layout] body [data-w24-social-shell="x"],
+html[data-w24][data-w24-social-layout] body [data-w24-social-main="x"],
+html[data-w24][data-w24-social-layout] body [data-w24-social-primary] {
+  min-width: 0 !important;
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+}
+
+html[data-w24][data-w24-social-layout] body [data-w24-social-main="x"],
+html[data-w24][data-w24-social-layout] body [data-w24-social-primary] {
+  flex: 1 1 auto !important;
+}
+
+html[data-w24][data-w24-social-layout] body [data-w24-social-columns="x"] {
+  flex-direction: row !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+}
+
+html[data-w24][data-w24-social-layout][data-w24-social="x"] body [data-w24-social-side] {
+  flex: 0 0 auto !important;
+  margin-inline: 0 !important;
+}
+
+html[data-w24][data-w24-social-layout] body [data-w24-social-intro] {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 800px !important;
+  margin-inline: auto !important;
+}
+
+html[data-w24][data-w24-social-layout] body [data-w24-social-public] {
+  grid-template-columns: auto minmax(0, 1fr) !important;
+}
+
+html[data-w24][data-w24-social-layout] body [data-w24-social-columns="public"] {
+  grid-template-columns: minmax(0, 1fr) auto !important;
+}
+
+html[data-w24][data-w24-social-layout] body [data-w24-social-columns="public"] > aside {
+  width: min(320px, 25vw) !important;
+}
+
+html[data-w24][data-w24-social-layout] body [data-w24-social-shell="x"] > header {
+  flex: 0 0 auto !important;
+}
+
+/* The nav scrolls independently on smaller screens. Don't stretch Post across
+   the window or place another sticky layer on top of the site's feed tabs. */
+html[data-w24][data-w24-social-layout]:not([data-w24-no-social-top-nav]) body [data-w24-social-shell="x"] {
+  flex-direction: column !important;
+  align-items: stretch !important;
+}
+
+html[data-w24][data-w24-social-layout]:not([data-w24-no-social-top-nav]) body :is([data-w24-social-bar], [data-w24-social-row], [data-w24-social-links]) {
+  display: flex !important;
+  flex-flow: row nowrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex: 1 1 auto !important;
+  position: static !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+}
+
+html[data-w24][data-w24-social-layout]:not([data-w24-no-social-top-nav]) body [data-w24-social-bar] {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  padding: 4px 12px !important;
+  background: var(--w24-panel) !important;
+  border-bottom: 1px solid var(--w24-line) !important;
+}
+
+html[data-w24][data-w24-social-layout]:not([data-w24-no-social-top-nav]) body [data-w24-social-links] {
+  overflow: auto hidden !important;
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+}
+
+html[data-w24][data-w24-social-layout]:not([data-w24-no-social-top-nav]) body :is([data-w24-social-row="action"], [data-w24-social-links] > *, [data-w24-social-bar] h1) {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  margin: 0 !important;
+}
+
+html[data-w24][data-w24-social-layout]:not([data-w24-no-social-top-nav]) body [data-w24-social-links] > :is(a, button) > div {
+  padding: 9px !important;
+  white-space: nowrap !important;
+}
+
+html[data-w24][data-w24-social-layout]:not([data-w24-no-social-top-nav]) body [data-w24-social-bar] :is([data-testid="SideNav_NewTweet_Button"], a[href="/compose/post"], [data-testid="SideNav_AccountSwitcher_Button"]) {
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: 180px !important;
+  min-height: 36px !important;
+  height: auto !important;
+  padding: 4px 12px !important;
+  margin: 0 4px !important;
+}
+
+html[data-w24]:is([data-w24-social-layout="grid"], [data-w24-social-layout="gallery"], [data-w24-social-layout="rail"]) body [data-w24-social-card="post"] article[data-testid="tweet"] {
+  border: 0 !important;
+  padding: 14px !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+html[data-w24]:is([data-w24-social-layout="grid"], [data-w24-social-layout="gallery"], [data-w24-social-layout="rail"]) body [data-w24-social-card="post"] [data-testid="tweetText"] {
+  line-height: 1.45 !important;
+  overflow-wrap: anywhere !important;
+}
+
+/* Reddit. Keep the community menu. Give the feed the remaining grid space. */
+html[data-w24][data-w24-social-layout] body [data-w24-social-columns="reddit"] {
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  justify-content: stretch !important;
+  min-width: 0 !important;
+}
+
+html[data-w24][data-w24-social-layout][data-w24-social="reddit"] body #right-sidebar-container[data-w24-social-side] {
+  width: min(316px, 24vw) !important;
+}
+
+html[data-w24][data-w24-social-layout][data-w24-social-clean] body [data-w24-social-columns="reddit"] {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+
+html[data-w24][data-w24-social-layout] body [data-w24-social-old] {
+  display: flow-root !important;
+  min-width: 0 !important;
+}
+
+html[data-w24][data-w24-social-layout][data-w24-social-clean] body [data-w24-social-old] {
+  margin-right: 8px !important;
+}
+
+html[data-w24]:is([data-w24-social-layout="grid"], [data-w24-social-layout="gallery"], [data-w24-social-layout="rail"]) body [data-w24-social-batch],
+html[data-w24][data-w24-social-layout="deck"][data-w24-social="threads"] body [data-w24-social-batch] {
+  display: contents !important;
+}
+
+html[data-w24]:is([data-w24-social-layout="grid"], [data-w24-social-layout="gallery"], [data-w24-social-layout="rail"]) body [data-w24-social-track="reddit"] :is(article[data-w24-social-card], .thing[data-w24-social-card]) {
+  padding: calc(12px + var(--w24-social-pad, 0px)) !important;
+}
+
+/* Reddit's first loader sits between the first posts and draws nothing. Don't give it a row. */
+html[data-w24]:is([data-w24-social-layout="grid"], [data-w24-social-layout="gallery"], [data-w24-social-layout="rail"]) body [data-w24-social-card="pin"] {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  inset: 0 auto auto 0 !important;
+}
+
+/* The same with boxes that stay. They are as wide as the feed, so the same rule gives the same
+   columns. 9GAG empties them off screen and keeps their height with a min-height. */
+html[data-w24]:is([data-w24-social-layout="grid"], [data-w24-social-layout="gallery"], [data-w24-social-layout="rail"]) body [data-w24-social-batch="box"] {
+  display: grid !important;
+  grid-column: 1 / -1 !important;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--w24-social-min-w, 352px), var(--w24-cell))), 1fr)) !important;
+  align-items: start !important;
+  gap: inherit !important;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html[data-w24][data-w24-social-layout="rail"] body [data-w24-social-batch="box"] {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  max-width: none !important;
+  min-width: calc(var(--w24-social-count, 0) * (min(100vw - 32px, var(--w24-social-card-w, 420px)) + var(--w24-social-gap, 16px)) - var(--w24-social-gap, 16px)) !important;
+  min-height: 0 !important;
+}
+
+/* A percentage here would make the box as wide as its longest lines of text. */
+html[data-w24][data-w24-social-layout="rail"] body [data-w24-social-batch="box"] > [data-w24-social-card="post"] {
+  flex-basis: min(100vw - 32px, var(--w24-social-card-w, 420px)) !important;
+  width: min(100vw - 32px, var(--w24-social-card-w, 420px)) !important;
+}
+
+html[data-w24][data-w24-social-layout="rail"] body [data-w24-social-batch="box"] > [data-w24-social-card="utility"] {
+  flex-basis: 300px !important;
+}
+
+html[data-w24][data-w24-social-layout="rail"][data-w24-social-rows] body [data-w24-social-boxes] {
+  grid-auto-columns: max-content !important;
+}
+
+html[data-w24][data-w24-social-layout="rail"][data-w24-social-rows] body [data-w24-social-boxes] > [data-w24-social-card="post"] {
+  width: min(100vw - 32px, var(--w24-social-card-w, 420px)) !important;
+}
+
+html[data-w24][data-w24-social-layout="rail"][data-w24-social-rows] body [data-w24-social-batch="box"] {
+  display: grid !important;
+  grid-row: 1 / -1 !important;
+  grid-column: auto !important;
+  grid-auto-flow: column !important;
+  grid-auto-columns: min(100vw - 32px, var(--w24-social-card-w, 420px)) !important;
+  grid-template-columns: none !important;
+  grid-template-rows: repeat(var(--w24-social-rows, 1), minmax(0, 1fr)) !important;
+  height: 100% !important;
+  min-width: 0 !important;
+}
+
+/* A group the site just put in, before social.js has seen it. */
+html[data-w24]:is([data-w24-social-layout="grid"], [data-w24-social-layout="gallery"]) body [data-w24-social-boxes] > :not([data-w24-social-card], [data-w24-social-batch]) {
+  grid-column: 1 / -1 !important;
+}
+
+/* Pack inside the groups only, so a group that is swapped out can't pull the page up. */
+html[data-w24][data-w24-social-layout] body [data-w24-social-packed][data-w24-social-boxes] {
+  grid-auto-rows: auto !important;
+  row-gap: var(--w24-social-gap, 12px) !important;
+}
+
+html[data-w24][data-w24-social-layout] body [data-w24-social-packed][data-w24-social-boxes] > [data-w24-social-card] {
+  grid-row: auto !important;
+}
+
+html[data-w24][data-w24-social-layout] body [data-w24-social-packed] [data-w24-social-batch="box"] {
+  grid-auto-rows: 2px !important;
+  gap: 0 var(--w24-gap) !important;
+}
+
+/* 9GAG sets a pixel size on each picture. */
+html[data-w24][data-w24-social-layout][data-w24-social="ninegag"] body [data-w24-social-card="post"] .post-view,
+html[data-w24][data-w24-social-layout][data-w24-social="ninegag"] body [data-w24-social-card="post"] :is(.post-list-item__media, .post-list-item__afterbar, .post-view :is(img, video)) {
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+/* Bluesky positions both rails from the screen center. Reserve their widths
+   in normal flow so they cannot cover the list or its sticky tabs. */
+html[data-w24][data-w24-social-layout] body [data-w24-social-shell="bluesky"] {
+  flex-direction: row !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+}
+
+html[data-w24][data-w24-social-layout] body [data-w24-social-main="bluesky"] {
+  flex: 1 1 0% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+}
+
+html[data-w24][data-w24-social-layout][data-w24-social="bluesky"] body :is([data-w24-social-side], [data-w24-social-left]) {
+  position: sticky !important;
+  top: 0 !important;
+  left: auto !important;
+  transform: none !important;
+  flex: 0 0 auto !important;
+  box-sizing: border-box !important;
+}
+
+html[data-w24][data-w24-social-layout] body [data-w24-social-left] {
+  order: -1 !important;
+}
+
+/* The Threads profile sits inside a centered 640px column. */
+html[data-w24][data-w24-social-layout] body [data-w24-social-main="threads"] {
+  padding-inline: var(--w24-social-page-start, 0px) var(--w24-social-page-end, 0px) !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Single-column Mastodon reserves a center track even with no right pane. */
+html[data-w24][data-w24-social-layout] body [data-w24-social-columns="mastodon"] {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) auto !important;
+  max-width: none !important;
+  width: 100% !important;
+}
+
+@media (min-width: 760px) {
+  html[data-w24][data-w24-social-layout] body ._comp_columns_area__root[data-w24-social-columns="mastodon"] {
+    grid-template-columns: var(--sidebar-width, 288px) minmax(0, 1fr) auto !important;
+  }
+}
+
+html[data-w24][data-w24-social-layout] body [data-w24-social-main="mastodon"] {
+  grid-column: 2 !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+}
+
+/* Split deck keeps vertical timelines and the site's own secondary panels. */
+html[data-w24][data-w24-social-layout="deck"] body [data-w24-social-track]:not([data-w24-social-track="threads"]) {
+  width: 100% !important;
+  max-width: var(--w24-social-read-w, 860px) !important;
+  margin-inline: auto !important;
+  box-sizing: border-box !important;
+}
+
+html[data-w24][data-w24-social-layout="deck"] body :is([data-w24-social-primary], [data-w24-social-main="bluesky"], [data-w24-social-main="mastodon"]) {
+  max-width: var(--w24-social-read-w, 860px) !important;
+  justify-self: center !important;
+}
+
+/* Any other site. social.js measured these boxes, see room(). */
+html[data-w24][data-w24-social-layout] body [data-w24-social-wide="full"] {
+  grid-column: 1 / -1 !important;
+}
+
+html[data-w24][data-w24-social-layout][data-w24-social-view="feed"] body [data-w24-social-wide="offset"] {
+  grid-column: 1 / -1 !important;
+  width: calc(100% - var(--w24-social-offset, 0px)) !important;
+  margin-inline: var(--w24-social-offset, 0px) 0 !important;
+}
+
+html[data-w24][data-w24-social-layout] body [data-w24-social-panes] {
+  position: relative;
+  display: flex !important;
+  flex-flow: row nowrap !important;
+  justify-content: center !important;
+}
+
+html[data-w24][data-w24-social-layout] body [data-w24-social-panes] > [data-w24-social-grow] {
+  flex: 1 1 0% !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+}
+
+html[data-w24][data-w24-social-layout] body [data-w24-social-panes] > [data-w24-social-side] {
+  flex: 0 0 var(--w24-social-side-w, auto) !important;
+  width: var(--w24-social-side-w, auto) !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+  order: 1 !important;
+}
+
+html[data-w24][data-w24-social-layout] body [data-w24-social-panes] > [data-w24-social-side="left"] {
+  order: -1 !important;
+}
+
+html[data-w24][data-w24-social-layout="deck"] body [data-w24-social-panes] > [data-w24-social-grow="inner"] {
+  flex: 0 1 calc(var(--w24-social-read-w, 860px) + 32px) !important;
+}
+
+/* A backdrop that shared the grid cell of the panels. */
+html[data-w24][data-w24-social-layout] body [data-w24-social-panes] > [data-w24-social-under] {
+  position: absolute !important;
+  inset: 0 !important;
+}
+
+/* Hidden on request */
+html[data-w24][data-w24-social-layout][data-w24-no-social-menu] body [data-w24-social-menu],
+html[data-w24][data-w24-social-layout][data-w24-no-social-ads] body [data-w24-social-card="ad"] {
+  display: none !important;
+}
+
+/* Card looks */
+html[data-w24]:is([data-w24-social-layout="grid"], [data-w24-social-layout="rail"])[data-w24-social-cards="fill"] body [data-w24-social-card="post"] {
+  background-color: var(--w24-raised) !important;
+  border-color: transparent !important;
+}
+
+html[data-w24]:is([data-w24-social-layout="grid"], [data-w24-social-layout="rail"])[data-w24-social-cards="edge"] body [data-w24-social-card="post"] {
+  border-width: 0 0 0 max(2px, var(--w24-border-width, 1px)) !important;
+  border-color: var(--w24-accent) !important;
+}
+
+html[data-w24]:is([data-w24-social-layout="grid"], [data-w24-social-layout="rail"])[data-w24-social-cards="plain"] body [data-w24-social-card="post"] {
+  background-color: transparent !important;
+  border-color: transparent !important;
+}
+
+html[data-w24]:is([data-w24-social-layout="grid"], [data-w24-social-layout="rail"])[data-w24-social-pad] body [data-w24-social-track]:not([data-w24-social-track="reddit"]) [data-w24-social-card="post"] {
+  padding: var(--w24-social-pad) !important;
+}
+
+html[data-w24][data-w24-social-layout]:not([data-w24-social-layout="gallery"])[data-w24-social-zoom] body [data-w24-social-card="post"] > * {
+  zoom: var(--w24-social-zoom);
+}
+
+html[data-w24]:is([data-w24-social-layout="grid"], [data-w24-social-layout="deck"])[data-w24-social-card-h] body [data-w24-social-card="post"] {
+  max-height: var(--w24-social-card-h) !important;
+  overflow: hidden auto !important;
+  scrollbar-width: thin;
+}
+
+html[data-w24][data-w24-social-layout][data-w24-social-focus] body [data-w24-social-card="post"] {
+  transition: opacity .15s;
+}
+
+html[data-w24][data-w24-social-layout][data-w24-social-focus] body [data-w24-social-track]:hover [data-w24-social-card="post"]:not(:hover, :focus-within) {
+  opacity: .35 !important;
+}
+
+/* Pictures in posts */
+html[data-w24][data-w24-social-layout][data-w24-social-pics="dim"] body [data-w24-social-media] {
+  opacity: .2 !important;
+  transition: opacity .15s;
+}
+
+html[data-w24][data-w24-social-layout][data-w24-social-pics="blur"] body [data-w24-social-media] {
+  filter: blur(24px) !important;
+  clip-path: inset(0) !important;
+}
+
+html[data-w24][data-w24-social-layout]:is([data-w24-social-pics="dim"], [data-w24-social-pics="blur"]) body [data-w24-social-media]:is(:hover, :focus-within) {
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+html[data-w24][data-w24-social-layout]:not([data-w24-social-layout="gallery"])[data-w24-social-pics="hide"] body [data-w24-social-media] {
+  display: none !important;
+}
+
+/* Picture wall. Only the pictures stay. Posts without one are kept out of sight, not removed,
+   so their late pictures can still load and show up. */
+html[data-w24][data-w24-social-layout="gallery"] body [data-w24-social-card="post"] {
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+}
+
+html[data-w24][data-w24-social-layout="gallery"] body [data-w24-social-card="post"]:not([data-w24-social-pictures]) {
+  height: 1px !important;
+  grid-row: auto / span 1 !important;
+  overflow: visible !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+html[data-w24][data-w24-social-layout="gallery"] body :is([data-w24-social-pictures], [data-w24-social-path]) > :not([data-w24-social-path], [data-w24-social-media]) {
+  display: none !important;
+}
+
+html[data-w24][data-w24-social-layout="gallery"] body [data-w24-social-path] {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+
+html[data-w24][data-w24-social-layout="gallery"] body [data-w24-social-media] {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+
+html[data-w24][data-w24-social-layout="gallery"] body [data-w24-social-card="post"]:is(:hover, :focus-within) {
+  outline: 2px solid var(--w24-accent);
+  outline-offset: -2px;
+}
+
+/* One frame per post. Reddit, Bluesky and others also draw their own inside the card. */
+html[data-w24]:is([data-w24-social-layout="grid"], [data-w24-social-layout="rail"]) body [data-w24-social-card="post"] :is(shreddit-post, [data-testid^="feedItem"], .post-container, .Status, .status, .status__wrapper) {
+  border-color: transparent !important;
+  background-color: transparent !important;
+}

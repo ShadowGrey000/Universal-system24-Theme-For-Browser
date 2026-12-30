@@ -186,6 +186,53 @@ Icons keep their own font. If a font isn't installed, the next similar one is us
 | **Glow** |  | on or off | off |
 | **Glow strength** |  | 10 to 150% | 65% |
 
+### Social feeds
+
+Set the default under **Universal Websites** or choose a layout for the current website under **This Site**. These sites have built-in support:
+
+- **Social networks:** X (Twitter), Bluesky, Threads, Mastodon, Facebook, Instagram, LinkedIn, Tumblr, Truth Social, Gab, Primal, Misskey, Pleroma and Akkoma, VK, OK.ru
+- **Communities:** Reddit (new and old), Lemmy, Mbin, Digg, 9GAG, Quora
+- **Writing and channels:** Substack, Medium, DEV and other Forem sites, Telegram channels (`t.me/s/…`)
+
+Mastodon, Misskey, Lemmy, Mbin, Pleroma and Forem servers on other addresses are recognized when the page opens. Pages that already show posts in columns, like Pinterest, are left alone. Single posts, messages and settings pages keep their own layout.
+
+To add another website, open **This Site → Social feeds**, check **Use social feeds on this site**, and choose a layout. The extension looks for repeated posts, articles or cards. Pages without a recognizable list keep their own layout. If a dedicated theme is active, select **Universal engine** first. Unchecking the box restores the site's normal layout and keeps your layout settings.
+
+| Layout | What it does |
+| --- | --- |
+| **Horizontal stream** | Posts side by side. Scroll over them or use the left and right arrow keys. |
+| **Multi-column grid** | Posts in columns, scrolling down as usual. |
+| **Picture wall** | Only the pictures and videos, packed closely. Posts without any are left out. |
+| **Split deck** | One vertical feed next to the site's own panels. Threads uses two columns when they fit. |
+
+The popup shows only the settings that the chosen layout uses.
+
+| Setting | Note | Values | Default |
+| --- | --- | --- | --- |
+| **Feed layout** | Default keeps the site's own layout | Default, Horizontal stream, Multi-column grid, Picture wall, Split deck | Default |
+| **Columns** | Grid and picture wall. A maximum. There are fewer when space is tight. | 2 to 8 | 3 |
+| **Smallest column** | Grid and picture wall. Lower it to fit more columns. | 200 to 640 px | 352 px |
+| **Card width** | Horizontal stream | 280 to 640 px | 420 px |
+| **Rows** | Horizontal stream. Stacks posts on top of each other. | 1 to 3 | 1 |
+| **Feed width** | Split deck | 480 to 1600 px | 860 px |
+| **Space between cards** | Compact grid and picture wall use 12 px across and 8 px down until you change it. | 0 to 48 px | 16 px |
+| **Extra space inside cards** | Grid and horizontal stream | 0 to 40 px | 0 px |
+| **Post size** | Text and pictures together. Not in picture wall. | 60 to 160% | 100% |
+| **Tallest card** | 0 is no limit. Longer posts scroll inside their card. | 0 to 1600 px | 0 px |
+| **Card style** | Grid and horizontal stream | Framed, Filled, Accent edge, Plain | Framed |
+| **Pictures in posts** | Dimmed and blurred pictures clear when you point at them. | Shown, Dimmed, Blurred, Hidden | Shown |
+| **Compact grid** | Stacks the next post under the shortest column. Removes the top and bottom card borders. | on or off | off |
+| **Fade other posts** | While the pointer is on one post | on or off | off |
+| **Hide promoted posts** | Only posts the site itself labels as promoted | on or off | off |
+| **Hide left menu** | Gives the feed more room on sites with a menu on the left. | on or off | off |
+| **Hide right sidebar** | Gives the feed more room on sites with a separate right panel. | on or off | off |
+| **Move X menu to top bar** | Fits the signed-in X navigation and Post button on one row. Other sites keep their own menus. | on or off | on |
+| **Mouse wheel scrolls sideways** | Horizontal stream. Tall cards still scroll vertically first. | on or off | on |
+| **Wheel speed** | Horizontal stream | 25 to 400% | 100% |
+| **Snap to cards** | Horizontal stream. Stops with a whole card at the edge. | on or off | off |
+
+Truth Social, Tumblr and Threads only show the posts near your place on the page, so **Horizontal stream** switches to the grid there. The site controls how many posts are loaded. If a stream stops loading, use the site's **Load more** button at its end, or switch to another layout.
+
 ### Page & comfort
 
 **Dim the page** and **Warmth** sit on top of the whole page and let every click through.
@@ -212,7 +259,7 @@ These are for the extension as a whole, under **Universal Websites**.
 | --- | --- | --- |
 | **Vary the accent per site** | Each site without its own theme gets one of the five accents, always the same one. | off |
 | **Dedicated themes** | Off treats Discord, Gmail, Keep, Spotify and YouTube Music like any other website. | on |
-| **Extra polish for popular sites** | Fixes for GitHub, Google, YouTube, Wikipedia, Reddit, Stack Overflow, MDN and Hacker News. | on |
+| **Extra polish for popular sites** | Fixes for GitHub, Google, YouTube, Wikipedia, X, Reddit, Bluesky, Threads, Mastodon, Stack Overflow, MDN and Hacker News. | on |
 | **Step aside for other system24 extensions** | Leaves a site alone while a separate system24 extension runs there. | on |
 | **Only theme sites I choose** | Other sites keep their own look. Open a site and check **Theme this site** to add it. The dedicated themes stay on. | off |
 | **Theme embedded frames** | Also themes players, comments and other pages inside a page. | on |

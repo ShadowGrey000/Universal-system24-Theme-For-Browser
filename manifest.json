@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Universal // system24",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "minimum_chrome_version": "120",
   "description": "All-in-one system24 terminal & HUD suite: universal website theme, system24 New Tab page, plus built-in Discord, Gmail, Keep, Spotify, and YouTube Music themes.",
   "permissions": [
@@ -27,8 +27,8 @@
     {
       "matches": ["http://*/*", "https://*/*"],
       "all_frames": true,
-      "css": ["theme.css", "hud.css", "sites.css", "tweaks.css"],
-      "js": ["settings.js", "prefs.js", "shadow.js", "surfaces.js", "hud.js"],
+      "css": ["theme.css", "hud.css", "sites.css", "social.css", "tweaks.css"],
+      "js": ["settings.js", "prefs.js", "shadow.js", "surfaces.js", "social.js", "hud.js"],
       "run_at": "document_start"
     },
     {

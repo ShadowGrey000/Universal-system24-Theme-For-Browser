@@ -10,11 +10,12 @@ It works in Chrome, Edge, Brave, Vivaldi and other Chromium browsers, version 12
 
 ## What it does
 
-- **Themes every website.** It reads the colors a page uses and recolors them to dark panels with your accent. Eight busy sites get extra care: GitHub, Google, YouTube, Wikipedia, Reddit, Stack Overflow, MDN and Hacker News.
+- **Themes every website.** It reads the colors a page uses and recolors them to dark panels with your accent. Busy sites get extra care: GitHub, Google, YouTube, Wikipedia, X, Reddit, Bluesky, Threads, Mastodon, Stack Overflow, MDN and Hacker News.
+- **Social feeds your way.** Show posts as a horizontal stream, a multi-column grid, a picture wall or a split deck on more than 20 social sites, including X, Reddit, Bluesky, Threads, Mastodon, Facebook, Instagram, LinkedIn and Tumblr. You can add other sites yourself. See [Social feeds](docs/guide.md#social-feeds).
 - **Five hand-made themes.** Discord, Gmail, Keep, Spotify and YouTube Music each have their own layout work, such as a server bar along the top of Discord.
 - **A new tab page** with a clock, search, shortcuts, bookmarks, tasks and notes.
 - **Two styles.** *HUD* has the moving grid, light beams and a glowing cursor. *Classic* is flat and still.
-- **Lots of settings, per site.** 83 for the look of every website and 83 more for the five hand-made themes. Choose one look for everything, then give any site its own.
+- **Lots of settings, per site.** 104 for the look of every website and 83 more for the five hand-made themes. Choose one look for everything, then give any site its own.
 - **A theme for the browser itself.** The [`theme`](theme) folder colors Chrome's tabs and toolbar to match.
 - **Private.** No account, no tracking, and no network requests on the sites you visit, apart from a larger cover on Spotify. See [Privacy](#privacy).
 
@@ -115,6 +116,10 @@ The popup, with four of its sections:
 
 ![The settings popup: look, moving lights, pictures and video, sites and schedule](docs/preview/popup-universal.webp)
 
+**Social feeds**, with the settings for a grid and for a horizontal stream:
+
+![The Social feeds section with the multi-column grid chosen, and with the horizontal stream chosen](docs/preview/popup-social.webp)
+
 Each dedicated theme has its own settings, and the search box finds any of them:
 
 ![The popup on Discord, Gmail, Keep, Spotify and YouTube Music, and a search for glow](docs/preview/popup-apps.webp)
@@ -137,6 +142,7 @@ Click the extension's icon in the toolbar. Every change applies to your open tab
 | Turn everything off for a moment | Uncheck **Active** at the top |
 | Give each site a different color automatically | **Sites & schedule**, **Vary the accent per site** |
 | Try a whole different look | **Look**, then one of the **Presets** |
+| See social feeds in columns or sideways | **Social feeds**, then **Feed layout** |
 | Read more easily | The **Reader** preset, or **Text size** and **Line spacing** under **Text** |
 | Theme only at night, or only some sites | **Sites & schedule** |
 | Save battery | **Save resources** under **Look** |
@@ -173,6 +179,8 @@ Version 1.7.1 changes only the backgrounds of Discord calls, brought over from D
 
 Version 1.8.0 adds **Media only** on Spotify. It was checked on a sample page, not in a signed-in account.
 
+Version 1.9.0 adds **Social feeds**. The layouts were checked in Chrome, signed out, on public pages of X, Reddit, Bluesky, Threads, Mastodon, Misskey, Pleroma, Truth Social, Gab, Primal, LinkedIn, Tumblr, Mbin, Digg, 9GAG, Quora, Substack, Medium, DEV, Telegram and OK.ru. Facebook, Instagram, VK and Lemmy have not been checked on a live feed, and neither have signed-in feeds on any site.
+
 ## For developers
 
 There is no build step: load this folder unpacked and edit the files.
@@ -183,12 +191,14 @@ node verify.mjs
 
 checks the manifest, scripts, styles, settings logic and documentation links. GitHub runs it on every push.
 
+With Chrome and `playwright-core` installed, run `node verify-social.mjs` to check the social layouts on local feed fixtures. The tests cover popup settings, manually added sites, side panels, picture wall, promoted posts, groups of posts that load and unload, compact grids, narrow windows, wheel scrolling, Reddit icons and returning from an X post. They do not use live accounts.
+
 | Path | What it is |
 | --- | --- |
 | [manifest.json](manifest.json) | Permissions and which files run where |
 | [settings.js](settings.js), [prefs.js](prefs.js) | Defaults, limits, per-site rules, and applying them to the page |
-| [theme.css](theme.css), [hud.css](hud.css), [sites.css](sites.css), [tweaks.css](tweaks.css) | The universal look, the HUD style, fixes for single sites, and settings every theme shares |
-| [surfaces.js](surfaces.js), [shadow.js](shadow.js) | Finding and recoloring surfaces, including inside shadow DOM |
+| [theme.css](theme.css), [hud.css](hud.css), [sites.css](sites.css), [social.css](social.css), [tweaks.css](tweaks.css) | The universal look, the HUD style, fixes for single sites, wide/horizontal social feeds, and settings every theme shares |
+| [surfaces.js](surfaces.js), [shadow.js](shadow.js), [social.js](social.js) | Finding and recoloring surfaces, shadow DOM traversal, and wide/horizontal social feed layouts |
 | [hud.js](hud.js), [hud/](hud/) | Light beams, particles, cursors and wallpapers |
 | [themes/](themes/) | The five built-in themes, connected to the settings by [bridge.js](themes/bridge.js) |
 | [newtab/](newtab/) | The new tab page |

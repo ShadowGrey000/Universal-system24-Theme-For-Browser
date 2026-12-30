@@ -247,3 +247,56 @@ html[data-w24][data-w24-mode="smart"][data-w24-site="hn"] body .titleline > a:vi
 html[data-w24][data-w24-mode="smart"][data-w24-site="hn"] body :is(.subtext, .subline, .sitebit, .rank, .age a) {
   color: var(--w24-dim) !important;
 }
+
+/* === X / Twitter === */
+html[data-w24][data-w24-mode="smart"][data-w24-style="hud"][data-w24-site="x"] body,
+html[data-w24][data-w24-mode="smart"][data-w24-style="hud"][data-w24-site="x"] body #react-root,
+html[data-w24][data-w24-mode="smart"][data-w24-style="hud"][data-w24-site="x"] body main[role="main"] {
+  background-color: transparent !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="x"] body :is([data-testid="primaryColumn"], [data-testid="sidebarColumn"]) {
+  border-color: var(--w24-line) !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="x"] body article[data-testid="tweet"] {
+  background-color: var(--w24-surface) !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="x"] body :is(aside[role="complementary"], [data-testid="trend"], [data-testid="UserCell"]) {
+  border-color: var(--w24-line) !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="x"] body a[data-testid="SideNav_NewTweet_Button"] {
+  background-color: var(--w24-accent-soft) !important;
+  border: var(--w24-border-width, 1px) solid var(--w24-accent) !important;
+  color: var(--w24-accent) !important;
+}
+
+/* === Bluesky === */
+html[data-w24][data-w24-mode="smart"][data-w24-style="hud"][data-w24-site="bluesky"] body,
+html[data-w24][data-w24-mode="smart"][data-w24-style="hud"][data-w24-site="bluesky"] body #root {
+  background-color: transparent !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="bluesky"] body [data-testid^="feedItem"] {
+  background-color: var(--w24-surface) !important;
+  border-color: var(--w24-line) !important;
+}
+
+/* === Threads === */
+html[data-w24][data-w24-mode="smart"][data-w24-style="hud"][data-w24-site="threads"] body {
+  background-color: transparent !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-site="threads"] body [data-pressable-container="true"] {
+  border-color: var(--w24-line) !important;
+}
+
+/* === Mastodon === */
+html[data-w24][data-w24-mode="smart"][data-w24-site="mastodon"] body :is(.column, .drawer__inner, .navigation-panel, .status, .detailed-status) {
+  background-color: var(--w24-surface) !important;
+  border-color: var(--w24-line) !important;
+}
+html[data-w24][data-w24-mode="smart"][data-w24-style="hud"][data-w24-site="mastodon"] body :is(.ui, .columns-area) {
+  background-color: transparent !important;
+}
+
+/* 9GAG paints its post titles black, whatever else is set. */
+html[data-w24][data-w24-mode="smart"][data-w24-site="ninegag"] body .post-title-link h2 {
+  color: var(--w24-bright) !important;
+}

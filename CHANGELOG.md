@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.9.0
+
+- **Social feeds:** four new layouts for social sites. **Horizontal stream** puts posts side by side, **Multi-column grid** uses the whole window, **Picture wall** shows only pictures and videos, and **Split deck** keeps one feed next to the site's own panels. They are off until you choose one under **Social feeds** in the popup, for every site or just one.
+- **Built-in support** for X, Reddit, Bluesky, Threads, Mastodon, Facebook, Instagram, LinkedIn, Tumblr, Truth Social, Gab, Primal, Misskey, Pleroma, VK, OK.ru, Lemmy, Mbin, Digg, 9GAG, Quora, Substack, Medium, DEV and Telegram channels. Self-hosted servers are recognized on any address. For other websites, check **Use social feeds on this site**.
+- **21 settings for feeds:** columns, rows, card width and style, spacing, post size, a compact grid, dimmed, blurred or hidden pictures, hiding promoted posts, menus and sidebars, wheel speed and more. The popup shows the ones your layout uses.
+- **Reddit:** community icons and avatars keep their colors instead of turning gray, and long pages scroll more smoothly.
+- **9GAG:** post titles are readable.
+
 ## 1.8.0
 
 - **Spotify:** a **Media only** button at the right end of the playing bar. The music video or Canvas fills the window, or the cover is centered over the theme background when there is neither. The playing bar appears when you move the mouse, and the HUD pointer and trail work there too. Synced from **Spotify // system24** 1.4.0.

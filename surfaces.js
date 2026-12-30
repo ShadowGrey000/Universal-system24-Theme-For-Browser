@@ -26,12 +26,15 @@
   const ICON_FONT_RE = /icon|symbol|awesome|glyph|icomoon|feather|lucide|codicon|octicon|entypo|foundation|material|remix|tabler|ionicons|dashicons|katex|mathjax|fontello|linea/i;
   const PUA_ONLY_RE = /^[\uE000-\uF8FF\u{F0000}-\u{FFFFD}\s\u200B-\u200D\uFEFF]+$/u;
   const PHOTO_SRC_RE = /\.(jpe?g|webp|avif|gif|bmp)(\?|$|#)/i;
+  // Reddit's communityIcon PNGs and avatars are full-color artwork, even at 24px.
+  const REDDIT_MEDIA_RE = /^(?:https?:)?\/\/(?:styles\.redditmedia\.com|(?:[ab]\.)?thumbs\.redditmedia\.com|(?:i|preview|external-preview)\.redd\.it)\//i;
+  const AVATAR_PATH_RE = /\/(?:community[-_]?icon|subreddit[-_]?icon|avatars?|snoovatar|profile_images)(?:[._/?#-]|$)/i;
   const ICON_SRC_RE = /(icon|sprite|glyph|chevron|arrow|caret|close|menu|search|check|star|bell|gear|cog)/i;
   const LOGO_SRC_RE = /(logo|wordmark|brand|lockup|doodle)/i;
   const GRADIENT_STOP_RE = /rgba?\([^)]+\)|color\(srgb[^)]+\)/gi;
 
   const observedShadows = new WeakSet();
-  const pendingImgLoad = new WeakSet();
+  const pendingVideoLoad = new WeakSet();
   let sampledImages = new WeakMap();
   let surfaceBgMap = new WeakMap();
   let frameCount = 0;
@@ -336,8 +339,8 @@
   // YouTube resizes its own player between views, so sites.css lights that one.
   function inspectVideo(node, writes) {
     if (root.getAttribute('data-w24-site') === 'youtube') return;
-    if (!node.readyState && !pendingImgLoad.has(node)) {
-      pendingImgLoad.add(node);
+    if (!node.readyState && !pendingVideoLoad.has(node)) {
+      pendingVideoLoad.add(node);
       node.addEventListener('loadeddata', () => {
         if (root.hasAttribute('data-w24') && node.isConnected) {
           single.add(node);
@@ -348,32 +351,38 @@
     tagPhoto(node, node.offsetWidth, node.offsetHeight, false, false, writes);
   }
 
+  // A reused image can switch from a placeholder to artwork via src, srcset or picture.
+  // Capture load in each tree so classification follows the browser's selected currentSrc.
+  function onImageLoad({ target }) {
+    if (target.localName !== 'img' || !root.hasAttribute('data-w24') || !target.isConnected) return;
+    sampledImages.delete(target);
+    single.add(target);
+    schedule();
+  }
+
   function inspectImage(node, style, marks, writes, mode) {
     const src = node.currentSrc || node.getAttribute('src') || '';
     const w = node.offsetWidth, h = node.offsetHeight;
-    if ((!node.complete || !node.naturalWidth) && !pendingImgLoad.has(node)) {
-      pendingImgLoad.add(node);
-      node.addEventListener('load', () => {
-        if (root.hasAttribute('data-w24') && node.isConnected) {
-          single.add(node);
-          schedule();
-        }
-      }, { once: true });
-    }
     if (!w || !h) return marks;
 
     const isSvgSrc = /\.svg(\?|$|#)|^data:image\/svg\+xml/i.test(src);
+    const artwork = REDDIT_MEDIA_RE.test(src) || AVATAR_PATH_RE.test(src);
     const isGoogleDoodle = node.matches(DOODLE_SELECTOR);
-    const isLogoCandidate = isGoogleDoodle || LOGO_SRC_RE.test(src) || LOGO_SRC_RE.test(node.id || '') || Boolean(node.closest('header, nav, [role="banner"]'));
+    const isLogoCandidate = !artwork && (isGoogleDoodle || LOGO_SRC_RE.test(src) || LOGO_SRC_RE.test(node.id || '') || Boolean(node.closest('header, nav, [role="banner"]')));
 
     if (mode === 'smart') {
+      if (artwork && marks.includes('matte-key')) {
+        marks.splice(marks.indexOf('matte-key'), 1);
+        node.style.removeProperty('--w24-matte-filter');
+        writes.push([node, 'data-w24-doodle', null]);
+      }
       // Clear flat neutral/dark-gray CSS backgrounds painted directly behind images/doodles.
       const bg = parseColor(style.backgroundColor);
       if (bg && bg.a > 0.25 && bg.chroma < 32 && !marks.includes('bg-clear')) {
         marks.push('bg-clear');
       }
 
-      if (!PHOTO_SRC_RE.test(src)) {
+      if (!artwork && !PHOTO_SRC_RE.test(src)) {
         if (w <= 36 && h <= 36 && (ICON_SRC_RE.test(src) || isSvgSrc)) {
           if (!marks.includes('icon-img')) marks.push('icon-img');
         } else if (isSvgSrc && w <= 260 && h <= 84 && isLogoCandidate) {
@@ -666,6 +675,9 @@
   let settleTimer = 0;
   let walker = null;
   let walkerIsShadow = false;
+  // Styling a shadow root between two reads makes the browser work out its styles again each time.
+  // So these wait until the frame has nothing left to read.
+  const hosts = [];
 
   function schedule() {
     if (!frame && root.hasAttribute('data-w24') && (queue.length || single.size)) {
@@ -685,6 +697,7 @@
     if (globalThis.W24Shadow) W24Shadow.attach(sr);
     if (observedShadows.has(sr)) return;
     observedShadows.add(sr);
+    sr.addEventListener('load', onImageLoad, true);
 
     new MutationObserver(records => {
       if (!root.hasAttribute('data-w24')) return;
@@ -741,7 +754,7 @@
       return;
     }
     if (shouldSkip(node)) return;
-    if (node.shadowRoot) hookShadow(node);
+    if (node.shadowRoot && !observedShadows.has(node.shadowRoot)) hosts.push(node);
     const mode = root.getAttribute('data-w24-mode');
     if (mode === 'smart') inspectSmart(node, writes, isShadow, pendingSurface);
     else if (mode === 'filter') inspectFilterMedia(node, writes);
@@ -806,7 +819,9 @@
       else el.setAttribute(attr, val);
     }
 
-    if (walker || queue.length || single.size) {
+    for (const host of hosts.splice(0)) hookShadow(host);
+
+    if (!frame && (walker || queue.length || single.size)) {
       frame = requestAnimationFrame(work);
     }
   }
@@ -851,6 +866,7 @@
 
   function start() {
     if (!document.body) return;
+    document.addEventListener('load', onImageLoad, true);
 
     new MutationObserver(records => {
       if (!root.hasAttribute('data-w24')) return;
@@ -948,6 +964,9 @@
         accent: cs.getPropertyValue(accentVar).trim() || cs.getPropertyValue('--w24-accent').trim() || '',
         font: cs.getPropertyValue('--w24-font').trim() || '',
         siteProfile: root.getAttribute('data-w24-site') || '',
+        socialSite: root.getAttribute('data-w24-social') || '',
+        socialLayout: root.getAttribute('data-w24-social-layout') || 'site',
+        socialView: root.getAttribute('data-w24-social-view') || '',
         markedElements: document.querySelectorAll('[data-w24-fix]').length,
         framedPanels: document.querySelectorAll('[data-w24-frame]').length,
         iconFontsProtected: document.querySelectorAll('[data-w24-icon-font]').length,

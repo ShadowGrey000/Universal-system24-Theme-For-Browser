@@ -87,7 +87,28 @@
     stillPage: ['Stop page animations', 'The site\'s own, not the theme\'s'],
     fadeBars: ['Fade pinned bars', 'Bars that follow you, until hovered'],
     tableStripes: ['Striped tables', ''],
-    wrapCode: ['Wrap long code lines', '']
+    wrapCode: ['Wrap long code lines', ''],
+    socialLayout: ['Feed layout', 'Default keeps the site layout'],
+    socialColumns: ['Columns', 'Maximum across. Fewer when space is tight.'],
+    socialMinWidth: ['Smallest column', 'Lower fits more columns'],
+    socialCompact: ['Compact grid', 'Stack cards closely without horizontal dividers'],
+    socialCardWidth: ['Card width', ''],
+    socialRows: ['Rows', 'Stack posts in the stream'],
+    socialReadWidth: ['Feed width', ''],
+    socialGap: ['Space between cards', ''],
+    socialPadding: ['Extra space inside cards', ''],
+    socialZoom: ['Post size', 'Text and pictures together'],
+    socialCardHeight: ['Tallest card', '0 is no limit. Longer posts scroll.'],
+    socialCardStyle: ['Card style', ''],
+    socialMedia: ['Pictures in posts', 'Dimmed and blurred clear on hover'],
+    socialFocus: ['Fade other posts', 'While the pointer is on one'],
+    socialHideAds: ['Hide promoted posts', 'Where the site labels them'],
+    socialHideMenu: ['Hide left menu', 'Give the feed more room where available'],
+    socialHideSidebars: ['Hide right sidebar', 'Give the feed more room where available'],
+    socialTopNav: ['Move X menu to top bar', 'For the signed-in X navigation menu'],
+    socialWheelScroll: ['Mouse wheel scrolls sideways', ''],
+    socialWheelSpeed: ['Wheel speed', ''],
+    socialSnap: ['Snap to cards', 'Stop with a whole card at the edge']
   };
 
   const sections = [
@@ -99,6 +120,7 @@
     { id: 'text', title: 'Text', items: ['monospace', 'fontPreset', 'customFont', 'fontScale', 'textColor', 'fontWeight', 'lineHeight', 'letterSpacing', 'wordSpacing', 'readingWidth', 'ligatures', 'italics'] },
     { id: 'headings', title: 'Headings & links', items: ['headingColor', 'headingWeight', 'headingCase', 'headingScale', 'linkColor', 'underline', 'linkGlow', 'textGlow'] },
     { id: 'media', title: 'Pictures & video', items: ['mediaBrightness', 'mediaSaturation', 'mediaContrast', 'mediaBlur', 'mediaHover', 'mediaRadius', 'mediaBorder', 'mediaGlow', 'mediaGlowStrength'] },
+    { id: 'social', title: 'Social feeds', items: ['socialLayout', 'socialColumns', 'socialMinWidth', 'socialCardWidth', 'socialRows', 'socialReadWidth', 'socialGap', 'socialPadding', 'socialZoom', 'socialCardHeight', 'socialCardStyle', 'socialMedia', 'socialCompact', 'socialFocus', 'socialHideAds', 'socialHideMenu', 'socialHideSidebars', 'socialTopNav', 'socialWheelScroll', 'socialSnap', 'socialWheelSpeed'] },
     { id: 'page', title: 'Page & comfort', items: ['pageDim', 'warmth', 'selection', 'focusRing', 'scrollbar', 'accentScrollbar', 'smoothScroll', 'stillPage', 'fadeBars', 'tableStripes', 'wrapCode'] }
   ];
   // Outside the HUD sections, but without effect in the Classic style.
@@ -110,13 +132,22 @@
     beamCount: 'motion', beamLength: 'motion', beamThickness: 'motion', beamDirection: 'motion',
     particleCount: 'motion', particleSize: 'motion', particleShape: 'motion',
     trailLength: 'cursor', trailWidth: 'cursor', trailFade: 'cursor', clickRipple: 'cursor', rippleSize: 'clickRipple', rippleShape: 'clickRipple',
-    fontPreset: 'monospace', customFont: 'monospace', mediaGlowStrength: 'mediaGlow'
+    fontPreset: 'monospace', customFont: 'monospace', mediaGlowStrength: 'mediaGlow', socialWheelSpeed: 'socialWheelScroll'
+  };
+  // The feed layouts each social setting belongs to. The popup leaves the rest out.
+  const every = ['rail', 'grid', 'gallery', 'deck'];
+  const feedLayouts = {
+    socialColumns: ['grid', 'gallery'], socialMinWidth: ['grid', 'gallery'], socialCompact: ['grid'],
+    socialCardWidth: ['rail'], socialRows: ['rail'], socialWheelScroll: ['rail'], socialWheelSpeed: ['rail'], socialSnap: ['rail'],
+    socialReadWidth: ['deck'], socialGap: ['rail', 'grid', 'gallery'], socialPadding: ['rail', 'grid'], socialCardStyle: ['rail', 'grid'],
+    socialZoom: ['rail', 'grid', 'deck'], socialCardHeight: ['rail', 'grid', 'deck'], socialMedia: every,
+    socialFocus: every, socialHideAds: every, socialHideMenu: every, socialHideSidebars: every, socialTopNav: every
   };
   // Turned off by "Save resources".
   const offWhenSaving = ['motion', 'cursor', 'panelGlow', 'linkGlow', 'mediaGlow', 'textGlow'];
 
   // One-click looks. Each starts from the defaults and leaves the accent, font, and engine mode alone.
-  const presetKeeps = ['accent', 'lightColor', 'fontPreset', 'customFont', 'mode', 'saveResources'];
+  const presetKeeps = ['accent', 'lightColor', 'fontPreset', 'customFont', 'mode', 'saveResources', ...sections.find(section => section.id === 'social').items];
   const presets = {
     system24: {},
     classic: { style: 'classic' },
@@ -165,5 +196,5 @@
     }
   };
 
-  globalThis.W24Controls = { labels, sections, hudOnly, needs, offWhenSaving, presetKeeps, presets, apps };
+  globalThis.W24Controls = { labels, sections, hudOnly, needs, feedLayouts, offWhenSaving, presetKeeps, presets, apps };
 })();
