@@ -113,17 +113,17 @@ Before and after:
 
 ### Settings
 
-The popup, with four of its sections:
+The popup's universal settings and the new per-site repair controls:
 
-![The settings popup: look, moving lights, pictures and video, sites and schedule](docs/preview/popup-universal.webp)
+![Universal Websites settings for a sample site, showing presets and accent color](docs/preview/popup-universal.webp)
 
-**Social feeds**, with the settings for a grid and for a horizontal stream:
+**Social feeds**, with the settings for a multi-column grid:
 
-![The Social feeds section with the multi-column grid chosen, and with the horizontal stream chosen](docs/preview/popup-social.webp)
+![The Social feeds section with multi-column grid controls](docs/preview/popup-social.webp)
 
-Each dedicated theme has its own settings, and the search box finds any of them:
+Each dedicated theme has its own settings:
 
-![The popup on Discord, Gmail, Keep, Spotify and YouTube Music, and a search for glow](docs/preview/popup-apps.webp)
+![Discord's app-specific settings in the This Site panel](docs/preview/popup-apps.webp)
 
 The new tab page's settings, opened with `Ctrl+,`:
 

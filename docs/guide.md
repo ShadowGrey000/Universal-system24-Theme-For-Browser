@@ -12,7 +12,7 @@ Install steps are in the [README](../README.md#install). This page explains what
 
 ## How the popup is organized
 
-![Four sections of the settings popup: look, moving lights, pictures and video, sites and schedule](preview/popup-universal.webp)
+![Universal Websites settings for a sample site, showing presets and accent color](preview/popup-universal.webp)
 
 At the top are two tabs with the same theme settings:
 
@@ -299,7 +299,7 @@ These are for the extension as a whole, under **Universal Websites**.
 
 ## Settings of each dedicated theme
 
-![The popup on each of the five sites with a dedicated theme, and a search for glow](preview/popup-apps.webp)
+![Discord's app-specific settings in the This Site panel](preview/popup-apps.webp)
 
 They are under **Universal Websites** at any time, and under **This Site** while you are on the site. There, the menu beside the theme's name switches between **Dedicated theme** and **Universal engine**, which treats the site like any other.
 

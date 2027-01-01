@@ -15,6 +15,8 @@
 - Parts of a page that never stops moving are recolored after at most two seconds. Before, they could stay unthemed.
 - With more than 500 remembered sites, the oldest are forgotten instead of the newest not being saved.
 
+![The Fix an element picker on a sample shop page](https://github.com/ShadowGrey000/Universal-system24-Theme-For-Browser/blob/v1.10.0/docs/preview/fix-element.webp?raw=1)
+
 ## 1.9.0
 
 - **Social feeds:** four new layouts for social sites. **Horizontal stream** puts posts side by side, **Multi-column grid** uses the whole window, **Picture wall** shows only pictures and videos, and **Split deck** keeps one feed next to the site's own panels. They are off until you choose one under **Social feeds** in the popup, for every site or just one.
