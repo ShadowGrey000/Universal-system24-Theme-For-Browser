@@ -15,6 +15,7 @@ It works in Chrome, Edge, Brave, Vivaldi and other Chromium browsers, version 12
 - **Five hand-made themes.** Discord, Gmail, Keep, Spotify and YouTube Music each have their own layout work, such as a server bar along the top of Discord.
 - **A new tab page** with a clock, search, shortcuts, bookmarks, tasks and notes.
 - **Two styles.** *HUD* has the moving grid, light beams and a glowing cursor. *Classic* is flat and still.
+- **Fix what looks wrong yourself.** Click any part of a page to make it dark or see-through, hide it, or give it back its own colors. You can also add your own CSS for a site.
 - **Lots of settings, per site.** 104 for the look of every website and 83 more for the five hand-made themes. Choose one look for everything, then give any site its own.
 - **A theme for the browser itself.** The [`theme`](theme) folder colors Chrome's tabs and toolbar to match.
 - **Private.** No account, no tracking, and no network requests on the sites you visit, apart from a larger cover on Spotify. See [Privacy](#privacy).
@@ -139,6 +140,9 @@ Click the extension's icon in the toolbar. Every change applies to your open tab
 | Give one site its own look | Open the site, check **Custom theme for this site**, then change anything below it |
 | Go back to the shared look | Uncheck **Custom theme for this site**. The site's own look is remembered for next time |
 | Turn the theme off on one site | Uncheck **Theme this site** |
+| Repair a part of a page that looks wrong | **Fix an element**, then click that part |
+| Use one look for a site and its subdomains | **This Site**, **Fixes & CSS**, **Use this site's settings for** |
+| Take back a change | **Undo** at the bottom, or `Ctrl+Z` |
 | Turn everything off for a moment | Uncheck **Active** at the top |
 | Give each site a different color automatically | **Sites & schedule**, **Vary the accent per site** |
 | Try a whole different look | **Look**, then one of the **Presets** |
@@ -151,12 +155,15 @@ Click the extension's icon in the toolbar. Every change applies to your open tab
 | Fill the window with the Spotify video or cover | **Media only**, the framed play icon at the right end of the playing bar. `Esc` leaves it |
 | Change the new tab page | Press `Ctrl+,` on it |
 
+**Keyboard shortcuts:** `Alt+Shift+U` opens the popup, `Alt+Shift+S` turns the theme on or off for the site you are on, and `Alt+Shift+F` starts **Fix an element**. On a Mac, `Alt` is the Option key. You can change them under **Sites & schedule**.
+
 **[The guide](docs/guide.md)** explains every setting, the three engine modes and the new tab page.
 
 ## If something looks wrong
 
 - **Nothing changed after installing or updating.** Refresh the tab. After an update, also click the reload icon on the extension's card first. The popup shows the version that is running.
-- **One website looks broken.** Open the popup there and check **Custom theme for this site** and set **Engine mode** to **Overlay**, which leaves the site's own colors alone, or uncheck **Theme this site**. Then [open an issue](https://github.com/ShadowGrey000/Universal-system24-Theme-For-Browser/issues/new/choose) with the text from the **Diagnostics** button.
+- **One part of a website looks wrong.** Open the popup there, click **Fix an element**, and click that part.
+- **A whole website looks broken.** Open the popup there and check **Custom theme for this site** and set **Engine mode** to **Overlay**, which leaves the site's own colors alone, or uncheck **Theme this site**. Then [open an issue](https://github.com/ShadowGrey000/Universal-system24-Theme-For-Browser/issues/new/choose) with the text from the **Diagnostics** button.
 - **A built-in theme breaks after the site changes.** Set the theme engine next to its name in **This Site** to **Universal engine** until an update is out.
 - **The popup says [OTHER EXTENSION].** A separate system24 extension is also running on that site, so this one stepped aside. Remove the separate one.
 - **It feels slow.** Set **Frame limit** to 30, lower **Beams** and **Particles**, turn off **Moving lights**, or use **Save resources**.
@@ -164,9 +171,9 @@ Click the extension's icon in the toolbar. Every change applies to your open tab
 
 ## Privacy
 
-- It has no background process and makes no network requests on the sites you visit, except that **Media only** on Spotify loads the current cover from Spotify in a larger size. Your settings stay in your browser.
-- It runs on all `http` and `https` pages because it has to recolor them. It never saves or sends page text, form input or history.
-- `bookmarks`, `topSites`, `sessions`, `tabs`, `favicon` and `search` are only for the new tab page. `storage` keeps your settings, and `activeTab` lets the popup see which site you are on.
+- Nothing runs in the background, apart from a moment when you press one of its keyboard shortcuts. It makes no network requests on the sites you visit, except that **Media only** on Spotify loads the current cover from Spotify in a larger size. Your settings stay in your browser.
+- It runs on all `http` and `https` pages because it has to recolor them. It never saves or sends page text, form input or history. On a site where the theme is off, it leaves an empty note called `w24-off` in that tab's storage for the site, so the page isn't held back while it loads. The site could read that note.
+- `bookmarks`, `topSites`, `sessions`, `tabs`, `favicon` and `search` are for the new tab page; `tabs` also tells the keyboard shortcuts and the full-page settings which site you are on. `storage` keeps your settings, and `activeTab` lets the popup see which site you are on.
 - The one exception is off until you turn it on: **Show live Discord status** on the new tab page asks `api.lanyard.rest` for the Discord ID you entered.
 
 Details are in [SECURITY.md](SECURITY.md).
@@ -178,6 +185,8 @@ Version 1.7.0 was checked in Chrome on Windows: every setting on a test page for
 Version 1.7.1 changes only the backgrounds of Discord calls, brought over from Discord // system24 1.3.1. They have not been checked in a live call.
 
 Version 1.8.0 adds **Media only** on Spotify. It was checked on a sample page, not in a signed-in account.
+
+Version 1.10.0 was checked in Chromium on Windows with automatic tests on sample pages, including the five dedicated themes. They have not been checked again in signed-in accounts.
 
 Version 1.9.0 adds **Social feeds**. The layouts were checked in Chrome, signed out, on public pages of X, Reddit, Bluesky, Threads, Mastodon, Misskey, Pleroma, Truth Social, Gab, Primal, LinkedIn, Tumblr, Mbin, Digg, 9GAG, Quora, Substack, Medium, DEV, Telegram and OK.ru. Facebook, Instagram, VK and Lemmy have not been checked on a live feed, and neither have signed-in feeds on any site.
 
@@ -191,7 +200,17 @@ node verify.mjs
 
 checks the manifest, scripts, styles, settings logic and documentation links. GitHub runs it on every push.
 
-With Chrome and `playwright-core` installed, run `node verify-social.mjs` to check the social layouts on local feed fixtures. The tests cover popup settings, manually added sites, side panels, picture wall, promoted posts, groups of posts that load and unload, compact grids, narrow windows, wheel scrolling, Reddit icons and returning from an X post. They do not use live accounts.
+The browser tests need `playwright-core` and its Chromium:
+
+```sh
+npm install --no-save playwright-core
+npx playwright-core install chromium
+node verify-engine.mjs
+```
+
+`verify-engine.mjs` loads the real extension and checks colors, page loading, printing, fixes, site rules, undo, backup, shortcuts and the dedicated themes. Add test names to run only those, such as `node verify-engine.mjs popup print`.
+
+`node verify-social.mjs` uses your installed Chrome to check the social layouts on local feed fixtures. The tests cover popup settings, manually added sites, side panels, picture wall, promoted posts, groups of posts that load and unload, compact grids, narrow windows, wheel scrolling, Reddit icons and returning from an X post. `node verify-social.mjs 1/3` runs one of three parts. Neither script uses live accounts or the internet, and GitHub runs both on every push.
 
 | Path | What it is |
 | --- | --- |
@@ -199,6 +218,8 @@ With Chrome and `playwright-core` installed, run `node verify-social.mjs` to che
 | [settings.js](settings.js), [prefs.js](prefs.js) | Defaults, limits, per-site rules, and applying them to the page |
 | [theme.css](theme.css), [hud.css](hud.css), [sites.css](sites.css), [social.css](social.css), [tweaks.css](tweaks.css) | The universal look, the HUD style, fixes for single sites, wide/horizontal social feeds, and settings every theme shares |
 | [surfaces.js](surfaces.js), [shadow.js](shadow.js), [social.js](social.js) | Finding and recoloring surfaces, shadow DOM traversal, and wide/horizontal social feed layouts |
+| [fixes.js](fixes.js), [picker.js](picker.js) | Fixed elements and custom CSS of a site, and the panel that picks an element |
+| [background.js](background.js) | The keyboard shortcuts |
 | [hud.js](hud.js), [hud/](hud/) | Light beams, particles, cursors and wallpapers |
 | [themes/](themes/) | The five built-in themes, connected to the settings by [bridge.js](themes/bridge.js) |
 | [newtab/](newtab/) | The new tab page |

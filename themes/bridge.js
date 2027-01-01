@@ -31,7 +31,8 @@
 
   if (externalClaim()) return;
 
-  let currentSettings = W24.defaults;
+  let currentSettings = null;
+  let printing = false;
   let ytPauseWhenAway = false;
   let ytPauseTimer = 0;
   let ytPopups = 0;
@@ -88,6 +89,12 @@
 
   function applyApp(settings) {
     currentSettings = settings;
+    if (printing) return;
+    applyTheme(settings);
+    W24.reveal();
+  }
+
+  function applyTheme(settings) {
     const state = W24.resolve(settings, host, { hasSibling: false });
     if (!state.active || !state.useBundled) {
       clearAppAttrs();
@@ -195,7 +202,7 @@
     setInterval(() => {
       if (location.pathname === lastPath) return;
       lastPath = location.pathname;
-      applyApp(currentSettings);
+      if (currentSettings) applyApp(currentSettings);
     }, 500);
   }
   if (app === 'ytmusic') {
@@ -215,7 +222,17 @@
     }
   }
 
-  applyApp(W24.defaults);
+  // Pages print in their own colors. prefs.js does the same for the settings all themes share.
+  addEventListener('beforeprint', () => {
+    printing = true;
+    clearAppAttrs();
+  });
+  addEventListener('afterprint', () => {
+    printing = false;
+    if (currentSettings) applyApp(currentSettings);
+  });
 
+  // prefs.js falls back to the defaults after the same time.
+  setTimeout(() => { if (!currentSettings) applyApp(W24.defaults); }, 400);
   W24.follow(applyApp);
 })();

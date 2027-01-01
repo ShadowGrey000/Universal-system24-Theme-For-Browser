@@ -180,6 +180,9 @@ button:not(.swatch, .section-tab):is(:hover, :focus-visible):not(:disabled) { bo
 .rule-host { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rule-meta { color: var(--dim); }
 .diag-out { margin: 0 0 10px; padding: 8px; border: 1px solid var(--line); background: var(--panel); font: inherit; font-size: 11px; white-space: pre-wrap; word-break: break-word; }
+#fixesList li { justify-content: flex-start; }
+#fixesList .rule-host { flex: 1; min-width: 0; font: inherit; }
+#siteCss { display: block; min-height: 120px; resize: vertical; white-space: pre; }
 .foot { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding: 5px 14px; border-top: 1px solid var(--line); }
 #status { flex: 1; min-width: 0; margin: 0; overflow: hidden; color: var(--accent); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 640px) {

@@ -24,6 +24,10 @@
 
   const setStatus = message => { $('status').textContent = message; $('status').title = message; };
   const siteState = () => (activeSupported && activeHost ? W24.resolve(settings, activeHost, { hasSibling: activeHasSibling }) : null);
+  // The address whose rule the current site uses: its own, or one above it that covers its subdomains.
+  const ruleHost = () => W24.ruleHostFor(settings, activeHost);
+  const siteRule = () => settings.siteRules[ruleHost()] || {};
+  const siteName = () => (siteRule().subdomains ? `${ruleHost()} and its subdomains` : activeHost);
   const nativeFeed = () => W24.detectSocialSite(activeHost) || (activeSocialSite === 'generic' ? '' : activeSocialSite);
 
   function make(tag, props, ...children) {
@@ -54,15 +58,15 @@
     const text = make('label', { class: 'label', htmlFor: id }, title, ...(hint ? [make('small', {}, hint)] : []));
     const node = make('div', { class: 'row', data: { search: '', kind, field: name } }, text);
     let base;
-    reset.addEventListener('click', () => change(base));
+    reset.addEventListener('click', () => change(base, true));
     const finish = (inputs, set) => ({
       node,
       name,
-      show(value, baseValue, enabled) {
+      show(value, baseValue, enabled, changed = value !== baseValue) {
         base = baseValue;
         set(value, enabled);
         for (const input of inputs) input.disabled = !enabled;
-        reset.hidden = !enabled || value === baseValue;
+        reset.hidden = !enabled || !changed;
         node.classList.toggle('off', !enabled);
       }
     });
@@ -152,9 +156,10 @@
 
   function mountEditor(mount, scope) {
     const built = sections.map(section => {
-      const controls = section.items.map(name => buildControl(`${scope}-${name}`, name, W24.themeFields[name] || { value: '' }, labels[name], value => {
-        const patch = name === 'customFont' ? { fontPreset: 'custom', customFont: value } : { [name]: value };
-        applyThemePatch(scope, patch, `${labels[name][0]} saved${scope === 'site' ? ' for ' + activeHost : ''}.`);
+      const controls = section.items.map(name => buildControl(`${scope}-${name}`, name, W24.themeFields[name] || { value: '' }, labels[name], (value, isReset) => {
+        // On a single site a reset takes the setting out, so the site follows Universal Websites there again.
+        const patch = isReset ? { [name]: scope === 'site' ? null : value } : name === 'customFont' ? { fontPreset: 'custom', customFont: value } : { [name]: value };
+        applyThemePatch(scope, patch, `${labels[name][0]} saved${scope === 'site' ? ' for ' + siteName() : ''}.`);
       }));
       let looks;
       if (section.id === 'look') {
@@ -174,7 +179,7 @@
       out.presets = looks ? [...looks.querySelectorAll('button')] : [];
       out.undo.addEventListener('click', () => {
         const base = baseFor(scope);
-        applyThemePatch(scope, Object.fromEntries(section.items.map(name => [name, base[name]])), `${section.title} reset.`);
+        applyThemePatch(scope, Object.fromEntries(section.items.map(name => [name, scope === 'site' ? null : base[name]])), `${section.title} reset.`);
       });
       mount.append(out.node);
       return out;
@@ -201,7 +206,7 @@
         const usable = !hideSiteSocial && !xOnly && (!feedLayouts[name] || feedLayouts[name].includes(theme.socialLayout)) && W24.supports(name, app) && (isHud || (!section.hud && !hudOnly.includes(name))) && (name !== 'customFont' || theme.fontPreset === 'custom');
         control.node.dataset.unused = usable ? '' : 'true';
         any ||= usable;
-        control.show(theme[name], base[name], canEdit && works(name));
+        control.show(theme[name], base[name], canEdit && works(name), editor.scope === 'site' ? Boolean(state.rule && Object.hasOwn(state.rule, name)) : undefined);
       }
       section.undo.disabled = !canEdit;
       for (const button of section.presets) button.disabled = !editable;
@@ -375,6 +380,7 @@
 
   function renderSitePanel(state) {
     $('siteRestrictedBanner').hidden = Boolean(state);
+    renderFixes(state);
     $('siteEditorMount').hidden = !state;
     $('bundledAppCard').hidden = !state || !state.bundledApp;
     $('siteInheritedBanner').hidden = !state || state.customActive;
@@ -398,8 +404,8 @@
       $('siteEngine').value = state.useBundled ? 'bundled' : 'universal';
       $('siteEngine').disabled = !state.active || !settings.useBundledThemes;
     }
-    $('siteActiveTitle').textContent = `${activeHost} has its own theme. Changes here only affect this site.`;
-    $('siteCopyUniversal').disabled = !editable;
+    $('siteActiveTitle').textContent = `Own theme for ${siteName()}. Whatever you leave alone here follows Universal Websites.`;
+    $('siteStartOver').disabled = !editable || !state.hasSavedCustom;
     $('siteForget').disabled = !settings.enabled;
     $('siteInheritedText').textContent = state.hasSavedCustom
       ? `${activeHost} follows Universal Websites. Its own theme is still remembered.`
@@ -431,7 +437,10 @@
       const facts = [];
       if (rule.enabled === false) facts.push('off');
       else if (rule.enabled === true) facts.push('always on');
+      if (rule.subdomains) facts.push('with subdomains');
       if (rule.engine === 'universal') facts.push('universal engine');
+      if (rule.fixes) facts.push(`${rule.fixes.length} fix${rule.fixes.length > 1 ? 'es' : ''}`);
+      if (rule.customCss) facts.push('custom CSS');
       if (rule.socialEnabled !== undefined) facts.push(rule.socialEnabled ? 'social feeds on' : 'social feeds off');
       if (rule.custom === true) facts.push('custom theme');
       else if (W24.hasThemeFields(rule)) facts.push('custom theme, not in use');
@@ -446,6 +455,61 @@
       return make('li', {}, make('span', { class: 'rule-info' }, dot, make('span', { class: 'rule-host' }, host), make('span', { class: 'rule-meta' }, facts.join(', '))), forget);
     }));
     if (!entries.length) $('rulesList').append(make('li', { class: 'rule-meta' }, 'None yet. Sites you customize or turn off show up here.'));
+  }
+
+  // === Fixes, CSS, and reach of the current site's rule ===
+
+  async function pickElement() {
+    try {
+      const answer = await chrome.tabs.sendMessage(activeTab.id, { type: 'w24-pick' }, { frameId: 0 });
+      if (!answer?.started) return setStatus('The theme is off on this page.');
+      if (isPage) await chrome.tabs.update(activeTab.id, { active: true });
+      else close();
+    } catch {
+      setStatus('Refresh the page once, then try again.');
+    }
+  }
+
+  function renderFixes(state) {
+    $('fixesSection').dataset.unused = state ? '' : 'true';
+    for (const id of ['pickQuick', 'pickElement']) $(id).disabled = !state || !state.active;
+    if (!state) return;
+    const { fixes = [], customCss = '' } = state.rule || {};
+    $('fixesCount').textContent = String(fixes.length);
+    $('fixesList').replaceChildren(...fixes.map(({ selector, action }) => {
+      const choice = make('select', { 'aria-label': `What happens to ${selector}` }, ...Object.entries(W24.fixActions).map(([value, text]) => make('option', { value }, text)));
+      choice.value = action;
+      // In place, so the list keeps its order.
+      choice.addEventListener('change', () => updateSiteRule({ fixes: fixes.map(fix => (fix.selector === selector ? { selector, action: choice.value } : fix)) }, 'Fix changed.'));
+      const remove = make('button', { type: 'button', class: 'btn-mini btn-ghost', 'aria-label': `Remove the fix for ${selector}` }, 'Remove');
+      remove.addEventListener('click', () => updateSiteRule({ fixes: fixes.filter(fix => fix.selector !== selector) }, 'Fix removed.'));
+      return make('li', {}, make('code', { class: 'rule-host', title: selector }, selector), choice, remove);
+    }));
+    if (!fixes.length) $('fixesList').append(make('li', { class: 'rule-meta' }, 'None yet.'));
+    if (document.activeElement !== $('siteCss')) $('siteCss').value = customCss;
+
+    const wide = [activeHost, ...W24.parentsOf(activeHost)];
+    $('siteScopeRow').hidden = !activeHost.includes('.') || /^[\d.]+$/.test(activeHost);
+    $('siteScope').replaceChildren(make('option', { value: activeHost }, `Only ${activeHost}`), ...wide.map(host => make('option', { value: '*.' + host }, `${host} and its subdomains`)));
+    $('siteScope').value = state.rule?.subdomains ? '*.' + state.ruleHost : activeHost;
+  }
+
+  // Moves everything saved for this site to a wider or narrower address.
+  function setScope(value) {
+    const wide = value.startsWith('*.');
+    const target = wide ? value.slice(2) : value;
+    const from = ruleHost();
+    const siteRules = { ...settings.siteRules };
+    siteRules[target] = { ...(from === target ? {} : siteRules[target]), ...siteRules[from], subdomains: wide };
+    // A rule closer to the site would win over the wider one. One further up still counts for other sites.
+    if (from.endsWith('.' + target)) delete siteRules[from];
+    save({ ...settings, siteRules }, wide ? `Now for ${target} and its subdomains.` : `Now only for ${target}.`);
+  }
+
+  async function renderShortcuts() {
+    const commands = await chrome.commands?.getAll().catch(() => []) || [];
+    $('shortcutsList').replaceChildren(...commands.map(({ name, description, shortcut }) =>
+      make('li', {}, make('span', {}, name === '_execute_action' ? 'Open this popup' : description), make('span', { class: 'rule-meta' }, shortcut || 'not set'))));
   }
 
   const globalSwitches = ['autoVaryAccent', 'useBundledThemes', 'siteProfiles', 'autoYield', 'onlyChosen', 'themeFrames'];
@@ -474,8 +538,47 @@
 
   // === Saving ===
 
-  async function save(next, message) {
+  // Undo. Kept until the browser closes, because the popup closes all the time. `last` shows at the next
+  // start whether a shortcut or "Fix an element" changed something in between.
+  const undoKey = 'undo';
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  let steps = [];
+  let lastStep = { message: '', time: 0 };
+
+  function keepSteps() {
+    $('undo').disabled = !steps.length;
+    chrome.storage.session?.set({ [undoKey]: { steps, last: settings } }).catch(() => {});
+  }
+
+  // Dragging a slider or typing counts as one step.
+  function addStep(before, message) {
+    const now = Date.now();
+    if (!message || message !== lastStep.message || now - lastStep.time > 1000) steps = [...steps, before].slice(-20);
+    lastStep = { message, time: now };
+  }
+
+  async function loadSteps() {
+    const stored = (await chrome.storage.session?.get(undoKey).catch(() => null))?.[undoKey];
+    if (!stored) return keepSteps();
+    steps = stored.steps.map(W24.normalize);
+    const last = W24.normalize(stored.last);
+    if (!same(last, settings)) addStep(last, '');
+    keepSteps();
+  }
+
+  function undo() {
+    const before = steps.at(-1);
+    if (!before) return;
+    steps = steps.slice(0, -1);
+    lastStep = { message: '', time: 0 };
+    save(before, 'Undid the last change.', true);
+  }
+
+  async function save(next, message, isUndo) {
+    const before = settings;
     settings = W24.normalize(next);
+    if (!isUndo && !same(before, settings)) addStep(before, message || '');
+    keepSteps();
     render();
     try {
       await chrome.storage.local.set({ [W24.key]: settings });
@@ -486,53 +589,55 @@
   }
 
   function updateSiteRule(patch, message) {
-    if (!activeHost) return;
-    const merged = { ...settings.siteRules[activeHost], ...patch };
-    for (const [name, value] of Object.entries(merged)) if (value === null || value === undefined) delete merged[name];
-    const siteRules = { ...settings.siteRules };
-    const clean = W24.normalizeSiteRule(merged);
-    if (clean) siteRules[activeHost] = clean;
-    else delete siteRules[activeHost];
-    save({ ...settings, siteRules }, message);
+    if (activeHost) save(W24.patchRule(settings, ruleHost(), patch), message);
   }
 
   function applyThemePatch(scope, patch, message) {
     if (scope === 'universal') return save({ ...settings, ...patch }, message);
     if (!activeHost) return;
-    const saved = settings.siteRules[activeHost] || {};
-    const start = W24.hasThemeFields(saved) ? saved : { ...saved, ...W24.extractTheme(siteState()?.effective || settings) };
-    updateSiteRule({ ...start, ...patch, custom: true }, message);
+    // Only what differs from Universal Websites is kept, so the site follows later changes there.
+    const own = Object.fromEntries(Object.entries(patch).map(([name, value]) => [name, W24.followsUniversal(settings, name, value) ? null : value]));
+    updateSiteRule({ ...own, custom: true }, message);
   }
 
   function toggleSiteCustom(want) {
     const state = siteState();
     if (!state) return;
-    const saved = settings.siteRules[activeHost] || {};
     if (want) {
-      const remembered = W24.hasThemeFields(saved);
-      updateSiteRule({ ...(remembered ? {} : W24.extractTheme(state.effective)), custom: true }, remembered ? `${activeHost} uses its own theme again.` : `${activeHost} now has its own theme.`);
+      updateSiteRule({ custom: true }, W24.hasThemeFields(siteRule()) ? `${siteName()} uses its own theme again.` : `${siteName()} can now have its own theme.`);
     } else {
-      updateSiteRule({ custom: false }, `${activeHost} follows Universal Websites. Its own theme is remembered.`);
+      updateSiteRule({ custom: false }, `${siteName()} follows Universal Websites. Its own theme is remembered.`);
     }
     switchPanel(want ? 'site' : 'universal');
   }
 
   // === Backup ===
 
-  function exportSettings() {
-    const text = JSON.stringify({ app: 'Universal // system24', version: chrome.runtime.getManifest().version, settings }, null, 2);
+  const newTabKeys = ['settings', 'tasks', 'shortcuts', 'notes', 'background'];
+
+  async function exportSettings() {
+    const newTab = await chrome.storage.local.get(newTabKeys);
+    const text = JSON.stringify({ app: 'Universal // system24', version: chrome.runtime.getManifest().version, settings, newTab }, null, 2);
     const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
     make('a', { href: url, download: 'universal-system24-settings.json' }).click();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
-    setStatus('Saved your settings to a file.');
+    setStatus('Saved your settings and your New Tab page to a file.');
   }
 
   async function importSettings(file) {
     try {
       const data = JSON.parse(await file.text());
-      const found = data && data.settings;
-      if (!found || typeof found !== 'object' || !W24.themeKeys.some(name => Object.hasOwn(found, name))) throw new Error('not a backup');
-      await save(found, `Loaded the settings from ${file.name}.`);
+      const isNewTab = data?.app === 'system24-newtab';
+      const found = isNewTab ? null : data?.settings;
+      if (!isNewTab && (!found || typeof found !== 'object' || !W24.themeKeys.some(name => Object.hasOwn(found, name)))) throw new Error('not a backup');
+      // The New Tab page checks these values itself when it reads them.
+      const page = isNewTab ? data : data.newTab;
+      const parts = page && typeof page === 'object' ? Object.fromEntries(newTabKeys.filter(name => Object.hasOwn(page, name)).map(name => [name, page[name]])) : {};
+      if (found) await save(found, `Loaded the settings from ${file.name}.`);
+      if (Object.keys(parts).length) {
+        await chrome.storage.local.set(parts);
+        setStatus(`Loaded the ${found ? 'settings and the ' : ''}New Tab page from ${file.name}.`);
+      }
     } catch {
       setStatus(`${file.name} is not a backup of these settings, so nothing was changed.`);
     }
@@ -600,28 +705,37 @@
 
     $('siteEnabled').addEventListener('change', () => {
       const want = $('siteEnabled').checked;
-      // A site is only marked as on when it would otherwise be skipped.
-      const skipped = settings.onlyChosen || W24.isDedicatedHost(activeHost);
-      updateSiteRule({ enabled: want ? (skipped ? true : null) : false }, `${want ? 'On' : 'Off'} for ${activeHost}.`);
+      save(W24.setSiteEnabled(settings, activeHost, want), `${want ? 'On' : 'Off'} for ${siteName()}.`);
     });
     $('siteCustom').addEventListener('change', () => toggleSiteCustom($('siteCustom').checked));
     $('siteSocialEnabled').addEventListener('change', () => {
       const want = $('siteSocialEnabled').checked;
       const socialEnabled = want === Boolean(nativeFeed()) ? null : want;
-      updateSiteRule({ socialEnabled }, `Social feeds ${want ? 'enabled' : 'disabled'} for ${activeHost}.`);
+      updateSiteRule({ socialEnabled }, `Social feeds ${want ? 'enabled' : 'disabled'} for ${siteName()}.`);
     });
     $('siteEnableCustomBtn').addEventListener('click', () => toggleSiteCustom(true));
-    $('siteEngine').addEventListener('change', () => updateSiteRule({ engine: $('siteEngine').value === 'bundled' ? null : 'universal' }, `Changed the theme for ${activeHost}.`));
-    $('siteCopyUniversal').addEventListener('click', () => updateSiteRule({ ...W24.extractTheme(settings), custom: true }, `Copied Universal Websites to ${activeHost}.`));
+    $('siteEngine').addEventListener('change', () => updateSiteRule({ engine: $('siteEngine').value === 'bundled' ? null : 'universal' }, `Changed the theme for ${siteName()}.`));
+    const noTheme = Object.fromEntries(W24.themeKeys.map(name => [name, null]));
+    $('siteStartOver').addEventListener('click', () => updateSiteRule({ ...noTheme, custom: true }, `${siteName()} looks like Universal Websites again.`));
     $('siteForget').addEventListener('click', () => {
-      const { enabled, engine, socialEnabled } = settings.siteRules[activeHost] || {};
-      const siteRules = { ...settings.siteRules };
-      const kept = W24.normalizeSiteRule({ enabled, engine, socialEnabled });
-      if (kept) siteRules[activeHost] = kept;
-      else delete siteRules[activeHost];
-      save({ ...settings, siteRules }, `Forgot the theme of ${activeHost}.`);
+      updateSiteRule({ ...noTheme, custom: null }, `Forgot the theme of ${siteName()}.`);
       switchPanel('universal');
     });
+
+    for (const id of ['pickQuick', 'pickElement']) $(id).addEventListener('click', pickElement);
+    $('siteScope').addEventListener('change', () => setScope($('siteScope').value));
+    $('siteCss').addEventListener('input', () => {
+      const text = $('siteCss').value;
+      const { dropped } = W24.safeCss(text);
+      updateSiteRule({ customCss: text }, dropped ? `Saved. Left out ${dropped} rule${dropped > 1 ? 's' : ''} that would load something from the internet.` : `CSS saved for ${siteName()}.`);
+    });
+    $('undo').addEventListener('click', undo);
+    addEventListener('keydown', event => {
+      if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.key.toLowerCase() !== 'z' || event.target.matches('textarea, input:not([type="checkbox"], [type="range"], [type="color"])')) return;
+      event.preventDefault();
+      undo();
+    });
+    $('openShortcuts').addEventListener('click', () => chrome.tabs.create({ url: 'chrome://extensions/shortcuts' }));
 
     $('openNewTabSettings').addEventListener('click', openNewTab);
     $('siteOpenNewTabBtn').addEventListener('click', openNewTab);
@@ -653,8 +767,10 @@
     chrome.storage.onChanged.addListener((changes, area) => {
       if (area !== 'local' || !changes[W24.key]) return;
       const next = W24.normalize(changes[W24.key].newValue);
-      if (JSON.stringify(next) === JSON.stringify(settings)) return;
+      if (same(next, settings)) return;
+      addStep(settings, '');
       settings = next;
+      keepSteps();
       render();
     });
   }
@@ -700,6 +816,8 @@
           // The tab was open before the extension was; it answers after a refresh.
         }
       }
+      await loadSteps();
+      renderShortcuts();
       const state = siteState();
       if (state && state.bundledApp === 'ytmusic' && !isPage) {
         try {

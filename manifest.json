@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Universal // system24",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "minimum_chrome_version": "120",
-  "description": "All-in-one system24 terminal & HUD suite: universal website theme, system24 New Tab page, plus built-in Discord, Gmail, Keep, Spotify, and YouTube Music themes.",
+  "description": "Dark terminal look for every website, with your accent color, themes for five popular apps, and a matching new tab page.",
   "permissions": [
     "storage",
     "activeTab",
@@ -14,6 +14,23 @@
     "favicon",
     "search"
   ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+U" }
+    },
+    "toggle-site": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "Turn the theme on or off for this site"
+    },
+    "fix-element": {
+      "suggested_key": { "default": "Alt+Shift+F" },
+      "description": "Fix an element on this page"
+    }
+  },
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -28,7 +45,7 @@
       "matches": ["http://*/*", "https://*/*"],
       "all_frames": true,
       "css": ["theme.css", "hud.css", "sites.css", "social.css", "tweaks.css"],
-      "js": ["settings.js", "prefs.js", "shadow.js", "surfaces.js", "social.js", "hud.js"],
+      "js": ["settings.js", "prefs.js", "fixes.js", "shadow.js", "surfaces.js", "social.js", "hud.js", "picker.js"],
       "run_at": "document_start"
     },
     {

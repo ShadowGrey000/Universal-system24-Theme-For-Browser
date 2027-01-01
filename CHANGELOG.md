@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.10.0
+
+- **Fix an element:** when part of a page looks wrong, click **Fix an element** in the popup, click that part, and choose: keep its own colors, make it dark, make it see-through, or hide it. Fixes are saved for the site and listed under **This Site**, **Fixes & CSS**.
+- **Custom CSS** for a single site, in the same place. Rules that would load something from the internet are left out.
+- **Keyboard shortcuts:** `Alt+Shift+U` opens the popup, `Alt+Shift+S` turns the theme on or off for the site, and `Alt+Shift+F` starts **Fix an element**. Change them under **Sites & schedule**.
+- **Settings for a whole domain:** a site's settings can also count for its subdomains, for example `example.com` for `docs.example.com`.
+- **Undo** in the popup, also with `Ctrl+Z`, for the last 20 changes since the browser started.
+- **One backup** for the settings and the New Tab page. Older backups of either still load.
+- **A site's own theme now only holds what you changed there.** Everything else follows **Universal Websites**, also when you change it later. Themes you already have keep their look.
+- **Newer websites:** colors written as `oklch`, `oklab`, `lab`, `lch` or `color()` are recognized. Before, sites built with Tailwind 4, for example, could keep light panels.
+- **Loading:** a page no longer flashes in the default cyan look before your own settings apply, and sites you turned off no longer flash dark.
+- **Printing** uses the page's own colors.
+- Parts of a page that never stops moving are recolored after at most two seconds. Before, they could stay unthemed.
+- With more than 500 remembered sites, the oldest are forgotten instead of the newest not being saved.
+
 ## 1.9.0
 
 - **Social feeds:** four new layouts for social sites. **Horizontal stream** puts posts side by side, **Multi-column grid** uses the whole window, **Picture wall** shows only pictures and videos, and **Split deck** keeps one feed next to the site's own panels. They are off until you choose one under **Social feeds** in the popup, for every site or just one.

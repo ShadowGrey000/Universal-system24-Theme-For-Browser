@@ -3,6 +3,7 @@
 Install steps are in the [README](../README.md#install). This page explains what each control does.
 
 - [How the popup is organized](#how-the-popup-is-organized)
+- [Fixing a page yourself](#fixing-a-page-yourself)
 - [Theme settings](#theme-settings)
 - [Sites and schedule](#sites-and-schedule)
 - [Settings of each dedicated theme](#settings-of-each-dedicated-theme)
@@ -45,12 +46,39 @@ The strip below shows the site you are on and which theme it uses:
 <img src="preview/popup-site.webp" alt="The popup on github.com with a custom green theme" width="700">
 
 1. Open the site, then the popup.
-2. Check **Custom theme for this site**. It starts as a copy of what you see now.
-3. Change anything. Only this site is affected.
+2. Check **Custom theme for this site**.
+3. Change anything. Only this site is affected, and whatever you leave alone keeps following **Universal Websites**, also when you change it there later.
 
-Uncheck the box to follow **Universal Websites** again. The site's theme is remembered, and checking the box brings it back. **Copy from Universal** starts it over from your universal look, and **Forget** deletes it.
+Uncheck the box to follow **Universal Websites** again. The site's theme is remembered, and checking the box brings it back. **Start over** takes out every change, and **Forget** deletes the theme. Both keep the site's fixes and CSS.
 
 On Discord, Gmail, Keep, Spotify and YouTube Music you can skip step 2: the first change to a theme setting creates the site's theme.
+
+## Fixing a page yourself
+
+No automatic theme gets every page right. When one part looks wrong, for example a box that stayed white or an icon that disappeared:
+
+![The Fix an element panel, with a product card selected](preview/fix-element.webp)
+
+1. Click **Fix an element** in the popup, or press `Alt+Shift+F`.
+2. Click the part that looks wrong. **Wider** and **Narrower**, or the up and down arrow keys, select the element around it or go back. **All elements like it** includes every similar one on the page.
+3. Choose what should happen:
+
+| Choice | Use it when |
+| --- | --- |
+| **Keep its own colors** | The theme broke it. The element and everything in it get the site's colors back. The font and corners still follow your settings. |
+| **Make it dark** | It stayed bright. |
+| **Make it see-through** | It is a box or bar that covers the background. |
+| **Hide it** | You don't want to see it at all. |
+
+The dedicated themes style their sites completely, so **Keep its own colors** isn't offered there.
+
+Everything saved for a site is under **This Site**, **Fixes & CSS**:
+
+- **Use this site's settings for** decides whether its theme, fixes, CSS and on or off count only for this address or also for its subdomains. An address with its own settings always uses those.
+- **Fixed elements** lists the fixes. Change what one does, or remove it.
+- **Custom CSS** is for your own styles. They are only used while the site's theme is on, so if a rule hides the page, uncheck **Theme this site**. Rules that would load something from the internet are left out.
+
+A fix finds its element by its name in the page. When a site is redesigned, a fix can stop working or reach something else; remove it and pick the element again.
 
 ## Theme settings
 
@@ -264,6 +292,7 @@ These are for the extension as a whole, under **Universal Websites**.
 | **Only theme sites I choose** | Other sites keep their own look. Open a site and check **Theme this site** to add it. The dedicated themes stay on. | off |
 | **Theme embedded frames** | Also themes players, comments and other pages inside a page. | on |
 | **When to theme** | Always, between two hours of the day, or while your system is in dark mode. | Always |
+| **Keyboard shortcuts** | Shows the keys. **Change shortcuts** opens the browser's page for them. | `Alt+Shift+U`, `S`, `F` |
 | **New Tab settings** | Opens the new tab page's settings. | |
 | **Copy my accent to it** | Copies your universal accent to the new tab page once. | |
 | **Remembered sites** | Every site with its own theme or that you turned off. **Forget** removes one. | |
@@ -390,9 +419,10 @@ Under **This Site** there is also **Switch the media-only view**, which shows on
 
 ## Backup and reset
 
-- **Save to a file** and **Load from a file**, under **Backup**, move every setting in the popup, including the ones for single sites. Loading opens the full page first, because a popup closes when you pick a file.
+- **Save to a file** and **Load from a file**, under **Backup**, move every setting in the popup, including the ones for single sites, and the New Tab page with its tasks, notes, shortcuts and background image. Backups made on the New Tab page load here too, and the other way around. Loading opens the full page first, because a popup closes when you pick a file.
 - **Reset everything**, at the bottom, returns every setting to its default and forgets all remembered sites. It asks you to click twice.
-- The new tab page isn't affected by either. **Reset all settings** under its own **backup** section resets that page. Shortcuts, tasks and notes are kept, and **Undo** brings the settings back.
+- **Undo**, at the bottom, or `Ctrl+Z`, takes back up to 20 changes, also after closing the popup. The list is empty again after the browser restarts. It doesn't cover the new tab page.
+- The new tab page isn't affected by **Reset everything**. **Reset all settings** under its own **backup** section resets that page. Shortcuts, tasks and notes are kept, and **Undo** brings the settings back.
 
 ## New tab page
 

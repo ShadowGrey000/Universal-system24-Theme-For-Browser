@@ -9,6 +9,7 @@
 
   const isTop = window.top === window;
   const BUDGET = 6; // ms of DOM inspection work per frame
+  const SETTLE_MAX = 2000; // ms a changing page can put off a full recheck
 
   const SKIP_TAGS = new Set([
     'SCRIPT', 'STYLE', 'LINK', 'META', 'NOSCRIPT', 'TEMPLATE',
@@ -31,7 +32,9 @@
   const AVATAR_PATH_RE = /\/(?:community[-_]?icon|subreddit[-_]?icon|avatars?|snoovatar|profile_images)(?:[._/?#-]|$)/i;
   const ICON_SRC_RE = /(icon|sprite|glyph|chevron|arrow|caret|close|menu|search|check|star|bell|gear|cog)/i;
   const LOGO_SRC_RE = /(logo|wordmark|brand|lockup|doodle)/i;
-  const GRADIENT_STOP_RE = /rgba?\([^)]+\)|color\(srgb[^)]+\)/gi;
+  const GRADIENT_STOP_RE = /(?:rgba?|oklab|oklch|lab|lch|color)\([^)]+\)/gi;
+  const NUMBER_RE = /-?[\d.]+(?:e[-+]?\d+)?/gi;
+  const MODERN_COLOR_RE = /^(?:oklab|oklch|lab|lch|color)\(/;
 
   const observedShadows = new WeakSet();
   const pendingVideoLoad = new WeakSet();
@@ -171,24 +174,56 @@
     }
   }
 
-  // Parses rgb(), rgba(), and color(srgb ...) into normalized { r, g, b, a, light, chroma }.
+  // Chrome reports oklch(), oklab(), lab(), lch() and color() as they were written. One pixel of a canvas
+  // turns them into sRGB. The alpha is read from the text, because a faint pixel loses its color.
+  const modernColors = new Map();
+  let pixel = null;
+  function toSrgb(value) {
+    if (modernColors.has(value)) return modernColors.get(value);
+    if (!pixel) {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 1;
+      pixel = canvas.getContext('2d', { willReadFrequently: true });
+    }
+    let out = null;
+    const alpha = value.match(/\/\s*([-\d.e+]+)(%?)\s*\)$/i);
+    if (pixel) {
+      pixel.fillStyle = '#010203';
+      pixel.fillStyle = value.replace(/\s*\/[^)]*\)$/, ')');
+      if (pixel.fillStyle !== '#010203') {
+        pixel.fillRect(0, 0, 1, 1);
+        const [r, g, b] = pixel.getImageData(0, 0, 1, 1).data;
+        out = [r, g, b, alpha ? Number(alpha[1]) / (alpha[2] ? 100 : 1) : 1];
+      }
+    }
+    // An animation can go through thousands of colors.
+    if (modernColors.size > 500) modernColors.clear();
+    modernColors.set(value, out);
+    return out;
+  }
+
+  // Parses any computed color into normalized { r, g, b, a, light, chroma }.
   function parseColor(value) {
     if (!value || value === 'transparent' || value === 'none') return null;
     let r, g, b, a = 1;
-    if (value.startsWith('color(srgb')) {
-      const nums = value.match(/[\d.]+/g);
+    if (value.startsWith('color(srgb ')) {
+      const nums = value.match(NUMBER_RE);
       if (!nums || nums.length < 3) return null;
       r = Number(nums[0]) * 255;
       g = Number(nums[1]) * 255;
       b = Number(nums[2]) * 255;
       if (nums.length >= 4) a = Number(nums[3]);
     } else if (/^rgba?\(/.test(value)) {
-      const nums = value.match(/[\d.]+/g);
+      const nums = value.match(NUMBER_RE);
       if (!nums || nums.length < 3) return null;
       r = Number(nums[0]);
       g = Number(nums[1]);
       b = Number(nums[2]);
       if (nums.length >= 4) a = Number(nums[3]);
+    } else if (MODERN_COLOR_RE.test(value)) {
+      const srgb = toSrgb(value);
+      if (!srgb) return null;
+      [r, g, b, a] = srgb;
     } else {
       return null;
     }
@@ -673,6 +708,7 @@
   const restyled = new Set();
   let frame = 0;
   let settleTimer = 0;
+  let settleStart = 0;
   let walker = null;
   let walkerIsShadow = false;
   // Styling a shadow root between two reads makes the browser work out its styles again each time.
@@ -680,12 +716,22 @@
   const hosts = [];
 
   function schedule() {
-    if (!frame && root.hasAttribute('data-w24') && (queue.length || single.size)) {
+    if (!frame && root.hasAttribute('data-w24') && (queue.length || single.size || keeps.size)) {
       frame = requestAnimationFrame(work);
     }
   }
 
+  // Elements the user wants left alone (fixes.js), with everything inside them.
+  const keeps = new Set();
+  function isKept(node) {
+    const selector = globalThis.W24Fixes ? W24Fixes.keepSelector : '';
+    const kept = selector ? node.closest(selector) : null;
+    if (kept && !kept.hasAttribute('data-w24-keep')) keeps.add(kept);
+    return Boolean(kept);
+  }
+
   function shouldSkip(node) {
+    if (node.nodeType === 1 && isKept(node)) return true;
     if (node.nodeType !== 1 || SKIP_TAGS.has(node.tagName) || node.matches(SKIP_SELECTOR)) return true;
     if (node.isContentEditable && node.parentElement && node.parentElement.isContentEditable) return true;
     return false;
@@ -716,6 +762,7 @@
 
   function enqueue(node, isShadow) {
     if (!node || node.nodeType !== 1 || !root.hasAttribute('data-w24')) return;
+    if (isKept(node)) return schedule();
     if (node.localName !== 'video' && shouldSkip(node)) return;
     queue.push({ node, isShadow: Boolean(isShadow) });
     if (node.shadowRoot) hookShadow(node);
@@ -732,20 +779,26 @@
     for (const part of parts) single.add(part);
   }
 
+  function insideRestyled(el) {
+    for (let up = el.parentElement; up; up = up.parentElement) if (restyled.has(up)) return true;
+    return false;
+  }
+
+  // Waits until the changes stop, but on a page that never stops moving at most SETTLE_MAX.
   function onRestyle(node) {
     if (shouldSkip(node)) return;
     near(node, 20);
+    const now = performance.now();
+    if (!restyled.size) settleStart = now;
     restyled.add(node);
     clearTimeout(settleTimer);
     settleTimer = setTimeout(() => {
       for (const el of restyled) {
-        if (el.isConnected && ![...restyled].some(other => other !== el && other.contains(el))) {
-          queue.push({ node: el, isShadow: el.getRootNode() instanceof ShadowRoot });
-        }
+        if (el.isConnected && !insideRestyled(el)) queue.push({ node: el, isShadow: el.getRootNode() instanceof ShadowRoot });
       }
       restyled.clear();
       schedule();
-    }, 320);
+    }, Math.max(0, Math.min(320, settleStart + SETTLE_MAX - now)));
   }
 
   function visitNode(node, writes, isShadow, pendingSurface) {
@@ -794,7 +847,7 @@
         if (shouldSkip(entry.node)) continue;
         walkerIsShadow = entry.isShadow;
         walker = document.createTreeWalker(entry.node, NodeFilter.SHOW_ELEMENT, el => {
-          if (el.localName === 'video') return NodeFilter.FILTER_ACCEPT;
+          if (el.localName === 'video') return isKept(el) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
           if (shouldSkip(el) || el.parentNode.localName === 'video') return NodeFilter.FILTER_REJECT;
           return NodeFilter.FILTER_ACCEPT;
         });
@@ -820,6 +873,10 @@
     }
 
     for (const host of hosts.splice(0)) hookShadow(host);
+    if (keeps.size) {
+      W24Fixes.keep([...keeps]);
+      keeps.clear();
+    }
 
     if (!frame && (walker || queue.length || single.size)) {
       frame = requestAnimationFrame(work);
@@ -828,19 +885,17 @@
 
   function clearMarks(container) {
     if (!container || !container.querySelectorAll) return;
-    const attrs = ['data-w24-fix', 'data-w24-frame', 'data-w24-dialog', 'data-w24-icon-font', 'data-w24-media', 'data-w24-photo', 'data-w24-media-frame', 'data-w24-doodle'];
+    const attrs = ['data-w24-fix', 'data-w24-frame', 'data-w24-dialog', 'data-w24-icon-font', 'data-w24-media', 'data-w24-photo', 'data-w24-media-frame', 'data-w24-doodle', 'data-w24-keep'];
     if (container.nodeType === 1) {
       for (const a of attrs) container.removeAttribute(a);
       container.style.removeProperty('--w24-matte-filter');
       container.style.removeProperty('--w24-photo-radius');
     }
+    const extra = ['--w24-matte-filter', '--w24-photo-radius', '--w24-keep-color', '--w24-keep-scheme', '--w24-keep-paper'];
     const selector = attrs.map(a => '[' + a + ']').join(',');
     for (const el of container.querySelectorAll(selector)) {
       for (const a of attrs) el.removeAttribute(a);
-      if (el.style) {
-        el.style.removeProperty('--w24-matte-filter');
-        el.style.removeProperty('--w24-photo-radius');
-      }
+      if (el.style) for (const name of extra) el.style.removeProperty(name);
     }
     for (const el of container.querySelectorAll('*')) {
       if (el.shadowRoot) clearMarks(el.shadowRoot);
@@ -850,6 +905,7 @@
   function rescanAll() {
     queue.length = 0;
     single.clear();
+    keeps.clear();
     walker = null;
     sampledImages = new WeakMap();
     surfaceBgMap = new WeakMap();
@@ -908,7 +964,8 @@
       root.hasAttribute('data-w24-media-glow'),
       root.hasAttribute('data-w24-media-border'),
       root.hasAttribute('data-w24-media-radius'),
-      root.hasAttribute('data-w24-square')
+      root.hasAttribute('data-w24-square'),
+      root.getAttribute('data-w24-keeps')
     ].join('|');
 
     lastKey = stateKey();
@@ -919,7 +976,7 @@
       rescanAll();
     }).observe(root, {
       attributes: true,
-      attributeFilter: ['data-w24', 'data-w24-mode', 'data-w24-style', 'data-w24-mono', 'data-w24-brackets', 'data-w24-media-glow', 'data-w24-media-border', 'data-w24-media-radius', 'data-w24-square']
+      attributeFilter: ['data-w24', 'data-w24-mode', 'data-w24-style', 'data-w24-mono', 'data-w24-brackets', 'data-w24-media-glow', 'data-w24-media-border', 'data-w24-media-radius', 'data-w24-square', 'data-w24-keeps']
     });
 
     if (root.hasAttribute('data-w24')) {

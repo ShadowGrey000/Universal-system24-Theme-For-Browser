@@ -15,7 +15,10 @@ assert.equal(manifest.manifest_version, 3);
 // Everything after activeTab belongs to the New Tab page (bookmarks, top sites, recently closed, tabs, icons, search).
 assert.deepEqual(manifest.permissions, ['storage', 'activeTab', 'bookmarks', 'topSites', 'sessions', 'tabs', 'favicon', 'search']);
 assert.equal(manifest.host_permissions, undefined);
-assert.equal(manifest.background, undefined);
+// The service worker only answers the keyboard shortcuts.
+assert.deepEqual(manifest.background, { service_worker: 'background.js', type: 'module' });
+assert(Object.values(manifest.commands).filter(command => command.suggested_key).length <= 4, 'browsers allow four suggested shortcuts');
+assert(manifest.description.length <= 132, 'the Chrome Web Store allows 132 characters');
 assert.deepEqual(universal.matches, ['http://*/*', 'https://*/*']);
 assert.equal(universal.all_frames, true);
 assert.equal(universal.run_at, 'document_start');
@@ -60,6 +63,13 @@ for (const name of allScripts) {
     !/\b(fetch|XMLHttpRequest|WebSocket|sendBeacon|eval|importScripts)\s*\(|\bnew\s+Function\b|\b(innerHTML|outerHTML)\b|document\.write\s*\(/.test(source),
     'disallowed network, eval, or HTML sink in ' + name
   );
+}
+
+{
+  const worker = read('background.js');
+  execFileSync(process.execPath, ['--input-type=module', '--check'], { input: worker });
+  assert.deepEqual([...worker.matchAll(/import\b.*/g)].map(([line]) => line), ["import './settings.js';"]);
+  assert(!/\b(fetch|XMLHttpRequest|WebSocket|eval)\b|addListener[^]*addListener/.test(worker), 'background.js does more than answer shortcuts');
 }
 
 // 3. Offline CSS self-containment, brace balance, no :has() in universal CSS, strict root gating,
@@ -219,6 +229,32 @@ assert.equal(rd.customActive, false);
 assert.equal(rd.hasSavedCustom, true);
 assert.equal(rd.effective.accent, 'cyan');
 assert.equal(rd.effective.fontPreset, 'jetbrains');
+
+// A site's theme holds only what differs. Full copies from before 1.10.0 lose what equals Universal Websites,
+// without changing how the site looks.
+const copies = { accent: 'red', lightColor: 'green', transparency: 40, siteRules: { 'a.com': { ...W24.extractTheme({ accent: 'red', lightColor: 'green', transparency: 40 }), custom: true, borderWidth: 3 }, 'b.com': { ...W24.extractTheme({ accent: 'red', lightColor: 'green', transparency: 40 }), custom: false } } };
+const compact = W24.normalize(copies);
+assert.deepEqual(clone(compact.siteRules), { 'a.com': { custom: true, lightColor: 'green', borderWidth: 3 }, 'b.com': { custom: false, lightColor: 'green' } });
+const asCopied = W24.resolve({ ...compact, siteRules: { 'a.com': W24.normalizeSiteRule(copies.siteRules['a.com']) } }, 'a.com').effective;
+assert.deepEqual(clone(W24.extractTheme(W24.resolve(compact, 'a.com').effective)), clone(W24.extractTheme(asCopied)));
+assert.equal(W24.normalize({ ...copies, autoVaryAccent: true }).siteRules['a.com'].accent, 'red', 'an accent still counts while accents vary');
+assert.equal(W24.normalize({ ...compact, siteRules: { 'a.com': { custom: true, accent: 'red' } } }).siteRules['a.com'].accent, 'red', 'only old settings are compacted');
+
+// A rule can cover subdomains. The closest rule wins, and endings shared by many owners are never offered.
+const wide = W24.normalize({ siteRules: { 'example.com': { subdomains: true, accent: 'red' }, 'docs.example.com': { accent: 'green' }, 'narrow.org': { accent: 'red' } } });
+for (const [host, accent] of [['example.com', 'red'], ['www.example.com', 'red'], ['a.b.example.com', 'red'], ['docs.example.com', 'green'], ['notexample.com', 'cyan'], ['a.narrow.org', 'cyan']]) assert.equal(W24.resolve(wide, host).effective.accent, accent, 'subdomain rule for ' + host);
+assert.deepEqual(clone(W24.parentsOf('a.b.example.co.uk')), ['b.example.co.uk', 'example.co.uk']);
+for (const host of ['example.com', 'localhost', '192.168.0.1', 'example.co.uk']) assert.deepEqual(clone(W24.parentsOf(host)), [], host);
+assert.equal(W24.resolve(W24.setSiteEnabled(wide, 'a.example.com', false), 'b.example.com').reason, 'site-off');
+assert.equal(W24.setSiteEnabled(W24.setSiteEnabled(W24.defaults, 'a.com', false), 'a.com', true).siteRules['a.com'], undefined);
+// The newest of too many rules stay.
+const many = W24.normalize({ siteRules: Object.fromEntries(Array.from({ length: 501 }, (_, i) => [`s${i}.com`, { enabled: false }])) }).siteRules;
+assert.deepEqual([Object.keys(many).length, 's0.com' in many, 's500.com' in many], [500, false, true]);
+
+// Fixes: one per selector, and nothing that could end its CSS rule.
+assert.deepEqual(clone(W24.normalizeFixes([{ selector: ' .a ', action: 'hide' }, { selector: '.a', action: 'dark' }, { selector: '.b{}', action: 'hide' }, { selector: '.c', action: 'explode' }, { selector: '/*', action: 'hide' }, null])), [{ selector: '.a', action: 'dark' }]);
+assert.equal(W24.normalizeSiteRule({ fixes: [], customCss: '  ' }), null);
+assert.equal(W24.normalizeSiteRule({ customCss: 'x'.repeat(30000) }).customCss.length, 20000);
 
 // Social site detection & per-site social feed layout resolution
 for (const [host, expected] of [

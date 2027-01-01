@@ -523,8 +523,10 @@ function backupSection() {
       const f = e.target.files[0]
       if (!f) return
       try {
-        const saved = JSON.parse(await f.text())
-        if (saved?.app !== 'system24-newtab') throw 0
+        const file = JSON.parse(await f.text())
+        // The popup's backup holds this page too.
+        const saved = file?.app === 'system24-newtab' ? file : file?.newTab
+        if (!saved || typeof saved !== 'object') throw 0
         for (const k of Object.keys(cleaners)) if (k in saved && k !== 'settings') set(k, saved[k])
         if (saved.settings) patch(cleaners.settings(saved.settings))
         say('Backup restored.')
@@ -547,7 +549,7 @@ function backupSection() {
   }, 'danger')
   return [
     title('Back up'),
-    note('Saves settings, shortcuts, tasks, notes and the background image to one file.'),
+    note('Saves settings, shortcuts, tasks, notes and the background image to one file. The backup in the extension\'s popup holds all of this and your website themes, and can be restored here too.'),
     button('Download backup', () => download('system24-newtab-backup.json', JSON.stringify({ app: 'system24-newtab', ...data }, null, 2)), 'main'),
     title('Restore'),
     field('Backup file', 'Replaces what you have now.', file),

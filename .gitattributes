@@ -13,3 +13,6 @@ install.sh export-ignore
 test-install.sh export-ignore
 verify.mjs export-ignore
 verify-social.mjs export-ignore
+verify-engine.mjs export-ignore
+CHROMEWEBSTORE.md export-ignore
+PRIVACY.md export-ignore

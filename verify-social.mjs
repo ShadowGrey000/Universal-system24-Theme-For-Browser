@@ -1,4 +1,5 @@
 // Optional offline browser regression tests. Run with Node, playwright-core and Chrome.
+// `node verify-social.mjs 1/3` runs one of three parts, so they can run side by side.
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -272,9 +273,12 @@ async function checkWindowed() {
   console.log('Lists drawn by scroll position keep their place and use the grid');
 }
 
+const [part, parts] = (process.argv[2] || '1/1').split('/').map(Number);
+assert(part >= 1 && part <= parts, 'usage: node verify-social.mjs [part/parts]');
+
 try {
-  await Promise.all([checkPopup(), checkMeasuredSite(), checkGroups(), checkWindowed()]);
-  for (const [url, body] of fixtures) {
+  if (part === 1) await Promise.all([checkPopup(), checkMeasuredSite(), checkGroups(), checkWindowed()]);
+  for (const [url, body] of fixtures.filter((_, i) => i % parts === part - 1)) {
     const page = await browser.newPage({ viewport: { width: 1944, height: 1000 } });
     const errors = [];
     page.on('pageerror', err => errors.push(err.message));

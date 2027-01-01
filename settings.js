@@ -269,7 +269,14 @@
   const globals = { enabled: true, autoVaryAccent: false, useBundledThemes: true, siteProfiles: true, autoYield: true, onlyChosen: false, themeFrames: true };
   const hours = { nightFrom: 20, nightTo: 7 };
 
+  // What "Fix an element" can do with the elements a selector finds.
+  const fixActions = { keep: 'Keeps its own colors', dark: 'Made dark', clear: 'Made see-through', hide: 'Hidden' };
+  const limits = { rules: 500, fixes: 100, selector: 400, css: 20000 };
+  // 2: a site's own theme holds only what differs from Universal Websites. It used to be a full copy.
+  const schema = 2;
+
   const defaults = {
+    schema,
     ...globals,
     schedule: 'always',
     ...hours,
@@ -366,12 +373,35 @@
     return themeKeys.some(k => Object.hasOwn(rule, k));
   }
 
+  // One entry per selector, the last one winning. Braces would let a selector end its own CSS rule.
+  function normalizeFixes(raw) {
+    const fixes = new Map();
+    for (const fix of Array.isArray(raw) ? raw : []) {
+      const selector = typeof fix?.selector === 'string' ? fix.selector.trim() : '';
+      if (!selector || selector.length > limits.selector || /[{}]|\/\*/.test(selector) || !Object.hasOwn(fixActions, fix.action)) continue;
+      fixes.delete(selector);
+      fixes.set(selector, { selector, action: fix.action });
+    }
+    return [...fixes.values()].slice(-limits.fixes);
+  }
+
+  // Whether a site's value is no different from following Universal Websites. An accent still counts while
+  // accents vary per site, and so does a light color, because a site's own accent replaces the shared one.
+  function followsUniversal(settings, name, value) {
+    if (value !== settings[name]) return false;
+    return name === 'accent' ? !settings.autoVaryAccent : name === 'lightColor' ? value === '' : true;
+  }
+
   function normalizeSiteRule(rule) {
     if (!rule || typeof rule !== 'object') return null;
     const out = {};
     if (typeof rule.enabled === 'boolean') out.enabled = rule.enabled;
     if (typeof rule.socialEnabled === 'boolean') out.socialEnabled = rule.socialEnabled;
     if (rule.engine === 'bundled' || rule.engine === 'universal') out.engine = rule.engine;
+    if (rule.subdomains === true) out.subdomains = true;
+    const fixes = normalizeFixes(rule.fixes);
+    if (fixes.length) out.fixes = fixes;
+    if (typeof rule.customCss === 'string' && rule.customCss.trim()) out.customCss = rule.customCss.slice(0, limits.css);
 
     for (const name of themeKeys) {
       const value = cleanField(name, rule[name]);
@@ -394,17 +424,21 @@
       ? saved.autoVaryAccent
       : saved.accentMode === 'auto';
 
-    const result = { ...extractTheme(saved), appOptions: normalizeAppOptions(saved.appOptions), siteRules: {} };
+    const result = { schema, ...extractTheme(saved), appOptions: normalizeAppOptions(saved.appOptions), siteRules: {} };
     for (const [name, value] of Object.entries(globals)) result[name] = typeof saved[name] === 'boolean' ? saved[name] : value;
     for (const [name, value] of Object.entries(hours)) result[name] = clampTo({ min: 0, max: 23, value }, saved[name]);
     result.autoVaryAccent = autoVary;
     result.schedule = Object.hasOwn(schedules, saved.schedule) ? saved.schedule : defaults.schedule;
 
     if (saved.siteRules && typeof saved.siteRules === 'object') {
-      const entries = Object.entries(saved.siteRules).slice(0, 500);
+      const entries = Object.entries(saved.siteRules).slice(-limits.rules);
       for (const [rawHost, rawRule] of entries) {
         const host = normalizeHost(rawHost);
-        const clean = host ? normalizeSiteRule(rawRule) : null;
+        let clean = host ? normalizeSiteRule(rawRule) : null;
+        if (clean && saved.schema !== schema) {
+          for (const name of themeKeys) if (Object.hasOwn(clean, name) && followsUniversal(result, name, clean[name])) delete clean[name];
+          clean = normalizeSiteRule(clean);
+        }
         if (host && clean) result.siteRules[host] = clean;
       }
     }
@@ -502,10 +536,31 @@
   }
   const systemDark = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : null;
 
+  // The address whose rule counts for a host: its own, or the nearest one above it that covers its subdomains.
+  function ruleHostFor(settings, rawHost) {
+    const host = normalizeHost(rawHost), rules = settings.siteRules || {};
+    if (!host || Object.hasOwn(rules, host)) return host;
+    for (const parent of parentsOf(host)) if (Object.hasOwn(rules, parent) && rules[parent].subdomains) return parent;
+    return host;
+  }
+
+  // docs.example.com -> example.com. Stops before endings that many owners share, such as co.uk.
+  function parentsOf(rawHost) {
+    const labels = normalizeHost(rawHost).split('.'), parents = [];
+    if (/^[\d.]+$/.test(labels.join('.'))) return parents;
+    for (let i = 1; i <= labels.length - 2; i++) {
+      const rest = labels.slice(i);
+      if (rest.length === 2 && rest[1].length === 2 && /^(com?|org|net|gov|edu|ac|ne|or|go|gob|gouv)$/.test(rest[0])) break;
+      parents.push(rest.join('.'));
+    }
+    return parents;
+  }
+
   function resolve(settings, hostname, opts) {
     const options = opts || {};
     const host = normalizeHost(hostname);
-    const rule = host && settings.siteRules ? settings.siteRules[host] : null;
+    const ruleHost = ruleHostFor(settings, host);
+    const rule = (host && settings.siteRules && settings.siteRules[ruleHost]) || null;
     const customActive = Boolean(rule && rule.custom === true);
     const hasSavedCustom = Boolean(rule && hasThemeFields(rule));
     const bundledApp = detectBundledApp(host);
@@ -544,7 +599,7 @@
     effective.themeSource = customActive ? 'site' : 'universal';
     effective.fontStack = resolveFontStack(effective.fontPreset, effective.customFont);
 
-    const meta = { effective, rule, customActive, hasSavedCustom, bundledApp, useBundled };
+    const meta = { effective, rule, ruleHost, customActive, hasSavedCustom, bundledApp, useBundled };
     if (!settings.enabled) {
       return { active: false, reason: 'global-off', ...meta };
     }
@@ -570,6 +625,24 @@
       return { active: true, reason: 'bundled', ...meta };
     }
     return { active: true, reason: 'active', ...meta };
+  }
+
+  // Merges a change into the rule of a host. A null takes that part out, and an empty rule goes away.
+  function patchRule(settings, ruleHost, patch) {
+    const merged = { ...settings.siteRules[ruleHost], ...patch };
+    for (const [name, value] of Object.entries(merged)) if (value === null || value === undefined) delete merged[name];
+    const siteRules = { ...settings.siteRules };
+    const clean = normalizeSiteRule(merged);
+    if (clean) siteRules[ruleHost] = clean;
+    else delete siteRules[ruleHost];
+    return { ...settings, siteRules };
+  }
+
+  // "Theme this site". A site is only marked as on when it would otherwise be skipped.
+  function setSiteEnabled(settings, host, want) {
+    const ruleHost = ruleHostFor(settings, host);
+    const skipped = settings.onlyChosen || isDedicatedHost(host);
+    return patchRule(settings, ruleHost, { enabled: want ? (skipped ? true : null) : false });
   }
 
   const MANAGED_ATTRS = [
@@ -798,7 +871,28 @@
       changed = true;
       use(normalize(changes[key].newValue));
     });
-    load().then(saved => { if (!changed) use(saved); }).catch(() => {});
+    load().then(saved => { if (!changed) use(saved); }).catch(() => { if (!changed) use(defaults); });
+  }
+
+  // Ends the short wait that prefs.js starts before the settings are known.
+  const reveal = () => document.documentElement.removeAttribute('data-w24-wait');
+
+  // Custom CSS without the rules that would load something from the internet. Returns the CSS and how many
+  // rules were left out. The browser parses it first, so escapes and comments can't hide an address.
+  function safeCss(text) {
+    const sheet = new CSSStyleSheet();
+    try { sheet.replaceSync(String(text || '')); } catch { return { css: '', dropped: 0 }; }
+    const kept = [];
+    let dropped = (String(text || '').match(/@import\b/gi) || []).length;
+    for (const rule of sheet.cssRules) {
+      const plain = rule.cssText
+        .replace(/\\(?:([0-9a-f]{1,6})\s?|([^]))/gi, (_, code, sign) => code ? String.fromCodePoint(Math.min(parseInt(code, 16) || 0xfffd, 0x10ffff)) : sign)
+        .replace(/\\/g, '/').replace(/[\t\n\r]/g, '')
+        .replace(/(["'])data:.*?\1|\(\s*data:[^)]*\)/gi, '()');
+      if (/(?:url|src|image|image-set)\(/i.test(plain) && /\/\/|https?:/i.test(plain)) dropped++;
+      else kept.push(rule.cssText);
+    }
+    return { css: kept.join('\n'), dropped };
   }
 
   globalThis.W24 = {
@@ -839,6 +933,14 @@
     hasThemeFields,
     normalizeSiteRule,
     normalize,
+    fixActions,
+    limits,
+    normalizeFixes,
+    followsUniversal,
+    ruleHostFor,
+    parentsOf,
+    patchRule,
+    setSiteEnabled,
     isDedicatedHost,
     isBlockedFrame,
     detectSocialSite,
@@ -847,6 +949,8 @@
     apply,
     load,
     follow,
+    reveal,
+    safeCss,
     readEffects,
     drawParticle,
     drawRipple

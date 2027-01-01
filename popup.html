@@ -32,6 +32,7 @@
       <p id="siteNote" class="site-note"></p>
     </div>
     <div id="siteQuickControls" class="site-quick">
+      <button id="pickQuick" type="button" class="btn-ghost" title="Click something on the page that looks wrong, and choose what to do with it">Fix an element</button>
       <label class="switch-box">
         <span>Theme this site</span>
         <input id="siteEnabled" type="checkbox">
@@ -80,6 +81,9 @@
             <button id="openNewTabSettings" type="button" class="btn-accent">New Tab settings</button>
             <button id="syncNewTabAccent" type="button" class="btn-ghost">Copy my accent to it</button>
           </div>
+          <h3>Keyboard shortcuts</h3>
+          <ul id="shortcutsList" class="rules-list"></ul>
+          <button id="openShortcuts" type="button" class="btn-ghost">Change shortcuts</button>
           <h3>Remembered sites (<span id="rulesCount">0</span>)</h3>
           <ul id="rulesList" class="rules-list"></ul>
           <button id="clearAllRules" type="button" class="btn-ghost" hidden>Forget all of them</button>
@@ -87,7 +91,7 @@
 
         <section class="group" data-section="backup" data-title="Backup">
           <h2>Backup</h2>
-          <p class="hint">Saves every setting on this page, including the ones for single sites, to a file you can load again here or on another computer. The New Tab page has its own backup in its settings.</p>
+          <p class="hint">Saves every setting on this page, including the ones for single sites, and your New Tab page with its tasks, notes, and shortcuts. Load the file again here or on another computer. It also loads backups made on the New Tab page.</p>
           <div class="buttons">
             <button id="exportSettings" type="button" class="btn-accent">Save to a file</button>
             <button id="importSettings" type="button" class="btn-ghost">Load from a file</button>
@@ -113,7 +117,7 @@
         <div id="siteActiveBanner" class="panel-banner active" hidden>
           <p id="siteActiveTitle"></p>
           <div class="buttons">
-            <button id="siteCopyUniversal" type="button" class="btn-ghost">Copy from Universal</button>
+            <button id="siteStartOver" type="button" class="btn-ghost" title="Take out every change, so the site looks like Universal Websites again">Start over</button>
             <button id="siteForget" type="button" class="btn-ghost">Forget</button>
           </div>
         </div>
@@ -130,12 +134,25 @@
           <input id="siteSocialEnabled" type="checkbox">
         </label>
         <div id="siteEditorMount"></div>
+
+        <section class="group" id="fixesSection" data-section="fixes" data-title="Fixes &amp; CSS">
+          <h2>Fixes &amp; CSS</h2>
+          <label class="row" id="siteScopeRow" data-search><span class="label">Use this site's settings for<small>Theme, fixes, CSS, and on or off</small></span><select id="siteScope"></select></label>
+          <h3>Fixed elements (<span id="fixesCount">0</span>)</h3>
+          <p class="hint" data-search>When part of a page looks wrong, click it and choose: keep its own colors, make it dark, make it see-through, or hide it.</p>
+          <ul id="fixesList" class="rules-list"></ul>
+          <button id="pickElement" type="button" class="btn-accent">Fix an element</button>
+          <h3><label for="siteCss">Custom CSS</label></h3>
+          <p class="hint" data-search>Your own styles for this site, used while its theme is on. Rules that load something from the internet are left out.</p>
+          <textarea id="siteCss" class="text-input" rows="8" maxlength="20000" spellcheck="false" placeholder=".sidebar { display: none !important; }"></textarea>
+        </section>
       </div>
       <p id="noResults" class="hint" hidden>No setting matches.</p>
     </main>
   </div>
   <footer class="foot">
     <p id="status" role="status" aria-live="polite"></p>
+    <button id="undo" type="button" class="btn-ghost btn-mini" title="Undo the last change (Ctrl+Z)" disabled>Undo</button>
     <button id="diagnose" type="button" class="btn-ghost btn-mini">Diagnostics</button>
     <button id="resetAll" type="button" class="btn-ghost btn-mini">Reset everything</button>
   </footer>

@@ -3,5 +3,8 @@ Thumbs.db
 *.zip
 node_modules/
 
+# Promotional videos, far too large for the repository.
+Videos/
+
 # Chrome writes this when the browser theme is loaded.
 theme/Cached Theme.pak

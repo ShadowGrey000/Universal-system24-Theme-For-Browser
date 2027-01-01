@@ -237,35 +237,35 @@ html[data-w24][data-w24-mode="smart"] body {
 }
 
 /* Native typography, links, tables, code, rules, and controls. */
-:where(html[data-w24][data-w24-mode="smart"]) body a {
+:where(html[data-w24][data-w24-mode="smart"]) body a:not(:where([data-w24-keep], [data-w24-keep] *)) {
   color: var(--w24-link, var(--w24-accent));
 }
-:where(html[data-w24][data-w24-mode="smart"]) body a:hover {
+:where(html[data-w24][data-w24-mode="smart"]) body a:not(:where([data-w24-keep], [data-w24-keep] *)):hover {
   text-decoration-color: var(--w24-accent);
 }
-:where(html[data-w24][data-w24-mode="smart"]) body :is(h1, h2, h3, h4, h5, h6) {
+:where(html[data-w24][data-w24-mode="smart"]) body :is(h1, h2, h3, h4, h5, h6):not(:where([data-w24-keep], [data-w24-keep] *)) {
   color: var(--w24-bright);
 }
-:where(html[data-w24][data-w24-mode="smart"]) body hr {
+:where(html[data-w24][data-w24-mode="smart"]) body hr:not(:where([data-w24-keep], [data-w24-keep] *)) {
   border-color: var(--w24-line) !important;
   background-color: var(--w24-line) !important;
 }
-:where(html[data-w24][data-w24-mode="smart"]) body blockquote {
+:where(html[data-w24][data-w24-mode="smart"]) body blockquote:not(:where([data-w24-keep], [data-w24-keep] *)) {
   background-color: var(--w24-surface) !important;
   border-color: var(--w24-accent) !important;
   color: var(--w24-text) !important;
 }
-:where(html[data-w24][data-w24-mode="smart"]) body :is(pre, code, kbd, samp) {
+:where(html[data-w24][data-w24-mode="smart"]) body :is(pre, code, kbd, samp):not(:where([data-w24-keep], [data-w24-keep] *)) {
   background-color: var(--w24-raised-surface);
   border-color: var(--w24-line);
 }
-:where(html[data-w24][data-w24-mode="smart"]) body pre {
+:where(html[data-w24][data-w24-mode="smart"]) body pre:not(:where([data-w24-keep], [data-w24-keep] *)) {
   border: var(--w24-border-width, 1px) solid var(--w24-line);
 }
-:where(html[data-w24][data-w24-mode="smart"]) body :is(table, th, td) {
+:where(html[data-w24][data-w24-mode="smart"]) body :is(table, th, td):not(:where([data-w24-keep], [data-w24-keep] *)) {
   border-color: var(--w24-line);
 }
-:where(html[data-w24][data-w24-mode="smart"]) body th {
+:where(html[data-w24][data-w24-mode="smart"]) body th:not(:where([data-w24-keep], [data-w24-keep] *)) {
   background-color: var(--w24-raised-surface);
   color: var(--w24-bright);
 }
@@ -274,7 +274,7 @@ html[data-w24][data-w24-mode="smart"] body {
   textarea,
   select,
   [role="textbox"]
-) {
+):not(:where([data-w24-keep], [data-w24-keep] *)) {
   background-color: var(--w24-bg) !important;
   color: var(--w24-text) !important;
   border-color: var(--w24-line) !important;
@@ -284,18 +284,18 @@ html[data-w24][data-w24-mode="smart"] body {
   textarea,
   select,
   [role="textbox"]
-):is(:hover, :focus) {
+):not(:where([data-w24-keep], [data-w24-keep] *)):is(:hover, :focus) {
   border-color: var(--w24-accent) !important;
 }
-:where(html[data-w24][data-w24-mode="smart"]) body :is(input, textarea)::placeholder {
+:where(html[data-w24][data-w24-mode="smart"]) body :is(input, textarea):not(:where([data-w24-keep], [data-w24-keep] *))::placeholder {
   color: var(--w24-faint) !important;
 }
-:where(html[data-w24][data-w24-mode="smart"]) body :is(input[type="checkbox"], input[type="radio"], input[type="range"], progress) {
+:where(html[data-w24][data-w24-mode="smart"]) body :is(input[type="checkbox"], input[type="radio"], input[type="range"], progress):not(:where([data-w24-keep], [data-w24-keep] *)) {
   accent-color: var(--w24-accent) !important;
 }
-:where(html[data-w24][data-w24-mode="smart"]) body button,
-:where(html[data-w24][data-w24-mode="smart"]) body input[type="submit"],
-:where(html[data-w24][data-w24-mode="smart"]) body input[type="button"] {
+:where(html[data-w24][data-w24-mode="smart"]) body button:not(:where([data-w24-keep], [data-w24-keep] *)),
+:where(html[data-w24][data-w24-mode="smart"]) body input[type="submit"]:not(:where([data-w24-keep], [data-w24-keep] *)),
+:where(html[data-w24][data-w24-mode="smart"]) body input[type="button"]:not(:where([data-w24-keep], [data-w24-keep] *)) {
   border-color: var(--w24-line);
 }
 
@@ -418,10 +418,10 @@ html[data-w24][data-w24-mode="smart"] body :is(dialog[open], [data-w24-dialog]) 
 }
 
 /* Clean ARIA tab highlights (pure styling — never injects brackets or text). */
-html[data-w24][data-w24-mode="smart"] body [role="tab"] {
+html[data-w24][data-w24-mode="smart"] body [role="tab"]:not(:where([data-w24-keep], [data-w24-keep] *)) {
   border-color: var(--w24-line) !important;
 }
-html[data-w24][data-w24-mode="smart"] body [role="tab"][aria-selected="true"] {
+html[data-w24][data-w24-mode="smart"] body [role="tab"][aria-selected="true"]:not(:where([data-w24-keep], [data-w24-keep] *)) {
   background-color: var(--w24-accent-soft) !important;
   color: var(--w24-accent) !important;
   box-shadow: inset 0 0 0 var(--w24-border-width, 1px) var(--w24-accent) !important;
@@ -439,9 +439,9 @@ html[data-w24][data-w24-mode="filter"] body {
   filter: invert(.92) hue-rotate(180deg) !important;
 }
 /* Counter-invert media so photos, videos, and embedded frames keep true colors. */
-html[data-w24][data-w24-mode="filter"] body :is(img, video, picture, iframe, [data-w24-media]) {
+html[data-w24][data-w24-mode="filter"] body :is(img, video, picture, iframe, [data-w24-media], [data-w24-keep]) {
   filter: hue-rotate(180deg) contrast(1.06) invert(1) !important;
 }
-html[data-w24][data-w24-mode="filter"] body :is(picture, [data-w24-media]) :is(img, video) {
+html[data-w24][data-w24-mode="filter"] body :is(picture, [data-w24-media], [data-w24-keep]) :is(img, video) {
   filter: none !important;
 }

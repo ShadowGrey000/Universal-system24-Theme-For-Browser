@@ -3,6 +3,10 @@
    its default, so at the defaults nothing here applies, and pausing the theme removes them all.
    html:root:root outranks the dedicated themes, whose stylesheets load separately. */
 
+/* The few milliseconds before the settings are known (prefs.js): an empty page, dark unless it is a frame. */
+html[data-w24-wait="dark"] { background: #0c0c0c !important; }
+html[data-w24-wait] body { opacity: 0 !important; }
+
 /* === Colors === */
 html:root:root[data-w24-text-color],
 html:root:root[data-w24-text-color] body {

@@ -23,3 +23,24 @@ jobs:
 
       - name: Run extension verification and security checks
         run: node verify.mjs
+
+  # The browser tests, in parts that run side by side.
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        test:
+          - verify-social.mjs 1/3
+          - verify-social.mjs 2/3
+          - verify-social.mjs 3/3
+          - verify-engine.mjs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-save playwright-core@1.66.1
+      - if: startsWith(matrix.test, 'verify-engine')
+        run: npx playwright-core install --with-deps --no-shell chromium
+      - run: node ${{ matrix.test }}
